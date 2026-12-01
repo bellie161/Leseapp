@@ -1005,6 +1005,10 @@
   function check() {
     var t = cur();
     if (t.type === 'tf' || S.phase !== 'answer' || S.input === '') return;
+    if ((t.type === 'listen' || t.type === 'entry') && t.readOk !== S.input && window.ZD_readCheck) {
+      window.ZD_readCheck(fmt(S.input), function () { t.readOk = S.input; check(); });
+      return;
+    }
     var given = S.input, want = t.type === 'count' ? String(t.k) : String(t.n);
     t.tries++;
     if (given === want) {
@@ -1173,6 +1177,12 @@
   <div class="big">🎉</div><h2 id="zdEndTxt"></h2>
   <button class="light" id="zdBack">Zurück</button><button id="zdAgain">Nochmal schießen</button>
 </div></div>
+<div class="zd-ov" id="zdReadOv"><div class="zd-card">
+  <div class="big">🔎</div><h2>Lies deine Zahl laut vor.</h2>
+  <p id="zdReadNum" style="font-family:var(--font-display);font-size:56px;font-weight:700;margin:6px 0 4px;letter-spacing:2px"></p>
+  <p style="margin:0 0 10px">Stimmt sie?</p>
+  <button class="light" id="zdReadNo">✏️ Nein, ich ändere sie</button><button id="zdReadYes">✅ Ja, prüfen</button>
+</div></div>
 <div class="zd-game" id="zdGame">
   <div class="zd-bar"><button id="zdHome">⬅</button><span>🎯 Gummi-Schleuder – Zieh den Gummi zurück und lass los!</span></div>
   <svg id="zdSvg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet"></svg>
@@ -1205,6 +1215,11 @@
   function start(){G={shots:SHOTS,hits:0,ball:{x:SANC.x,y:SANC.y,vx:0,vy:0},state:'ready',targets:[newTgt(),newTgt(),newTgt()],pops:[],t:0,aim:null};if(raf)cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);}
   function open(){R.done=0;save();upd();rounds=0;g('zdGame').classList.add('on');start();say('Zieh den Gummi zurück und lass los. Triff die Zahlen!');}
   function close(){if(raf)cancelAnimationFrame(raf);raf=null;g('zdGame').classList.remove('on');g('zdEndOv').classList.remove('on');var c=pending;pending=null;if(c)c();}
+  (function(){var cont=null;
+    window.ZD_readCheck=function(num,c){cont=c;g('zdReadNum').textContent=num;g('zdReadOv').classList.add('on');setTimeout(function(){g('zdReadYes').focus();},50);};
+    g('zdReadYes').onclick=function(){g('zdReadOv').classList.remove('on');var c=cont;cont=null;if(c)c();};
+    g('zdReadNo').onclick=function(){g('zdReadOv').classList.remove('on');cont=null;};
+  })();
   g('zdRewardGo').onclick=function(){g('zdRewardOv').classList.remove('on');open();};
   g('zdHome').onclick=close;g('zdBack').onclick=close;
   g('zdAgain').onclick=function(){if(rounds>=MAXR)return;g('zdEndOv').classList.remove('on');start();};
