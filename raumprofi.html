@@ -196,12 +196,16 @@ function gridFig(par,o){const{x,y,W,H,cs}=o,g=el('g',{},par);el('rect',{x,y,widt
   (o.ghost||[]).forEach(k=>{const[c,r]=k.split(',').map(Number);el('rect',{x:x+c*cs+4,y:y+r*cs+4,width:cs-8,height:cs-8,rx:4,fill:'none',stroke:o.ghostCol||ORANGE,'stroke-width':4,'stroke-dasharray':'7 5'},g);});
   (o.axes||[]).forEach(a=>{const ax=a.v?[x+a.p*cs,y-18,x+a.p*cs,y+H*cs+18]:[x-18,y+a.p*cs,x+W*cs+18,y+a.p*cs];el('line',{x1:ax[0],y1:ax[1],x2:ax[2],y2:ax[3],stroke:a.c||RED,'stroke-width':5,'stroke-dasharray':a.dash?'12 8':null},g);
     if(a.t)txt(g,a.v?ax[0]:ax[0]-22,a.v?ax[1]-18:ax[1],a.t,{'font-size':26,fill:a.c||RED});});
+  if(o.lineTap){const lg=el('g',{},g);for(let i=1;i<W;i++){const h=el('rect',{x:x+i*cs-13,y:y-14,width:26,height:H*cs+28,fill:'rgba(0,0,0,0)','pointer-events':'all',style:'cursor:pointer'},lg);h.addEventListener('pointerdown',e=>{e.preventDefault();o.lineTap(true,i);});}
+    for(let j=1;j<H;j++){const h=el('rect',{x:x-14,y:y+j*cs-13,width:W*cs+28,height:26,fill:'rgba(0,0,0,0)','pointer-events':'all',style:'cursor:pointer'},lg);h.addEventListener('pointerdown',e=>{e.preventDefault();o.lineTap(false,j);});}}
   if(o.tap)for(let c=0;c<W;c++)for(let r=0;r<H;r++){if(o.tapOk&&!o.tapOk(c,r))continue;const h=el('rect',{x:x+c*cs,y:y+r*cs,width:cs,height:cs,fill:'rgba(0,0,0,0)','pointer-events':'all',style:'cursor:pointer'},g);h.addEventListener('pointerdown',e=>{e.preventDefault();o.tap(c,r);});}
   return g;}
 function mirror(cells,ax,W,H){return cells.map(k=>{const[c,r]=k.split(',').map(Number);return ax.v?key(2*ax.p-1-c,r):key(c,2*ax.p-1-r);});}
 function symFig(W,H,v){const hw=v?W/2:W,hh=v?H:H/2,n=rint(5,8),half=new Set();let c=v?hw-1:rint(2,W-3),r=v?rint(1,H-2):hh-1;half.add(key(c,r));let g=0;
   while(half.size<n&&g++<300){const cur=pick([...half]).split(',').map(Number),d=pick([[1,0],[-1,0],[0,1],[0,-1]]),nc=cur[0]+d[0],nr=cur[1]+d[1];if(nc>=0&&nc<hw&&nr>=0&&nr<hh)half.add(key(nc,nr));}
   const arr=[...half],ax={v,p:v?W/2:H/2};return{cells:[...new Set(arr.concat(mirror(arr,ax,W,H)))],ax};}
+function symCol(cells,ax,W,H){const st=new Set(cells),m=mirror(cells,ax,W,H),c={};cells.forEach((k,i)=>c[k]=st.has(m[i])?GREEN:RED);return c;}
+function tapLine(v,p){if(locked||!M||!M.T)return;M.ax={v,p};sound('tick');hideFb();renderT();}
 function isSym(cells,ax,W,H){const s=new Set(cells);return mirror(cells,ax,W,H).every(k=>s.has(k));}
 
 /* ---------- Würfelgebäude ---------- */
@@ -268,7 +272,7 @@ function drawRect(par,o){const{x,y,w,h,cs}=o,g=el('g',{},par),GW=o.GW||12,GH=o.G
 
 /* ---------- Aufgaben je Stufe ---------- */
 function gen(s){
- if(s===1){const typ=pick(late(1)?['jn','achse','erg','erg']:['jn','achse','erg']),W=10,H=6,cs=50,X=250,Y=110;
+ if(s===1){const typ=pick(late(1)?['jn','linie','linie','erg','erg']:['jn','linie','erg']),W=10,H=6,cs=50,X=250,Y=110;
   if(typ==='erg'){const f=symFig(W,H,true),left=f.cells.filter(k=>+k.split(',')[0]<W/2),target=f.cells.filter(k=>+k.split(',')[0]>=W/2);
     return{typ,instr:'Ergänze das Spiegelbild. Tippe die Kästchen rechts an. Dann tippe auf ✓ Fertig.',interactive:true,
       init:()=>{M.cells=[];},check:()=>M.cells.length===target.length&&target.every(k=>M.cells.includes(k)),
@@ -277,22 +281,21 @@ function gen(s){
         let ghost=[];if(help&&!sol){const miss=target.filter(k=>!M.cells.includes(k));if(miss.length)ghost=[miss[0]];}
         gridFig(g,{x:X,y:Y,W,H,cs,cells,col,ghost,axes:[{v:true,p:W/2,c:RED}],tap:sol?null:tapErg,tapOk:c=>c>=W/2});
         if(ghost.length){const[c,r]=ghost[0].split(',').map(Number),pc=W-1-c;el('path',{d:`M${X+pc*cs+cs/2},${Y+r*cs+cs/2} Q${X+W/2*cs},${Y+r*cs-20} ${X+c*cs+cs/2},${Y+r*cs+cs/2}`,fill:'none',stroke:ORANGE,'stroke-width':4,'stroke-dasharray':'6 5'},g);}}};}
-  if(typ==='jn'){const v=Math.random()<.6,f=symFig(W,H,v);let cells=f.cells.slice(),sym=true;
-    if(Math.random()<.5){const side=cells.filter(k=>v?+k.split(',')[0]>=W/2:+k.split(',')[1]>=H/2);const rm=pick(side);cells=cells.filter(k=>k!==rm);if(Math.random()<.5){let ad;do{ad=key(rint(v?W/2:0,W-1),rint(v?0:H/2,H-1));}while(cells.includes(ad));cells.push(ad);}sym=isSym(cells,f.ax,W,H);}
-    const ans=sym?'ja':'nein',mir=mirror(cells.filter(k=>f.ax.v?+k.split(',')[0]<W/2:+k.split(',')[1]<H/2),f.ax,W,H);
-    return{typ,instr:'Ist die Figur symmetrisch?',ans,opts:['ja','nein'],fmt:v=>v==='ja'?'Ja, symmetrisch':'Nein',area:{x:150,w:700,top:460,bot:600,side:true,fs:40},
-      hint:'Falte in Gedanken an der Mitte. Passen beide Hälften genau aufeinander? Die gestrichelten Kästchen zeigen das Spiegelbild der einen Hälfte.',solTxt:sym?'Beide Hälften sind gleich.':'Die Hälften sind nicht gleich.',
-      draw:(g,sol,help)=>{const col={};if(help||sol)cells.forEach(k=>{if(!mir.includes(k)&&(f.ax.v?+k.split(',')[0]>=W/2:+k.split(',')[1]>=H/2))col[k]=RED;});
-        gridFig(g,{x:X,y:Y-60,W,H,cs,cells,col,ghost:help||sol?mir:[],axes:help||sol?[{v:f.ax.v,p:f.ax.p,c:RED,dash:true}]:[]});}};}
-  /* Wo ist die Spiegelachse? */
-  let f,wrong1,wrong2;do{f=symFig(W,H,Math.random()<.6);wrong1=f.ax.v?{v:true,p:W/2-2}:{v:true,p:W/2};wrong2=f.ax.v?{v:false,p:H/2}:{v:false,p:H/2-2};}while(isSym(f.cells,wrong1,W,H)||isSym(f.cells,wrong2,W,H));
-const L=shuffle([{a:f.ax,ok:1},{a:wrong1},{a:wrong2}]),names=['A','B','C'],cols=[RED,PURPLE,'#0FA3A3'];
-  const ans=names[L.findIndex(x=>x.ok)];
-  return{typ,instr:'Welche Linie ist die Spiegelachse?',ans,opts:names,fmt:v=>v,area:{x:150,w:700,top:470,bot:600,side:true,fs:50},cardCol:k=>cols[names.indexOf(k)],
-    hint:'Ich falte die Figur an jeder Linie. Schau: Bei welcher Linie passt das Spiegelbild genau?',solTxt:`Linie ${ans} ist die Spiegelachse.`,
-    draw:(g,sol,help)=>{const axes=L.map((x,i)=>({v:x.a.v,p:x.a.p,c:cols[i],t:names[i],dash:!(sol&&x.ok)}));let ghost=[];if(M.showAx!==undefined)ghost=mirror(f.cells,L[M.showAx].a,W,H);
-      gridFig(g,{x:X,y:Y-60,W,H,cs,cells:f.cells,axes:sol?axes.filter((_,i)=>L[i].ok):axes,ghost,ghostCol:M.showAx!==undefined?cols[M.showAx]:ORANGE});},
-    anim:done=>{let i=0;const step=()=>{if(i>=3){M.showAx=undefined;renderT();done&&done();return;}M.showAx=i;renderT();say('Linie '+names[i]);i++;setTimeout(step,2000);};step();}};}
+  const lineDraw=(cells,trueAx,yy)=>(g,sol,help)=>{const ax=M.ax||(sol?trueAx:null),col=ax?symCol(cells,ax,W,H):{};
+    gridFig(g,{x:X,y:yy,W,H,cs,cells,col,axes:ax?[{v:ax.v,p:ax.p,c:RED}]:[],lineTap:sol?null:tapLine});
+    if(!ax)txt(g,X+W*cs/2,yy+H*cs+40,'👆 Tippe auf eine Linie im Gitter',{'font-size':22,fill:'#6b7280'});
+    else txt(g,X+W*cs/2,yy+H*cs+40,'grün = hat einen Partner · rot = kein Partner',{'font-size':22,fill:'#6b7280'});};
+  if(typ==='linie'){const f=symFig(W,H,Math.random()<.6);
+    return{typ,instr:'Zieh die Spiegelachse ein: Tippe auf eine Linie im Gitter. Dann tippe auf ✓ Fertig.',interactive:true,init:()=>{M.ax=null;},
+      check:()=>!!M.ax&&isSym(f.cells,M.ax,W,H),hint:'Leg die Linie genau in die Mitte der Figur. Wenn alle Kästchen grün sind, passt die Spiegelachse.',solTxt:'Alle Kästchen sind grün. Die Spiegelachse teilt die Figur in zwei gleiche Hälften.',
+      draw:lineDraw(f.cells,f.ax,Y)};}
+  /* Ist die Figur symmetrisch? – mit eigener Prüflinie */
+  const v=Math.random()<.6,f=symFig(W,H,v);let cells=f.cells.slice(),sym=true;
+  if(Math.random()<.5){const side=cells.filter(k=>v?+k.split(',')[0]>=W/2:+k.split(',')[1]>=H/2);const rm=pick(side);cells=cells.filter(k=>k!==rm);if(Math.random()<.5){let ad;do{ad=key(rint(v?W/2:0,W-1),rint(v?0:H/2,H-1));}while(cells.includes(ad));cells.push(ad);}sym=isSym(cells,f.ax,W,H);}
+  const ans=sym?'ja':'nein';
+  return{typ,instr:'Ist die Figur symmetrisch? Prüfe mit der Spiegelachse: Tippe auf eine Linie im Gitter.',init:()=>{M.ax=null;},ans,opts:['ja','nein'],fmt:v=>v==='ja'?'Ja, symmetrisch':'Nein',area:{x:150,w:700,top:480,bot:600,side:true,fs:40},
+    hint:'Tippe auf die Linie in der Mitte der Figur. Sind alle Kästchen grün? Dann ist sie symmetrisch. Ein rotes Kästchen hat keinen Partner.',solTxt:sym?'Alle Kästchen haben einen Partner. Die Figur ist symmetrisch.':'Ein Kästchen hat keinen Partner. Die Figur ist nicht symmetrisch.',
+    draw:lineDraw(cells,f.ax,Y-75)};}
  if(s===2||s===3){const h=makeHeights(late(s)?14:10),tot=h.flat().reduce((a,b)=>a+b,0);
   if(s===2){const typ=Math.random()<.55?'zahl':'plan';
     if(typ==='zahl')return{typ,instr:'Wie viele Würfel braucht man für dieses Gebäude?',ans:tot,opts:uniq(tot,[tot-1,tot+1,tot-2,tot+2],S.nAns+1),fmt:String,area:{x:600,w:370,top:30,bot:600,fs:60},
@@ -368,6 +371,8 @@ const FILMS={
   {x:'Wir falten an der Spiegelachse. Die rechte Hälfte klappt nach links. Beide Hälften liegen genau aufeinander.',dur:3500,d:(g,p)=>{const L=BUT_ALL.filter(k=>+k.split(',')[0]<5),R=BUT_ALL.filter(k=>+k.split(',')[0]>=5);
     gridFig(g,{x:70,y:40,W:10,H:6,cs:50,cells:L,axes:[{v:true,p:5,c:RED}]});const sx=Math.cos(p*Math.PI),gg=el('g',{transform:`translate(${70+250},0) scale(${sx},1) translate(${-(70+250)},0)`},g);
     R.forEach(k=>{const[c,r]=k.split(',').map(Number);el('rect',{x:70+c*50+2,y:40+r*50+2,width:46,height:46,rx:4,fill:p>.5?GREEN:ORANGE,opacity:.85},gg);});}},
+  {x:'Du kannst die Spiegelachse selbst einzeichnen. Tippe auf eine Linie im Gitter. Grüne Kästchen haben einen Partner auf der anderen Seite. Rote Kästchen nicht. Sind alle grün, ist die Figur symmetrisch.',dur:5000,d:(g,p)=>{const ax=p<.35?null:p<.65?{v:true,p:3}:{v:true,p:5};
+    gridFig(g,{x:70,y:40,W:10,H:6,cs:50,cells:BUT_ALL,col:ax?symCol(BUT_ALL,ax,10,6):{},axes:ax?[{v:true,p:ax.p,c:RED}]:[]});if(!ax)txt(g,320,370,'👆',{'font-size':50});}},
   {x:'Beim Ergänzen hat jedes Kästchen einen Partner. Er ist auf der anderen Seite genauso weit von der Achse weg.',dur:4000,d:(g,p)=>{const L=['3,2','2,3','4,3'],k=Math.floor(p*3.999);
     gridFig(g,{x:70,y:40,W:10,H:6,cs:50,cells:L.concat(mirror(L.slice(0,k),{v:true,p:5},10,6)),col:Object.fromEntries(mirror(L,{v:true,p:5},10,6).map(x=>[x,GREEN])),axes:[{v:true,p:5,c:RED}]});
     if(k<3){const[c,r]=L[k].split(',').map(Number);el('path',{d:`M${70+c*50+25},${40+r*50+25} Q320,${40+r*50-25} ${70+(9-c)*50+25},${40+r*50+25}`,fill:'none',stroke:ORANGE,'stroke-width':4,'stroke-dasharray':'6 5'},g);}}}]},
@@ -397,7 +402,7 @@ const APP={key:'raumprofi',stg:12,
   {t:'Was kann ich schon?',sub:'8 Aufgaben ohne Hilfe',col:'#2A9D4B',newTask:newT2,help:['Du bekommst 8 Aufgaben zu deiner Stufe.','Es gibt keine Hilfe. Probier es einfach!','Am Ende siehst du, was du schon kannst.'],
    icon:g=>{el('rect',{x:3,y:3,width:164,height:99,rx:12,fill:'#E7F6EC'},g);txt(g,85,52,'⭐⭐⭐',{'font-size':34});}}],
  films:FILMS,sling:['🦋','🧊','🧱','👁️','🐜'],
- merk:()=>{const L=[{vb:'0 0 110 100',draw:g=>gridFig(g,{x:5,y:20,W:10,H:6,cs:10,cells:BUT_ALL,axes:[{v:true,p:5,c:RED}]}),html:'<b>Symmetrie</b><br>Beide Hälften sind genau gleich.<br>Die Faltlinie heißt Spiegelachse.',t:'Symmetrie: Beide Hälften sind genau gleich. Die Faltlinie heißt Spiegelachse.'}];
+ merk:()=>{const L=[{vb:'0 0 110 100',draw:g=>gridFig(g,{x:5,y:20,W:10,H:6,cs:10,cells:BUT_ALL,axes:[{v:true,p:5,c:RED}]}),html:'<b>Symmetrie</b><br>Beide Hälften sind genau gleich.<br>Spiegelachse einzeichnen und prüfen: alle Kästchen grün?',t:'Symmetrie: Beide Hälften sind genau gleich. Die Faltlinie heißt Spiegelachse.'}];
   if(S.maxStage>=2)L.push({vb:'0 0 110 100',draw:g=>drawPlan(g,DEMO_H,20,10,24,{noLab:true}),html:'<b>Bauplan</b><br>Von oben gesehen. Die Zahl sagt, wie viele Würfel übereinander stehen.<br>Alle Zahlen zusammen = alle Würfel.',t:'Ein Bauplan zeigt das Gebäude von oben. Die Zahl sagt, wie viele Würfel übereinander stehen.'});
   if(S.maxStage>=3)L.push({vb:'0 0 110 100',draw:g=>drawView(g,frontView(DEMO_H),55,85,22),html:'<b>Ansichten</b><br>Von vorne: nur die Vorderseiten anschauen.<br>Von rechts sieht es anders aus.',t:'Ansichten: Von vorne schaust du nur auf die Vorderseiten. Von rechts sieht es anders aus.'});
   if(S.maxStage>=4)L.push({vb:'0 0 110 100',draw:g=>drawNetFlat(g,NET_OK[5],10,15,22),html:'<b>Würfelnetz</b><br>6 Quadrate, die man zu einem Würfel falten kann.<br>Nie 4 Quadrate im Block (2 mal 2)!',t:'Ein Würfelnetz hat 6 Quadrate, die man zu einem Würfel falten kann. Nie 4 Quadrate in einem Block.'});
@@ -405,6 +410,7 @@ const APP={key:'raumprofi',stg:12,
  init:()=>{const orig=refreshStart;refreshStart=function(){orig();const ch=(S.checks||[]).slice().reverse(),last={};ch.forEach(c=>{if(!last[c.s])last[c.s]=c;});
    const t=Object.keys(last).sort().map(s=>`Stufe ${s}: ${last[s].ok} von ${last[s].n}`).join(' · ');let e=$('#ckLast');if(!e){e=document.createElement('div');e.id='ckLast';e.className='progress';$('#startProgress').after(e);}e.textContent=t?'Letzter Check – '+t:'';};
    $('#ckAgain').onclick=()=>closeCk('again');$('#ckHome').onclick=()=>closeCk('home');}};
+
 
 /* ================= Gemeinsames Grundgerüst (wie Uhren-Profi / Einmaleins-Profi) ================= */
 const NS='http://www.w3.org/2000/svg';
