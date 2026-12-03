@@ -113,12 +113,15 @@ h2{font-size:26px;margin:4px 0 8px;color:var(--acc)}
 .box label{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:18px}
 .box input[type=checkbox]{width:24px;height:24px}
 .box select,.box input[type=text]{font:inherit;padding:6px 10px;border-radius:10px;border:2px solid #c9d6dd}
+.erkl-bild .g{--c:clamp(38px,8vw,50px)}
+.erkl-bild .strip span{min-width:34px;height:34px}
 .readnum{font-size:56px;font-weight:700;text-align:center;letter-spacing:.04em;margin:8px 0}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <div class="ov" id="ov" hidden></div>
+<script src="erklaerung.js"></script>
 <script src="lernlog.js"></script>
 <script src="denkpause.js"></script>
 <script>
@@ -248,7 +251,7 @@ function home(){
 
 /* ---------- Üben ---------- */
 const lvlOf=si=>STAGES[si].id==='mx'?1:(P(si).ok>=Math.ceil(settings.N/2)?1:0);
-function start(si){S={si,queue:[],last:''};nextTask()}
+function start(si){S={si,queue:[],last:''};nextTask();maybeExplain(false)}
 function nextTask(){
   S.queue.forEach(q=>q.due--);const qi=S.queue.findIndex(q=>q.due<=0);let t,rep=false;
   const lv=lvlOf(S.si);
@@ -264,7 +267,7 @@ function nextTask(){
 function layout(){
   const s=STAGES[S.si],p=P(S.si),N=settings.N;
   const sub=S.t.op==='-';
-  app.innerHTML=`<div class="top"><button class="btn light small" id="back">← Stufen</button><div class="sp"></div><button class="btn light small" id="btn-settings">Lehrkraft</button></div>
+  app.innerHTML=`<div class="top"><button class="btn light small" id="back">← Stufen</button><div class="sp"></div><button class="btn light small" id="help">❓ Erklärung</button><button class="btn light small" id="btn-settings">Lehrkraft</button></div>
   <div class="head"><h2>${s.name}</h2><small>${S.detail?'Teil 1: ausführlich':'Teil 2: schneller'}</small></div>
   <div class="stars">${Array.from({length:N},(_,i)=>`<span class="${i<Math.min(p.ok,N)?'full':''}"></span>`).join('')}<small class="muted" style="font-size:15px;margin-left:6px">${Math.min(p.ok,N)} / ${N}</small></div>
   <div class="work"><div><div class="sheet"><div class="g" id="g"></div></div>
@@ -273,37 +276,35 @@ function layout(){
    <div id="hint" class="hint" hidden></div><div id="msg" class="msg" hidden></div>
    <div class="ctrl"><button class="btn light" id="tip">Tipp</button><div class="sp"></div><button class="btn" id="chk">Prüfen</button><button class="btn green" id="nxt" hidden>Weiter →</button></div></div></div>`;
   $('#back').onclick=()=>{if(LL)LL.abbruch();home()};
+  $('#help').onclick=()=>maybeExplain(true);
   $('#btn-settings').onclick=openSettings;
   $('#spk').onclick=()=>say($('#q').textContent);
   $('#tip').onclick=()=>{if(LL)LL.hilfe();showTip()};
   $('#chk').onclick=()=>{if(!S.locked&&S.onCheck)S.onCheck()};
 }
 function cls(p){return 'col'+PL[p]}
-function drawGrid(){
-  const W=S.W,cur=S.steps[S.i]||{};const t=S.t;const ap=cur.k==='read'?-1:cur.p;
-  const cols=W+1;let h='';
+function gridHTML(t,W,st){ // st: {res,car,ten,ap,tk,tp,val}
+  const ap=st.ap??-1;const cols=W+1;let h='';
   const cell=(c,inner='',extra='')=>`<div class="cell ${c} ${extra}">${inner}</div>`;
-  // Kopfzeile
   h+=cell('ph','');for(let p=W-1;p>=0;p--)h+=cell('ph t'+PL[p]+' '+cls(p),PL[p],p===ap?'act':'');
-  // Zahlen
   t.nums.forEach((n,ri)=>{const last=ri===t.nums.length-1;h+=cell('op',last?(t.op==='+'?'+':'−'):'');
-    for(let p=W-1;p>=0;p--){const d=len(n)>p?dig(n,p):'';
-      let inner=d===''?'':String(d);
-      if(t.op==='-'&&ri===0&&S.ten[p])inner=`<span class="ten">1</span>${inner}`;
-      h+=cell(cls(p)+' t'+PL[p],inner,p===ap?'act':(ap>=0&&cur.k!=='front'&&p!==ap?'':''))}});
-  // Übertragszeile
+    for(let p=W-1;p>=0;p--){const d=len(n)>p?dig(n,p):'';let inner=d===''?'':String(d);
+      if(t.op==='-'&&ri===0&&st.ten&&st.ten[p])inner=`<span class="ten">1</span>${inner}`;
+      h+=cell(cls(p)+' t'+PL[p],inner,p===ap?'act':'')}});
   h+=cell('carry','');
-  for(let p=W-1;p>=0;p--){const v=S.car[p];const isT=cur.k==='carry'&&p===cur.p+1;
-    const show=v!==undefined||isT;
-    h+=cell('carry '+cls(p),show?`<span class="bx ${isT?'target':''} ${v!==undefined?'filled':''}">${v!==undefined?v:(isT&&S.val?S.val:'')}</span>`:'',p===ap?'act':'')}
+  for(let p=W-1;p>=0;p--){const v=st.car?st.car[p]:undefined;const isT=st.tk==='carry'&&p===st.tp;const show=v!==undefined||isT;
+    h+=cell('carry '+cls(p),show?`<span class="bx ${isT?'target':''} ${v!==undefined?'filled':''}">${v!==undefined?v:(isT&&st.val?st.val:'')}</span>`:'',p===ap?'act':'')}
   h+=`<div class="line"></div>`;
-  // Ergebnis
-  h+=cell('res','=');
-  const RL=len(t.res);
-  for(let p=W-1;p>=0;p--){const v=S.res[p];const isT=(cur.k==='write'||cur.k==='erg'||cur.k==='front')&&p===cur.p;
-    const show=p<RL||isT||v!==undefined;
-    h+=cell('res '+cls(p)+' t'+PL[p],show?`<span class="bx ${isT?'target':''} ${v!==undefined?'filled':''}">${v!==undefined?v:(isT&&S.val?S.val:'')}</span>`:'',p===ap?'act':'')}
-  const g=$('#g');g.style.gridTemplateColumns=`repeat(${cols},var(--c))`;g.innerHTML=h;
+  h+=cell('res','=');const RL=len(t.res);
+  for(let p=W-1;p>=0;p--){const v=st.res?st.res[p]:undefined;const isT=st.tk==='res'&&p===st.tp;const show=p<RL||isT||v!==undefined;
+    h+=cell('res '+cls(p)+' t'+PL[p],show?`<span class="bx ${isT?'target':''} ${v!==undefined?'filled':''}">${v!==undefined?v:(isT&&st.val?st.val:'')}</span>`:'',p===ap?'act':'')}
+  return `<div class="g" style="grid-template-columns:repeat(${cols},var(--c))">${h}</div>`;
+}
+function drawGrid(){
+  const cur=S.steps[S.i]||{};const ap=cur.k==='read'?-1:cur.p;
+  let tk=null,tp=null;
+  if(cur.k==='carry'){tk='carry';tp=cur.p+1}else if(cur.k==='write'||cur.k==='erg'||cur.k==='front'){tk='res';tp=cur.p}
+  $('#g').outerHTML=gridHTML(S.t,S.W,{res:S.res,car:S.car,ten:S.ten,ap,tk,tp,val:S.val}).replace('<div class="g"','<div class="g" id="g"');
 }
 const LBL={sum:'rechnen',write:'unten schreiben',carry:'Übertrag',front:'ganz vorne',lowsum:'unten + Übertrag',decide:'Geht das?',erg:'ergänzen',read:'vorlesen'};
 function drawDots(){
@@ -421,6 +422,56 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&S.onCheck&&!S.locked&&!$('#chk').hidden){S.onCheck();e.preventDefault()}
 });
 
+/* ---------- Erklärungen (wie bei einem neuen Thema) ---------- */
+function G(nums,op,st={}){const res=op==='+'?nums.reduce((a,b)=>a+b,0):nums[0]-nums[1];const W=Math.max(...nums.map(len),len(res));
+  return `<div class="sheet" style="padding:10px 12px">${gridHTML({op,nums,res},W,st)}</div>`}
+const STRIP=(a,b)=>{let h='';for(let x=a;x<=b;x++)h+=`<span class="${x===a?'st':'go'}">${x}</span>`;return `<div class="strip">${h}</div>`};
+const MK=t=>`<div class="erkl-merk">${t}</div>`;
+const APPTXT='<p>So geht es in der App: Das <b>gelbe Kästchen</b> zeigt dir, wo du schreibst. Tippe die Zahl und dann auf <b>Prüfen</b>.</p><p>Am Ende liest du dein Ergebnis <b>laut</b> vor und zeigst dabei auf jede Ziffer.</p>';
+const EXPL={
+ a0:{titel:'Schriftlich plus rechnen',seiten:[
+  {bild:G([324,152],'+'),text:'<p>Schriftlich rechnen heißt: Die Zahlen stehen <b>untereinander</b>.</p><p>Einer unter Einern, Zehner unter Zehnern, Hunderter unter Hundertern.</p>'},
+  {bild:G([324,152],'+'),text:'<p>Jede Stelle hat ihre <b>Farbe</b>: <b style="color:var(--E)">E = Einer</b>, <b style="color:var(--Z)">Z = Zehner</b>, <b style="color:var(--H)">H = Hunderter</b>.</p>'},
+  {bild:G([324,152],'+',{ap:0,res:{0:6}}),text:'<p>Du fängst <b>immer rechts</b> an, bei den <b style="color:var(--E)">Einern</b>: 4 + 2 = 6.</p><p>Die <b>6</b> schreibst du unten hin.</p>'},
+  {bild:G([324,152],'+',{ap:1,res:{0:6,1:7}}),text:'<p>Dann kommen die <b style="color:var(--Z)">Zehner</b>: 2 + 5 = 7. Schreibe die <b>7</b> unten hin.</p>'},
+  {bild:G([324,152],'+',{ap:2,res:{0:6,1:7,2:4}}),text:'<p>Dann die <b style="color:var(--H)">Hunderter</b>: 3 + 1 = 4.</p><p>Das Ergebnis ist <b>476</b>.</p>'},
+  {text:APPTXT+MK('Immer gleich: rechts anfangen, Spalte für Spalte nach links.')}]},
+ a1:{titel:'Plus mit Übertrag',seiten:[
+  {bild:G([368,257],'+',{ap:0}),text:'<p><b style="color:var(--E)">Einer</b>: 8 + 7 = <b>15</b>.</p><p>15 hat zwei Ziffern. Unten passt aber nur <b>eine Ziffer</b> hin. Was jetzt?</p>'},
+  {bild:G([368,257],'+',{ap:0,res:{0:5},car:{1:1}}),text:'<p>15 sind <b>1 Zehner</b> und <b>5 Einer</b>.</p><p>Die <b>5</b> schreibst du unten hin. Die <b>1</b> schreibst du klein in die Zehner-Spalte. Das ist der <b>Übertrag</b>.</p>'},
+  {bild:G([368,257],'+',{ap:1,res:{0:5,1:2},car:{1:1,2:1}}),text:'<p><b style="color:var(--Z)">Zehner</b>: 6 + 5 + <b>1</b> (der Übertrag) = 12.</p><p>Schreibe die <b>2</b> unten hin. Die <b>1</b> wandert als Übertrag zu den Hundertern.</p>'},
+  {bild:G([368,257],'+',{ap:2,res:{0:5,1:2,2:6},car:{1:1,2:1}}),text:'<p><b style="color:var(--H)">Hunderter</b>: 3 + 2 + 1 = 6. Das Ergebnis ist <b>625</b>.</p>'+MK('Den Übertrag rechnest du in der nächsten Spalte <b>immer mit</b>.')},
+  {bild:G([760,480],'+',{ap:3,res:{0:0,1:4,2:2,3:1},car:{2:1}}),text:'<p>Die letzte Spalte ist auch 10 oder mehr? 7 + 4 + 1 = 12.</p><p>Dann schreibst du die 2 unten hin und den Übertrag <b>ganz vorne</b> unten dazu: <b>1240</b>.</p>'},
+  {text:APPTXT}]},
+ a3:{titel:'Plus mit drei Zahlen',seiten:[
+  {bild:G([245,368,279],'+'),text:'<p>Jetzt stehen <b>drei Zahlen</b> untereinander. Du rechnest genauso: rechts anfangen, Spalte für Spalte.</p>'},
+  {bild:G([245,368,279],'+',{ap:0}),text:'<p><b style="color:var(--E)">Einer</b>: Rechne Schritt für Schritt.</p><p class="chain" style="font-size:26px">5 + 8 = 13<br>13 + 9 = <b>22</b></p>'},
+  {bild:G([245,368,279],'+',{ap:0,res:{0:2},car:{1:2}}),text:'<p>22 sind <b>2 Zehner</b> und <b>2 Einer</b>. Schreibe die 2 unten hin. Der Übertrag ist <b>2</b>.</p>'+MK('Bei drei Zahlen kann der Übertrag auch <b>2</b> sein.')},
+  {bild:G([245,368,279],'+',{ap:1,res:{0:2,1:9},car:{1:2,2:1}}),text:'<p><b style="color:var(--Z)">Zehner</b>: 4 + 6 + 7 + 2 = 19. Schreibe 9 unten hin, Übertrag 1.</p>'},
+  {bild:G([245,368,279],'+',{ap:2,res:{0:2,1:9,2:8},car:{1:2,2:1}}),text:'<p><b style="color:var(--H)">Hunderter</b>: 2 + 3 + 2 + 1 = 8. Das Ergebnis ist <b>892</b>.</p>'},
+  {bild:G([345,28,416],'+'),text:'<p>Eine Zahl ist <b>kürzer</b>? Sie steht trotzdem ganz <b>rechts</b>: Einer unter Einern.</p><p>In der Hunderter-Spalte rechnest du dann nur mit 2 Zahlen.</p>'}]},
+ s0:{titel:'Schriftlich minus rechnen',seiten:[
+  {bild:G([786,352],'-'),text:'<p>Minus rechnest du schriftlich mit <b>Ergänzen</b>. Die größere Zahl steht oben.</p><p>Auch hier fängst du <b>rechts</b> an, bei den Einern.</p>'},
+  {bild:G([786,352],'-',{ap:0})+STRIP(2,6),text:'<p>Du zählst von der <b>unteren</b> Zahl bis zur <b>oberen</b> Zahl.</p><p><b style="color:var(--E)">Einer</b>: Von 2 bis 6 sind <b>4</b>.</p>'},
+  {bild:G([786,352],'-',{ap:0,res:{0:4}}),text:'<p>Die <b>4</b> schreibst du unten hin.</p>'},
+  {bild:G([786,352],'-',{ap:1,res:{0:4,1:3}}),text:'<p><b style="color:var(--Z)">Zehner</b>: Von 5 bis 8 sind <b>3</b>.</p>'},
+  {bild:G([786,352],'-',{ap:2,res:{0:4,1:3,2:4}}),text:'<p><b style="color:var(--H)">Hunderter</b>: Von 3 bis 7 sind <b>4</b>. Das Ergebnis ist <b>434</b>.</p>'+MK('Probe: 434 + 352 = 786. Stimmt!')},
+  {text:'<p>In der App fragt dich jede Spalte zuerst: <b>Kannst du von … bis … ergänzen?</b></p><p>Ist die untere Zahl kleiner als die obere oder gleich? Dann tippst du <b>Ja</b>.</p>'+APPTXT}]},
+ s1:{titel:'Minus mit Übertrag',seiten:[
+  {bild:G([723,458],'-',{ap:0}),text:'<p><b style="color:var(--E)">Einer</b>: Von 8 bis 3? Das <b>geht nicht</b>. 8 ist größer als 3.</p>'},
+  {bild:G([723,458],'-',{ap:0,ten:{0:1}})+STRIP(8,13),text:'<p>Dann nimmst du <b>10 dazu</b>. Aus der 3 wird <b>13</b>.</p><p>Von 8 bis 13 sind <b>5</b>.</p>'},
+  {bild:G([723,458],'-',{ap:0,ten:{0:1},res:{0:5},car:{1:1}}),text:'<p>Schreibe die <b>5</b> unten hin.</p><p>Du hast oben 10 dazugenommen. Deshalb schreibst du unten in die Zehner-Spalte eine kleine <b>1</b>. Das ist der <b>Übertrag</b>.</p>'},
+  {bild:G([723,458],'-',{ap:1,ten:{0:1,1:1},res:{0:5,1:6},car:{1:1,2:1}}),text:'<p><b style="color:var(--Z)">Zehner</b>: Unten zuerst den Übertrag dazu: 5 + 1 = <b>6</b>.</p><p>Von 6 bis 2? Geht nicht. 10 dazu: von 6 bis 12 sind <b>6</b>. Wieder Übertrag 1.</p>'},
+  {bild:G([723,458],'-',{ap:2,ten:{0:1,1:1},res:{0:5,1:6,2:2},car:{1:1,2:1}}),text:'<p><b style="color:var(--H)">Hunderter</b>: 4 + 1 = 5. Von 5 bis 7 sind <b>2</b>.</p><p>Das Ergebnis ist <b>265</b>.</p>'},
+  {bild:G([503,278],'-',{ten:{0:1,1:1},res:{0:5,1:2,2:2},car:{1:1,2:1}}),text:'<p>Steht oben eine <b>0</b>? Kein Problem. Zehner: 7 + 1 = 8. Von 8 bis 0 geht nicht, also von 8 bis <b>10</b>: das sind 2.</p>'},
+  {text:MK('Geht es nicht? <b>10 dazu</b>. Dann <b>Übertrag 1</b> unten in die nächste Spalte.')+'<p>Probe: 265 + 458 = 723. Stimmt!</p>'}]},
+ mx:{titel:'Plus und minus gemischt',seiten:[
+  {bild:'<span class="erkl-eq">+ &nbsp;oder&nbsp; − ?</span>',text:'<p>Jetzt sind <b>Plus</b> und <b>Minus</b> gemischt. Schau <b>zuerst auf das Rechenzeichen</b>!</p>'},
+  {text:'<p><b>+</b> heißt: Spalte <b>zusammenrechnen</b>. Die Zehner wandern als Übertrag in die nächste Spalte.</p><p><b>−</b> heißt: von unten nach oben <b>ergänzen</b>. Geht es nicht? 10 dazu, Übertrag 1 unten.</p>'}]}
+};
+function maybeExplain(force){if(!window.Erklaerung||!S)return;const id=STAGES[S.si].id;const o=EXPL[id];if(!o)return;
+  if(force)Erklaerung.zeige(o);else Erklaerung.auto('Rechen-Werkstatt',id,o)}
+
 /* ---------- Lehrkraft ---------- */
 function openSettings(){
   ov.innerHTML=`<div class="box"><h2>Für die Lehrkraft</h2>
@@ -444,6 +495,6 @@ home();
 })();
 </script>
 <script src="https://bellie161.github.io/Leseapp/appsnav.js" defer></script>
-<script src="uebungswahl.js" data-app="Rechen-Werkstatt" data-items="Stufen=.stg"></script>
+<script src="uebungswahl.js" data-app="Rechen-Werkstatt" data-erklaer="1" data-items="Stufen=.stg"></script>
 </body>
 </html>

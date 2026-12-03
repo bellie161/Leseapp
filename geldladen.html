@@ -275,6 +275,7 @@ ul.ergl{margin:4px 0;padding-left:20px;font-size:20px}
 <div id="overlay" class="overlay" hidden></div>
 
 <!-- Lernstand-Aufzeichnung (Auswertung: lernstand.html) -->
+<script src="erklaerung.js"></script>
 <script src="lernlog.js"></script>
 <script src="denkpause.js"></script>
 <script>
@@ -478,7 +479,7 @@ function showStages(zr){
 let sess=null;
 function startStage(zr,si){sess={zr,si,queue:[],last:null};
   app.innerHTML=`${topBar(`<button class="icon-btn" id="btn-back">← Stufen</button>`)}
-  <div class="ex-head"><div class="ex-title"><h2 id="ex-name"></h2><small id="ex-sub"></small></div></div>
+  <div class="ex-head"><div class="ex-title"><h2 id="ex-name"></h2><small id="ex-sub"></small></div><div class="spacer"></div><button class="btn" id="btn-help" aria-label="Erklärung ansehen">❓ Erklärung</button></div>
   <div class="piggy"><div class="slots" id="slots"></div><span class="piggy-label" id="piggy-label"></span></div>
   <div class="card">
     <div id="repeat"></div>
@@ -493,8 +494,10 @@ function startStage(zr,si){sess={zr,si,queue:[],last:null};
   $('#btn-speak').onclick=()=>speak(sess.speakText||$('#prompt').textContent);
   $('#btn-tip').onclick=()=>{if(LL)LL.hilfe();if(sess.onTip)sess.onTip()};
   $('#btn-calc').onclick=openCalc;
+  $('#btn-help').onclick=()=>maybeExplain(true);
   $('#btn-check').onclick=()=>{if(sess.onCheck&&!sess.locked)sess.onCheck()};
   nextTask();
+  maybeExplain(false);
 }
 const lvl=()=>{const p=getP(sess.zr,sess.si);return p.ok>=Math.ceil(settings.N/2)?1:0};
 function renderHead(){
@@ -930,6 +933,83 @@ Object.assign(RENDER,{
  }
 });
 
+/* ---------- Erklärungen (wie bei einem neuen Thema) ---------- */
+const XB=(...a)=>a.join('');
+const xeq=s=>`<span class="erkl-eq">${s}</span>`,xar='<span class="erkl-pfeil">=</span>';
+function explain(zr0,id){
+  const zr=zr0==='ct'?20:zr0;
+  const ex=zr==20?13:zr==100?65:650;const ds=ZR[zr].denoms;
+  const A=zr==20?[8,5]:zr==100?[40,25]:[300,250];
+  const L={
+  kennen:{titel:'Geld kennenlernen',seiten:[
+    {bild:moneyRow(ds.filter(v=>v<5),1.4),text:'<p>Das ist <b>Geld</b>. Es gibt <b>Münzen</b>. Münzen sind rund und aus Metall.</p>'},
+    {bild:moneyRow(ds.filter(v=>v>=5),1.2),text:'<p>Und es gibt <b>Scheine</b>. Scheine sind aus Papier.</p>'},
+    {bild:moneyEl(2,1.6)+moneyEl(10,1.4),text:'<p>Auf jedem Geld steht eine <b>Zahl</b>. Die Zahl sagt, wie viel es wert ist.</p><p>Die Münze ist <b>2 Euro</b> wert. Der Schein ist <b>10 Euro</b> wert.</p>'},
+    {bild:moneyEl(2,1.8)+'<span class="erkl-pfeil">&lt;</span>'+moneyEl(5,1),text:'<p>Achtung: <b>Groß heißt nicht viel!</b> Die Münze ist groß, aber nur 2 Euro wert. Der Schein ist 5 Euro wert.</p><div class="erkl-merk">Schau immer auf die <b>Zahl</b>.</div>'}]},
+  legen:{titel:'Geld legen',seiten:[
+    {bild:xeq(eur(ex)),text:`<p>Du sollst einen Betrag legen. Zum Beispiel <b>${eur(ex)}</b>.</p>`},
+    {bild:moneyRow([decomp(ex,ds)[0]],1.4),text:`<p>Nimm zuerst das <b>größte Geld, das passt</b>: ${eur(decomp(ex,ds)[0])}.</p>`},
+    {bild:moneyRowSums(decomp(ex,ds),1.1),text:`<p>Dann lege kleineres Geld dazu. Zähle mit, bis es genau <b>${eur(ex)}</b> sind.</p>`},
+    {text:'<p>So geht es in der App:</p><p>Tippe unten in der <b>Kasse</b> auf das Geld. Es kommt auf deinen <b>Tisch</b>.</p><p>Falsch gelegt? Tippe auf dem Tisch darauf. Dann geht es zurück. Fertig? Tippe auf <b>Prüfen</b>.</p>'}]},
+  zaehlen:{titel:'Geld zählen',seiten:[
+    {bild:moneyRow(shuffle(decomp(ex,ds,true)),1.1),text:'<p>Wie viel Geld ist das? Du zählst <b>alles zusammen</b>.</p>'},
+    {bild:moneyRow(decomp(ex,ds,true),1.1),text:'<p>Ordne das Geld in Gedanken: das <b>größte Geld zuerst</b>.</p>'},
+    {bild:moneyRowSums(decomp(ex,ds,false),1.1),text:`<p>Zähle weiter, Stück für Stück. Unter jedem Geld steht, wie viel es bis dahin sind. Zusammen: <b>${eur(ex)}</b>.</p>`}]},
+  bild:{titel:'Rechnen mit Bildern',seiten:[
+    {bild:moneyRow(decomp(A[0],ds))+'<span class="erkl-pfeil">+</span>'+moneyRow(decomp(A[1],ds)),text:`<p><b>Plus</b> heißt: Das Geld kommt <b>zusammen</b>.</p><p>${eur(A[0])} + ${eur(A[1])}: Zähle alles Geld zusammen. Das sind <b>${eur(A[0]+A[1])}</b>.</p>`},
+    {bild:`<div class="money-row">${[...decomp(A[0]-A[1],ds).map(v=>moneyEl(v)),...decomp(A[1],ds).map(v=>moneyEl(v,1,'gone'))].join('')}</div>`,text:`<p><b>Minus</b> heißt: Geld <b>geht weg</b>. Das durchgestrichene Geld gibst du aus.</p><p>Zähle nur das Geld, das übrig bleibt: <b>${eur(A[0]-A[1])}</b>.</p>`}]},
+  rechnen:{titel:'Rechnen mit Zahlen',seiten:[
+    {bild:xeq(`${eur(A[0])} + ${eur(A[1])} = ?`),text:'<p>Jetzt siehst du <b>nur Zahlen</b>. Stell dir das Geld dabei vor.</p>'},
+    {bild:moneyRow(decomp(A[0],ds))+'<span class="erkl-pfeil">+</span>'+moneyRow(decomp(A[1],ds)),text:'<p>Weißt du es nicht? Tippe auf <b>Tipp</b>. Dann siehst du das Geld als Bild.</p>'}]},
+  reicht:{titel:'Einkaufen: Reicht das Geld?',seiten:[
+    {bild:'<span style="font-size:60px">🛒</span>'+moneyRow(decomp(SHOP[zr][0].budgets[0],ds),.9),text:`<p>Du hast <b>${eur(SHOP[zr][0].budgets[0])}</b> im Geldbeutel. Du möchtest etwas kaufen.</p>`},
+    {text:'<p><b>1. Schritt:</b> Was kostet alles zusammen? Die Preise rechnest du <b>plus</b>.</p>'},
+    {bild:barsHTML(SHOP[zr][0].budgets[0],Math.round(SHOP[zr][0].budgets[0]*.8)),text:'<p><b>2. Schritt:</b> Vergleiche. Ist der Preis <b>kleiner als dein Geld oder gleich</b>? Dann reicht das Geld.</p><p>Ist der Preis größer? Dann reicht es nicht.</p>'}]},
+  rest:{titel:'Einkaufen: Was bleibt übrig?',seiten:[
+    {text:'<p>Du bezahlst etwas. Dann wird dein Geld <b>weniger</b>. Du rechnest <b>minus</b>:</p><div class="erkl-merk">Dein Geld − Preis = Rest</div>'},
+    {bild:barsHTML(REST[zr][0].budgets[0],Math.round(REST[zr][0].budgets[0]*.6)),text:'<p>Du kannst auch <b>ergänzen</b>: Zähle vom Preis weiter bis zu deinem Geld. Das ist dein Rest.</p>'}]},
+  /* ---- Euro und Cent ---- */
+  ckennen:{titel:'Euro und Cent',seiten:[
+    {bild:ctRow([200,100],1.5),text:'<p>Du kennst schon die <b>Euro</b>-Münzen: 1 Euro und 2 Euro.</p>'},
+    {bild:ctRow([50,20,10,5,2,1],1.4),text:'<p>Es gibt auch kleines Geld: die <b>Cent</b>-Münzen. Auf ihnen steht <b>ct</b>. Das heißt Cent.</p><p>1, 2 und 5 Cent sind kupferfarben. 10, 20 und 50 Cent sind goldfarben.</p>'},
+    {bild:ctEl(100,1.6)+xar+`<div style="display:grid;grid-template-columns:repeat(5,auto);gap:6px">${Array(10).fill(10).map(c=>ctEl(c,1)).join('')}</div>`,text:'<p><b>1 Euro ist genauso viel wie 100 Cent.</b></p><p>Zehn 10-Cent-Münzen sind 100 Cent. Das ist 1 Euro.</p>'},
+    {bild:ctEl(100,1.6)+xar+ctRow([50,50],1.4),text:'<p>Zwei 50-Cent-Münzen sind auch 100 Cent. Also auch <b>1 Euro</b>.</p><div class="erkl-merk">1 € = 100 ct</div>'},
+    {bild:ctEl(5,1.6)+'<span class="erkl-pfeil">&lt;</span>'+ctEl(10,1.6),text:'<p>Achtung: Die 5-Cent-Münze ist <b>größer</b> als die 10-Cent-Münze. Aber 10 Cent sind <b>mehr wert</b>!</p><div class="erkl-merk">Schau immer auf die <b>Zahl</b> und auf <b>ct</b> oder <b>€</b>.</div>'}]},
+  clesen:{titel:'Preise mit Komma lesen',seiten:[
+    {bild:ctTag(250,true),text:'<p>So sieht ein <b>Preis</b> aus. In der Mitte steht ein <b>Komma</b>.</p>'},
+    {bild:ctTag(250,true),text:'<p><span class="pe"><b>Vor dem Komma</b> stehen die <b>Euro</b>.</span> <span class="pc"><b>Nach dem Komma</b> stehen die <b>Cent</b>.</span></p><p>Du liest: <b>2 Euro 50 Cent</b>.</p>'},
+    {bild:ctTag(250)+xar+ctRow([200,50],1.3),text:'<p>So sieht 2,50 € als Geld aus: <b>2 Euro</b> und <b>50 Cent</b>.</p>'},
+    {bild:ctTag(205,true)+xar+ctRow([200,5],1.3),text:'<p>Schau genau! <b>2,05 €</b> ist etwas anderes. Nach dem Komma steht <b>05</b>. Das sind nur <b>5 Cent</b>.</p><p>Du liest: <b>2 Euro 5 Cent</b>.</p>'},
+    {bild:ctTag(250)+'<span class="erkl-pfeil">≠</span>'+ctTag(205),text:'<div class="erkl-merk">Steht nach dem Komma vorne eine <b>0</b>, sind es <b>weniger als 10 Cent</b>.</div>'}]},
+  cschreiben:{titel:'Preise mit Komma schreiben',seiten:[
+    {bild:xeq('3 Euro 50 Cent'),text:'<p>Du sollst einen Preis aufschreiben: <b>3 Euro 50 Cent</b>.</p>'},
+    {bild:ctTag(350,true),text:'<p>Erst die <span class="pe"><b>Euro</b></span>: 3. Dann das <b>Komma</b>. Dann die <span class="pc"><b>Cent</b></span>: 50. Dann das Zeichen <b>€</b>.</p>'},
+    {bild:'<div class="ctdisp" style="margin:0"><span class="cb e">3</span><span class="ck">,</span><span class="cb c">5</span><span class="cb c">0</span><span class="ce">€</span></div>',text:'<p>In der App tippst du die Ziffern in die Kästchen. Nach dem Komma gibt es <b>immer 2 Kästchen</b>.</p>'},
+    {bild:xeq('3 Euro 7 Cent')+'<span class="erkl-pfeil">→</span><div class="ctdisp" style="margin:0"><span class="cb e">3</span><span class="ck">,</span><span class="cb c" style="background:#fff2c4">0</span><span class="cb c">7</span><span class="ce">€</span></div>',text:'<p>Und bei <b>3 Euro 7 Cent</b>? 7 ist nur eine Ziffer. Das vordere Cent-Kästchen ist leer.</p><div class="erkl-merk">Leere Stelle → 0. Also: <b>3,07 €</b></div>'},
+    {bild:xeq('80 Cent')+'<span class="erkl-pfeil">→</span>'+ctTag(80,true),text:'<p>Und bei <b>80 Cent</b>? Es gibt keine Euro. Vor dem Komma schreibst du <b>0</b>: <b>0,80 €</b>.</p>'}]},
+  clegen:{titel:'Euro und Cent legen',seiten:[
+    {bild:ctTag(240,true),text:'<p>Du sollst <b>2,40 €</b> legen. Das heißt: <b>2 Euro</b> und <b>40 Cent</b>.</p>'},
+    {bild:ctRow([200],1.5),text:'<p>Lege zuerst die <span class="pe"><b>Euro</b></span>: eine 2-Euro-Münze.</p>'},
+    {bild:ctRowSums([200,20,20],1.3),text:'<p>Dann lege die <span class="pc"><b>Cent</b></span> dazu: 20 Cent und 20 Cent sind 40 Cent. Zusammen: <b>2,40 €</b>.</p>'},
+    {text:'<p>So geht es in der App: Tippe unten in der <b>Kasse</b> auf eine Münze. Sie kommt auf deinen <b>Tisch</b>.</p><p>Falsch gelegt? Tippe auf dem Tisch darauf. Fertig? Tippe auf <b>Prüfen</b>.</p>'}]},
+  czaehlen:{titel:'Euro und Cent zählen',seiten:[
+    {bild:ctRow([20,100,5,200,50],1.2),text:'<p>Wie viel Geld ist das? Du zählst alles zusammen.</p>'},
+    {bild:ctRow([200,100,50,20,5],1.2),text:'<p>Ordne die Münzen in Gedanken: <b>erst die Euro</b>, dann die Cent. Die größte Münze zuerst.</p>'},
+    {bild:ctRowSums([200,100,50,20,5],1.2),text:'<p>Zähle weiter: 2 €, 3 €, 3,50 €, 3,70 €, 3,75 €. Zusammen: <b>3,75 €</b>.</p>'},
+    {bild:ctRowSums([100,50,50],1.3),text:'<p>Achtung: Sind es zusammen <b>100 Cent</b>, ist das <b>1 Euro mehr</b>. 1 € + 50 ct + 50 ct = <b>2,00 €</b>.</p>'}]},
+  crest:{titel:'Einkaufen: Rückgeld',seiten:[
+    {bild:`<span style="font-size:56px">🥖</span>${ctTag(180,true)}`,text:'<p>Das Brot kostet <b>1,80 €</b>. Du bezahlst mit <b>2 Euro</b>. Das ist mehr, als das Brot kostet.</p>'},
+    {bild:ctEl(200,1.5)+'<span class="erkl-pfeil">→</span><span style="font-size:56px">🧑‍💼</span><span class="erkl-pfeil">→</span>'+ctEl(20,1.5),text:'<p>Der Verkäufer gibt dir den Rest zurück. Das ist das <b>Rückgeld</b>.</p>'},
+    {bild:xeq('1,80 € + 20 ct = 2,00 €'),text:'<p>So rechnest du: <b>Zähle vom Preis weiter bis zu deinem Geld.</b> Von 1,80 € bis 2,00 € sind <b>20 Cent</b>. Du schreibst: <b>0,20 €</b>.</p>'},
+    {bild:`<div class="erkl-text" style="font-size:24px">3,60 € <b>+ 40 ct</b> → 4,00 €<br>4,00 € <b>+ 1 €</b> → 5,00 €</div>`,text:'<p>Du bezahlst 3,60 € mit einem 5-Euro-Schein? Zähle in zwei Schritten: erst bis zum <b>vollen Euro</b>, dann weiter bis 5 €.</p><p>40 Cent und 1 Euro sind zusammen <b>1,40 €</b>.</p>'}]}
+  };
+  return L[id];
+}
+function maybeExplain(force){
+  if(!window.Erklaerung||!sess)return;const id=stg(sess.zr)[sess.si].id;const o=explain(sess.zr,id);if(!o)return;
+  if(force)Erklaerung.zeige(o);else Erklaerung.auto('Geldladen',id,o);
+}
+
 /* ---------- Taschenrechner ---------- */
 function openCalc(){
   let expr='',shown='';
@@ -994,6 +1074,6 @@ showHome();
 </script>
 
 <script src="https://bellie161.github.io/Leseapp/appsnav.js" defer></script>
-<script src="uebungswahl.js" data-app="Geldladen" data-items="Zahlenräume=.zr-card"></script>
+<script src="uebungswahl.js" data-app="Geldladen" data-erklaer="1" data-items="Zahlenräume=.zr-card"></script>
 </body>
 </html>
