@@ -203,6 +203,8 @@ svg.stage{width:100%;height:100%;display:block;touch-action:none}
     <div><b>Rechteck</b><br>4 Ecken, 4 rechte Winkel. Die Seiten gegenüber sind parallel und gleich lang.</div></div>
   <div class="merk"><svg viewBox="0 0 120 80"><rect x="30" y="10" width="60" height="60" fill="#2A9D4B"/></svg>
     <div><b>Quadrat</b><br>Ein Rechteck mit 4 gleich langen Seiten.</div></div>
+  <div class="merk" style="background:#fff6d6"><svg viewBox="0 0 120 80"><text x="60" y="52" text-anchor="middle" font-size="40">🎵</text></svg>
+    <div><b>Merkspruch</b><br>„Vier rechte Ecken – Rechteck!<br>Vier gleiche Seiten dazu – Quadrat, juhu!“<br><small>Bei „Ecken“ auf die 4 Ecken tippen. Bei „Seiten“ mit dem Finger um alle 4 Seiten fahren.</small></div></div>
   <div class="row"><button id="merkSpeak" class="light">🔊 Vorlesen</button><button id="merkClose" style="background:var(--green)">Fertig</button></div>
 </div></div>
 <div class="overlay" id="rewardOv"><div class="card">
@@ -249,7 +251,7 @@ function cmSay(c){c=Math.round(c*2)/2;const w=Math.floor(c),h=c-w>0.25;return h?
 let S={goal:10,done:0,stars:0,shots:10,voice:true,mag:'gross',half:false,slant:false,seen:{},n1:0,n2:0,n3:0,n4:0,n5:0,n6:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('parallelprofi')||'{}'));}catch(e){}
 function save(){try{localStorage.setItem('parallelprofi',JSON.stringify(S));}catch(e){}}
-function say(t){if(!S.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/ ∥ /g,' ist parallel zu ').replace(/[▢]/g,'').replace(/[✏️📐✓✗⭐➜📏💡🚂🚧]/gu,'').replace(/(\d)½ cm/g,'$1 einhalb Zentimeter').replace(/½ cm/g,'einen halben Zentimeter').replace(/(\d) cm/g,'$1 Zentimeter'));u.lang='de-DE';u.rate=0.85;speechSynthesis.speak(u);}catch(e){}}
+function say(t){if(!S.voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'').replace(/ ∥ /g,' ist parallel zu ').replace(/[▢]/g,'').replace(/[✏️📐✓✗⭐➜📏💡🚂🚧]/gu,'').replace(/(\d)½ cm/g,'$1 einhalb Zentimeter').replace(/½ cm/g,'einen halben Zentimeter').replace(/(\d) cm/g,'$1 Zentimeter'));u.lang='de-DE';u.rate=0.85;speechSynthesis.speak(u);}catch(e){}}
 let AC=null;
 function tone(f,t0,d,type){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(0.22,AC.currentTime+t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+t0+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+0.05);}catch(e){}}
 function boing(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(320,AC.currentTime);o.frequency.exponentialRampToValueAtTime(520,AC.currentTime+.08);g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.15);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.17);}catch(e){}}
@@ -261,7 +263,7 @@ function refreshStart(){const rest=Math.max(0,S.goal-S.done);const g=$('#gameBtn
   $('#startProgress').textContent=rest>0?`Noch ${rest} Stern${rest===1?'':'e'} bis zur Gummi-Schleuder ⭐`:'Die Gummi-Schleuder ist frei! 🎉';}
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>startMode(+b.dataset.m));
 $('#gameBtn').onclick=()=>{if(S.done>=S.goal)openSling(true);else{say(`Sammle noch ${S.goal-S.done} Sterne. Dann darfst du schießen.`);const g=$('#gameBtn');g.classList.add('shake');setTimeout(()=>g.classList.remove('shake'),400);}};
-const MERK='Parallel: Zwei Geraden sind parallel, wenn sie sich nicht schneiden, auch nicht, wenn man sie verlängert. Der Abstand ist überall gleich. Das Zeichen für parallel: b ∥ g heißt: Die Gerade b ist parallel zur Geraden g. Parallele zeichnen geht auf 2 Wegen. Erstens: Den Abstand zweimal messen, 2 Punkte setzen und verbinden. Zweitens: Die Linie mit dem Abstand auf dem Geodreieck auf die Linie legen und an der langen Kante zeichnen. Rechteck: 4 Ecken, 4 rechte Winkel. Die Seiten gegenüber sind parallel und gleich lang. Quadrat: Ein Rechteck mit 4 gleich langen Seiten.';
+const MERK='Parallel: Zwei Geraden sind parallel, wenn sie sich nicht schneiden, auch nicht, wenn man sie verlängert. Der Abstand ist überall gleich. Das Zeichen für parallel: b ∥ g heißt: Die Gerade b ist parallel zur Geraden g. Parallele zeichnen geht auf 2 Wegen. Erstens: Den Abstand zweimal messen, 2 Punkte setzen und verbinden. Zweitens: Die Linie mit dem Abstand auf dem Geodreieck auf die Linie legen und an der langen Kante zeichnen. Rechteck: 4 Ecken, 4 rechte Winkel. Die Seiten gegenüber sind parallel und gleich lang. Quadrat: Ein Rechteck mit 4 gleich langen Seiten. Merkspruch: Vier rechte Ecken – Rechteck! Vier gleiche Seiten dazu – Quadrat, juhu!';
 $('#merkBtn').onclick=()=>{$('#merkOv').classList.add('on');say(MERK);};
 $('#merkSpeak').onclick=()=>say(MERK);
 $('#merkClose').onclick=()=>{$('#merkOv').classList.remove('on');try{speechSynthesis.cancel();}catch(e){}};
@@ -304,7 +306,7 @@ function helpData(){
   if(MODE===5)return{t:'Parallele mit den Linien am Geodreieck',st:['Auf dem Geodreieck sind Linien. Sie sind parallel zur langen Kante. Die Zahl sagt: So weit ist die Linie von der langen Kante weg.','Suche die Linie mit dem richtigen Abstand. Sie leuchtet orange.','Lege diese orange Linie genau auf die blaue Linie.','Zeichne an der langen Kante entlang. Fertig ist die Parallele!']};
   if(MODE===3)return{t:'Parallele Seiten färben',st:['Tippe eine Seite an. Sie wird blau.','Suche die Seite gegenüber. Sie ist parallel. Tippe sie an.','Mach das Gleiche mit den zwei grünen Seiten. Sie werden orange.','Tippe dann die 4 Ecken an. So zeigst du die rechten Winkel.']};
   if(MODE===6)return{t:'Finde die Parallele',st:['Die blaue Gerade heißt g. Gesucht ist die Gerade, die g nie schneidet.','Tippe eine andere Gerade an. Dann siehst du ihre Abstände zu g.','Sind alle Zahlen gleich? Dann ist die Gerade parallel zu g. Tippe auf ✓.','Zum Schluss tippst du den Buchstaben der parallelen Geraden an.']};
-  return{t:'Rechteck oder Quadrat?',st:['Tippe jede Ecke an. Du siehst: rechter Winkel – oder nicht.','Ein Rechteck hat 4 rechte Winkel.','Ein Quadrat ist ein Rechteck mit 4 gleich langen Seiten.','Bist du unsicher? Tippe auf 📏 Seiten vergleichen.']};}
+  return{t:'Rechteck oder Quadrat?',st:['<span>Sprich den Merkspruch: <b>„Vier rechte Ecken – Rechteck! Vier gleiche Seiten dazu – Quadrat, juhu!“</b></span>','Erst die Ecken: Tippe jede Ecke an. Sind alle 4 Ecken rechte Winkel? Dann ist es ein Rechteck.','Dann die Seiten: Tippe auf 📏 Seiten vergleichen. Sind alle 4 Seiten gleich lang? Dann ist es auch ein Quadrat.']};}
 document.getElementById('helpTopic').onclick=()=>{if(window.GeoErkl)GeoErkl.zeige('Parallel-Profi',GEOK[typeof MODE!=='undefined'?MODE:LVL]||['rechteck'],true)};
 function openHelp(){const h=helpData();$('#helpTitle').textContent='So geht es: '+h.t;const ol=$('#helpSteps');ol.innerHTML='';h.st.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<span class="n">${i+1}</span>${s}`;ol.appendChild(li);});
   $('#helpOv').classList.add('on');helpWait(h.st.length);say(h.st.join(' '));}
@@ -735,7 +737,7 @@ function nope(t,blinkFn){M4.tries++;sound('no');$('#ctrl').classList.add('shake'
 function answer4a(yes){if(locked)return;const r=M4.right.filter(x=>x).length;
   if(yes!==M4.isRect){
     if(yes)nope(`Schau auf die Ecken: Nur ${r} Ecke${r===1?' ist ein rechter Winkel':'n sind rechte Winkel'}. Ein Rechteck braucht 4.`,()=>M4.right.forEach((x,i)=>{if(!x)blinkEl($('#cm'+i));}));
-    else nope('Schau auf die Ecken: Alle 4 Ecken sind rechte Winkel. Dann ist es ein Rechteck.',()=>[0,1,2,3].forEach(i=>blinkEl($('#cm'+i))));return;}
+    else nope('Schau auf die Ecken: Alle 4 Ecken sind rechte Winkel. Dann ist es ein Rechteck. Denk an den Spruch: Vier rechte Ecken – Rechteck!',()=>[0,1,2,3].forEach(i=>blinkEl($('#cm'+i))));return;}
   if(!M4.isRect){win(r===0?'Richtig! Es hat keinen rechten Winkel. Es ist kein Rechteck.':`Richtig! Es hat nur ${r} rechte${r===1?'n':''} Winkel. Es ist kein Rechteck.`);return;}
   sound('step');M4.phase='q2';strip4();feedback('Richtig! 4 rechte Winkel – ein Rechteck. ✓','ok');
   setInstr('Ist es auch ein Quadrat? Sind alle 4 Seiten gleich lang?');say('Richtig! Es ist ein Rechteck. '+instrText);
@@ -744,7 +746,7 @@ function bars4(){if(M4.bars||locked)return;M4.bars=true;M4.cols=SC.slice();rende
   const t='Die 4 Seiten liegen jetzt nebeneinander. Sind alle gleich lang?';feedback(t,'sol');say(t);}
 function answer4b(yes){if(locked)return;
   if(yes!==M4.isSq){if(!M4.bars){M4.bars=true;M4.cols=SC.slice();render4();}
-    nope(yes?'Schau die Seiten an: 2 Seiten sind länger als die anderen 2. Es ist kein Quadrat.':'Schau die Seiten an: Alle 4 Seiten sind gleich lang. Es ist ein Quadrat.');return;}
+    nope(yes?'Schau die Seiten an: 2 Seiten sind länger als die anderen 2. Es ist kein Quadrat. Denk an den Spruch: Vier gleiche Seiten dazu – Quadrat, juhu!':'Schau die Seiten an: Alle 4 Seiten sind gleich lang. Es ist ein Quadrat. Denk an den Spruch: Vier gleiche Seiten dazu – Quadrat, juhu!');return;}
   win(M4.isSq?'Super! Alle 4 Seiten sind gleich lang. Es ist ein Quadrat – und auch ein Rechteck.':'Super! Es ist ein Rechteck. Aber nicht alle Seiten sind gleich lang. Es ist kein Quadrat.');}
 function hint4(){if(locked)return;const t='Tippe auf die gelben Kreise an den Ecken.';feedback(t,'sol');say(t);[...hitL.children].forEach(blinkEl);}
 
