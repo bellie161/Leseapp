@@ -245,6 +245,28 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .calc-keys .k-fn{color:var(--bad)}
 .calc-keys button:active{transform:translateY(1px)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.coin.ct{flex-direction:column;gap:0}
+.coin.ct b{font-size:calc(var(--sz)*.4)}
+.coin.ct i{font-size:calc(var(--sz)*.22);margin:0;line-height:1}
+.coin.cu{background:radial-gradient(circle at 35% 30%,#E9A57A,#B8683D 70%);color:#3A1A08}
+.coin.ng{background:radial-gradient(circle at 35% 30%,#F3D77A,#C9A13A 70%)}
+.ptag{display:inline-flex;align-items:baseline;background:#FFF8E6;border:2px solid #D9B85A;border-radius:10px;padding:2px 10px;font-family:var(--display);font-weight:700;white-space:nowrap}
+.ptag.big{font-size:clamp(44px,12vw,72px);padding:8px 24px;border-width:3px}
+.pe{color:#1F5FA8}.pc{color:#C2571B}.pk{color:#222;font-weight:900}
+.tagwrap{display:flex;justify-content:center;margin:10px 0 18px}
+.ctdisp{display:flex;align-items:flex-end;justify-content:center;gap:6px;font-family:var(--display);font-weight:700;font-size:44px;margin-bottom:10px}
+.ctdisp .cb{width:56px;height:68px;border:3px solid;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:#fff}
+.ctdisp .cb.e{border-color:#1F5FA8;color:#1F5FA8}.ctdisp .cb.c{border-color:#C2571B;color:#C2571B}
+.ctdisp .cb.cur{box-shadow:0 0 0 4px rgba(242,180,40,.55)}
+.ctdisp .ck{font-size:56px;line-height:1}.ctdisp .ce{margin-left:6px}
+.ctlegend{text-align:center;margin:4px 0 0}
+.numpad-wrap:has(.ctdisp){display:flex;flex-direction:column;align-items:center}
+table.ctt{border-collapse:collapse;margin:6px 0;font-family:var(--display);font-size:26px}
+table.ctt th{font-size:13px;padding:2px 8px}table.ctt td{text-align:center;padding:2px 10px;border:2px solid var(--line)}
+table.ctt td:first-child{color:#1F5FA8}table.ctt td:nth-child(3),table.ctt td:nth-child(4){color:#C2571B}
+table.ctt td:nth-child(2){border:0}
+ul.ergl{margin:4px 0;padding-left:20px;font-size:20px}
+.zr-num.ctn{font-size:40px}
 </style>
 
 </head>
@@ -390,7 +412,7 @@ const GEN={
 const taskKey=t=>JSON.stringify(t);
 
 /* ---------- Vorlesen ---------- */
-function speakable(s){return String(s).replace(/<[^>]+>/g,' ').replace(/€/g,' Euro ').replace(/−/g,' minus ').replace(/\+/g,' plus ').replace(/=/g,' gleich ').replace(/\s+/g,' ')}
+function speakable(s){return String(s).replace(/<[^>]+>/g,' ').replace(/(\d+)\s*,\s*(\d)(\d)\s*€/g,(m,e,z,o)=>e+' Euro '+(z==='0'?o:z+o)+' Cent').replace(/€/g,' Euro ').replace(/−/g,' minus ').replace(/\+/g,' plus ').replace(/=/g,' gleich ').replace(/\s+/g,' ')}
 function speak(s){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(speakable(s));u.lang='de-DE';u.rate=.85;
   const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('de'));if(v)u.voice=v;
@@ -399,7 +421,7 @@ const SPEAK_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 
 /* ---------- Ansichten ---------- */
 const app=$('#app'),overlay=$('#overlay');
-const pkey=(zr,si)=>zr+'_'+STAGES[si].id;
+const pkey=(zr,si)=>zr+'_'+stg(zr)[si].id;
 const getP=(zr,si)=>progress[pkey(zr,si)]||(progress[pkey(zr,si)]={ok:0,err:0,done:false});
 const unlocked=(zr,si)=>!settings.lockOrder||si===0||getP(zr,si-1).done;
 const name=()=>esc(settings.name||'');
@@ -412,13 +434,14 @@ function bindTop(){const b=$('#btn-settings');if(b)b.onclick=openSettings}
 
 function showHome(){
   sess=null;
-  const cards=[20,100,1000].map(zr=>{
-    const done=STAGES.filter((s,i)=>getP(zr,i).done).length;
+  const cards=[20,100,1000,'ct'].map(zr=>{
+    const S=stg(zr);const done=S.filter((s,i)=>getP(zr,i).done).length;
     return `<button class="zr-card" data-zr="${zr}">
-      <div class="zr-num"><span>Zahlenraum</span>${zr}</div>
-      <div class="zr-money">${moneyRow(ZR[zr].preview,.85)}</div>
-      <div class="bar" aria-hidden="true"><i style="width:${done/STAGES.length*100}%"></i></div>
-      <div class="muted">${done} von ${STAGES.length} Stufen geschafft</div></button>`}).join('');
+      ${zr==='ct'?`<div class="zr-num ctn">Euro <span>und</span> Cent</div>
+      <div class="zr-money">${ctTag(250)} ${ctRow([100,50,20,5],.85)}</div>`:`<div class="zr-num"><span>Zahlenraum</span>${zr}</div>
+      <div class="zr-money">${moneyRow(ZR[zr].preview,.85)}</div>`}
+      <div class="bar" aria-hidden="true"><i style="width:${done/S.length*100}%"></i></div>
+      <div class="muted">${done} von ${S.length} Stufen geschafft</div></button>`}).join('');
   app.innerHTML=`${topBar()}
   <div class="hello"><h1>Hallo${settings.name?' '+name():''}!</h1><p class="muted">Womit möchtest du heute rechnen?</p></div>
   <div class="zr-grid">${cards}</div>
@@ -427,14 +450,14 @@ function showHome(){
     <span class="chip E">Handeln</span><span class="arrow">→</span><span class="chip I">Bilder</span><span class="arrow">→</span><span class="chip S">Zahlen</span><span class="arrow">→</span><span class="chip Sach">Einkaufen</span>
   </div>`;
   bindTop();
-  app.querySelectorAll('.zr-card').forEach(b=>b.onclick=()=>showStages(+b.dataset.zr));
+  app.querySelectorAll('.zr-card').forEach(b=>b.onclick=()=>showStages(b.dataset.zr==='ct'?'ct':+b.dataset.zr));
 }
 
 function showStages(zr){
   if(LL)LL.abbruch();
   sess=null;
-  const firstOpen=STAGES.findIndex((s,i)=>unlocked(zr,i)&&!getP(zr,i).done);
-  const rows=STAGES.map((s,i)=>{const p=getP(zr,i);const open=unlocked(zr,i);
+  const STG=stg(zr);const firstOpen=STG.findIndex((s,i)=>unlocked(zr,i)&&!getP(zr,i).done);
+  const rows=STG.map((s,i)=>{const p=getP(zr,i);const open=unlocked(zr,i);
     const pct=Math.min(1,p.ok/settings.N)*100;
     return `<button class="stage ${p.done?'done':''} ${i===firstOpen?'current':''}" data-si="${i}" ${open?'':'disabled'}>
       <div class="snum">${p.done?'★':i+1}</div>
@@ -445,7 +468,7 @@ function showStages(zr){
       </div>
       <div class="scount">${open?`${Math.min(p.ok,settings.N)} / ${settings.N}`:'gesperrt'}</div></button>`}).join('');
   app.innerHTML=`${topBar(`<button class="icon-btn" id="btn-back">← Start</button>`)}
-   <div class="hello"><h1>Zahlenraum bis ${zr}</h1><p class="muted">Jede Stufe ist geschafft, wenn ${settings.N} Aufgaben beim ersten Versuch richtig sind.</p></div>
+   <div class="hello"><h1>${zrName(zr)}</h1><p class="muted">Jede Stufe ist geschafft, wenn ${settings.N} Aufgaben beim ersten Versuch richtig sind.</p></div>
    <div class="stage-list">${rows}</div>`;
   bindTop();$('#btn-back').onclick=showHome;
   app.querySelectorAll('.stage').forEach(b=>b.onclick=()=>{if(!b.disabled)startStage(zr,+b.dataset.si)});
@@ -464,7 +487,7 @@ function startStage(zr,si){sess={zr,si,queue:[],last:null};
   </div>
   <div id="hint" class="hint" hidden></div>
   <div id="feedback" class="feedback" hidden></div>
-  <div class="controls"><button class="btn" id="btn-calc" ${settings.calc?'':'hidden'}>Rechner</button><div class="spacer"></div><button class="btn" id="btn-tip">Tipp</button><button class="btn primary" id="btn-check">Prüfen</button><button class="btn gold" id="btn-next" hidden>Weiter →</button></div>`;
+  <div class="controls"><button class="btn" id="btn-calc" ${settings.calc&&zr!=='ct'?'':'hidden'}>Rechner</button><div class="spacer"></div><button class="btn" id="btn-tip">Tipp</button><button class="btn primary" id="btn-check">Prüfen</button><button class="btn gold" id="btn-next" hidden>Weiter →</button></div>`;
   bindTop();
   $('#btn-back').onclick=()=>showStages(zr);
   $('#btn-speak').onclick=()=>speak(sess.speakText||$('#prompt').textContent);
@@ -475,9 +498,9 @@ function startStage(zr,si){sess={zr,si,queue:[],last:null};
 }
 const lvl=()=>{const p=getP(sess.zr,sess.si);return p.ok>=Math.ceil(settings.N/2)?1:0};
 function renderHead(){
-  const s=STAGES[sess.si],p=getP(sess.zr,sess.si),N=settings.N;
+  const s=stg(sess.zr)[sess.si],p=getP(sess.zr,sess.si),N=settings.N;
   $('#ex-name').textContent=s.name;
-  $('#ex-sub').textContent=`Zahlenraum bis ${sess.zr} · ${s.eisLong} · ${lvl()?'Teil 2: etwas schwerer':'Teil 1: leichter'}`;
+  $('#ex-sub').textContent=`${zrName(sess.zr)} · ${s.eisLong} · ${lvl()?'Teil 2: etwas schwerer':'Teil 1: leichter'}`;
   const filled=Math.min(p.ok,N);
   $('#slots').innerHTML=Array.from({length:N},(_,i)=>`<span class="slot ${i<filled?'full':''}"></span>`).join('');
   $('#piggy-label').textContent=p.ok>N?`${N} / ${N} · +${p.ok-N} extra`:`${filled} / ${N} richtig`;
@@ -486,13 +509,13 @@ function nextTask(){
   sess.queue.forEach(q=>q.due--);
   const qi=sess.queue.findIndex(q=>q.due<=0);let t,rep=false;
   if(qi>=0){t=sess.queue.splice(qi,1)[0].task;rep=true}
-  else{const id=STAGES[sess.si].id;for(let k=0;k<6;k++){t=GEN[id](sess.zr,lvl());if(taskKey(t)!==sess.last)break}}
+  else{const id=stg(sess.zr)[sess.si].id;for(let k=0;k<6;k++){t=GEN[id](sess.zr,lvl());if(taskKey(t)!==sess.last)break}}
   sess.task=t;sess.last=taskKey(t);sess.firstTry=true;sess.tries=0;sess.extra='';
   renderHead();
   $('#repeat').innerHTML=rep?'<span class="repeat-tag">Diese Aufgabe kennst du schon. Probier es noch einmal!</span>':'';
   resetStep();
   RENDER[t.type](t);
-  if(LL)LL.start('Zahlenraum '+sess.zr+' · '+STAGES[sess.si].name+(rep?' (Wiederholung)':''),$('#prompt').textContent);
+  if(LL)LL.start(zrName(sess.zr)+' · '+stg(sess.zr)[sess.si].name+(rep?' (Wiederholung)':''),$('#prompt').textContent);
 }
 function resetStep(){
   sess.locked=false;sess.onCheck=null;sess.onTip=null;sess.numpad=null;sess.tries=0;
@@ -531,12 +554,12 @@ function finishTask(silent){
   showNext(after);
 }
 function showDone(){
-  const zr=sess.zr,si=sess.si;const hasNext=si<STAGES.length-1;
+  const zr=sess.zr,si=sess.si;const hasNext=si<stg(zr).length-1;
   overlay.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="done-h">
     <div class="big-star" aria-hidden="true">★</div>
     <h2 id="done-h" style="text-align:center">Stufe geschafft${settings.name?', '+name():''}!</h2>
-    <p style="text-align:center">Du hast ${settings.N} Aufgaben beim ersten Versuch richtig gelöst: <b>${STAGES[si].name}</b>.</p>
-    ${!hasNext&&zr<1000?`<p style="text-align:center" class="muted">Alle Stufen im Zahlenraum bis ${zr} sind geschafft. Als Nächstes: Zahlenraum bis ${zr==20?100:1000}.</p>`:''}
+    <p style="text-align:center">Du hast ${settings.N} Aufgaben beim ersten Versuch richtig gelöst: <b>${stg(zr)[si].name}</b>.</p>
+    ${!hasNext&&zr!=='ct'&&zr<1000?`<p style="text-align:center" class="muted">Alle Stufen im Zahlenraum bis ${zr} sind geschafft. Als Nächstes: Zahlenraum bis ${zr==20?100:1000}.</p>`:''}
     <div class="row" style="justify-content:center">
       <button class="btn" id="d-more">Noch mehr üben</button>
       ${hasNext?`<button class="btn primary" id="d-next">Nächste Stufe →</button>`:''}
@@ -740,6 +763,173 @@ function shopTask(t,kind){
   }
 }
 
+/* ---------- Euro und Cent (Kommaschreibweise) ---------- */
+const CT_DEN=[200,100,50,20,10,5,2,1];
+const CSTAGES=[
+ {id:'ckennen',name:'Cent-Münzen kennenlernen',eis:'E',eisLong:'Handeln',info:'Cent-Münzen finden und vergleichen. 100 Cent sind 1 Euro.'},
+ {id:'clesen',name:'Preise mit Komma lesen',eis:'I',eisLong:'Bilder',info:'Vor dem Komma stehen die Euro, nach dem Komma die Cent.'},
+ {id:'cschreiben',name:'Preise mit Komma schreiben',eis:'S',eisLong:'Zahlen',info:'Nach dem Komma stehen immer 2 Ziffern. Leere Stelle → 0.',teacher:'Merksatz: „Nach dem Komma immer 2 Ziffern. Leere Stelle → 0.“ (3 Euro 7 Cent = 3,07 €)'},
+ {id:'clegen',name:'Euro und Cent legen',eis:'E',eisLong:'Handeln',info:'Einen Preis mit Münzen legen.',teacher:'Tipp: Mit echtem Spielgeld legen lassen – erst die Euro, dann die Cent.'},
+ {id:'czaehlen',name:'Euro und Cent zählen',eis:'I',eisLong:'Bilder',info:'Münzen zählen und den Betrag mit Komma schreiben.'},
+ {id:'crest',name:'Einkaufen: Rückgeld',eis:'Sach',eisLong:'Sachaufgabe',info:'Bezahlen und das Rückgeld ausrechnen (ergänzen).'}
+];
+const stg=zr=>zr==='ct'?CSTAGES:STAGES;
+const zrName=zr=>zr==='ct'?'Euro und Cent':'Zahlenraum bis '+zr;
+const fct=c=>Math.floor(c/100)+','+String(c%100).padStart(2,'0')+' €';
+const sct=c=>{const e=Math.floor(c/100),r=c%100;return (e?e+' Euro':'')+(e&&r?' ':'')+(r?r+' Cent':'')||'0 Euro'};
+const CTMM={1:16.25,2:18.75,5:21.25,10:19.75,20:22.25,50:24.25,100:23.25,200:25.75};
+function ctEl(c,sc=1,cls=''){
+  if(c>=500)return moneyEl(c/100,sc,cls);
+  if(c>=100)return moneyEl(c/100,sc*1.09,cls);
+  const sz=Math.round(CTMM[c]*2.05*sc);const k=c<10?'cu':'ng';
+  return `<span class="m coin ct ${k} ${cls}" style="--sz:${sz}px" role="img" aria-label="${c} Cent Münze"><b>${c}</b><i>ct</i></span>`;
+}
+const ctRow=(list,sc=1)=>`<div class="money-row">${list.map(c=>ctEl(c,sc)).join('')}</div>`;
+function ctRowSums(list,sc=1){let s=0;return `<div class="money-row">${list.map(c=>{s+=c;return `<span class="mwrap">${ctEl(c,sc)}<em>${fct(s)}</em></span>`}).join('')}</div>`}
+function ctDecomp(v,split){const out=[];let r=v;for(const d of CT_DEN){while(r>=d){out.push(d);r-=d}}
+  if(split){for(let k=0;k<2;k++){const cand=out.map((x,i)=>i).filter(i=>out[i]>1&&out[i]!==5&&out[i]!==2);if(!cand.length)break;
+    const i=pick(cand);const parts=(function(x){const o=[];let q=x;for(const d of CT_DEN.filter(d=>d<x)){while(q>=d){o.push(d);q-=d}}return o})(out[i]);
+    if(out.length-1+parts.length>10)break;out.splice(i,1,...parts)}}
+  return out.sort((a,b)=>b-a)}
+function ctAmount(lvl,maxE){const e=lvl?rnd(0,maxE||6):rnd(1,Math.min(4,maxE||4));let c;
+  if(!lvl)c=10*rnd(1,9);else{const r=Math.random();c=r<.35?rnd(1,9):r<.55?10*rnd(1,9):rnd(11,99)}
+  return e*100+c}
+function ctTag(c,big){const e=Math.floor(c/100),r=String(c%100).padStart(2,'0');
+  return `<span class="ptag${big?' big':''}"><span class="pe">${e}</span><span class="pk">,</span><span class="pc">${r}</span>&nbsp;€</span>`}
+
+/* Eingabe mit fester Form: [E] , [Z][E] € */
+function ctpad(container,onSubmit){
+  let d=[];
+  container.insertAdjacentHTML('beforeend',`<div class="numpad-wrap"><div class="ctdisp" id="ct-d" aria-live="polite"></div>
+   <div class="numpad">${[1,2,3,4,5,6,7,8,9,0].map(x=>`<button data-d="${x}">${x}</button>`).join('')}<button class="del" data-d="del" aria-label="Löschen">⌫</button></div>
+   <p class="muted ctlegend"><span class="pe">Euro</span> , <span class="pc">Cent – immer 2 Ziffern</span></p></div>`);
+  const disp=$('#ct-d',container);
+  const draw=()=>{disp.innerHTML=`<span class="cb e ${d.length===0?'cur':''}">${d[0]??''}</span><span class="ck">,</span><span class="cb c ${d.length===1?'cur':''}">${d[1]??''}</span><span class="cb c ${d.length===2?'cur':''}">${d[2]??''}</span><span class="ce">€</span>`;
+    const s=$('#slot');if(s){s.textContent=d.length?(d[0]??'')+','+(d[1]??'')+(d[2]??'')+' €':'?';s.classList.toggle('empty',!d.length)}};
+  const press=x=>{if(sess.locked)return;if(x==='del')d.pop();else if(d.length<3)d.push(x);draw()};
+  container.querySelectorAll('.numpad button').forEach(b=>b.onclick=()=>press(b.dataset.d));
+  draw();
+  sess.numpad={press,clear:()=>{d=[];draw()},submit:()=>{
+    if(!d.length)return setFeedback('bad','Tippe zuerst den Betrag.');
+    if(d.length<3)return onSubmit(-1);
+    onSubmit(+d[0]*100+(+d[1])*10+(+d[2]))}};
+  sess.onCheck=()=>sess.numpad.submit();
+}
+function ctWrong(v,correct){
+  if(v<0)return 'Nach dem Komma stehen immer 2 Ziffern. Leere Stelle → 0.';
+  const e=Math.floor(correct/100),c=correct%100;
+  if(c<10&&v===e*100+c*10)return `Achtung: ${c} Cent schreibst du mit 0 davor: ${e},0${c} €. Leere Stelle → 0.`;
+  return 'Das stimmt noch nicht.';
+}
+const ctTipSchreiben=c=>`<div class="hint-title">Tipp</div><p>Erst die Euro, dann das Komma, dann die Cent.</p>
+  <table class="ctt"><tr><th class="pe">Euro</th><th></th><th class="pc">Zehner-Cent</th><th class="pc">Cent</th></tr>
+  <tr><td>${Math.floor(c/100)}</td><td>,</td><td>${Math.floor(c%100/10)}</td><td>${c%10}</td></tr></table>
+  <p>${c%100<10?'Unter 10 Cent: Bei den Zehner-Cent steht eine <b>0</b>.':'Nach dem Komma stehen immer 2 Ziffern.'}</p>`;
+
+Object.assign(GEN,{
+  ckennen(zr,lvl){
+    if(!lvl){const opts=shuffle([1,2,5,10,20,50,100,200]).slice(0,4);return{type:'ckennen',mode:'find',target:pick(opts),options:opts}}
+    if(Math.random()<.25)return{type:'ckennen',mode:'100'};
+    const pairs=[[5,10],[10,20],[50,100],[20,50],[2,5],[50,200],[5,20],[1,10]];const p=pick(pairs);
+    return{type:'ckennen',mode:'more',options:shuffle(p)}},
+  clesen(zr,lvl){const c=ctAmount(lvl);return{type:'clesen',amount:c,back:lvl&&Math.random()<.5}},
+  cschreiben(zr,lvl){const c=ctAmount(lvl);return{type:'cschreiben',amount:c,coins:!lvl}},
+  clegen(zr,lvl){return{type:'clegen',target:ctAmount(lvl,lvl?4:3)}},
+  czaehlen(zr,lvl){const c=ctAmount(lvl,lvl?4:3);const it=ctDecomp(c,lvl||Math.random()<.5);return{type:'czaehlen',amount:c,items:lvl?shuffle(it):it}},
+  crest(zr,lvl){const it=pick(ITEMS[20]);let B,T;
+    if(!lvl){B=100*rnd(1,5);T=B-10*rnd(1,9)}else{B=pick([200,500,500,1000]);T=B-rnd(5,B===200?195:Math.min(B-50,480));if(T%5&&Math.random()<.5)T-=T%5}
+    return{type:'crest',B,T,e:it[0],n:it[1]}}
+});
+Object.assign(RENDER,{
+ ckennen(t){
+  if(t.mode==='100'){setPrompt('Wie viele Cent sind <b>1 Euro</b>?','Wie viele Cent sind 1 Euro?');
+    const opts=shuffle([10,100,1000]);
+    work().innerHTML=`<div class="money-row" style="justify-content:center">${ctEl(100,1.6)}</div><div class="choice-grid">${opts.map(v=>`<button class="choice txt" data-v="${v}">${v} Cent</button>`).join('')}</div>`;
+    $('#btn-check').hidden=true;
+    sess.onTip=()=>setHint(`<div class="hint-title">Tipp</div><p>Zehn 10-Cent-Münzen sind 1 Euro.</p>${ctRow(Array(10).fill(10),.8)}`);
+    work().querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(sess.locked)return;const v=+b.dataset.v;b.classList.add(v===100?'sol':'wrong');
+      answer(v===100,'Das stimmt noch nicht.','100 Cent = 1 Euro',null,()=>work().querySelector('[data-v="100"]').classList.add('sol'))});
+    return}
+  const nm=c=>c>=100?(c/100)+' Euro':c+' Cent';
+  if(t.mode==='find')setPrompt(`Tippe auf <b>${nm(t.target)}</b>.`);else setPrompt('Was ist mehr wert? Tippe darauf.');
+  work().innerHTML=`<div class="choice-grid">${t.options.map(v=>`<button class="choice" data-v="${v}">${ctEl(v,t.mode==='more'?1.8:1.5)}</button>`).join('')}</div>`;
+  $('#btn-check').hidden=true;
+  const correct=t.mode==='find'?t.target:Math.max(...t.options);
+  sess.onTip=()=>setHint(t.mode==='find'?`<div class="hint-title">Tipp</div><p>Schau auf die Zahl. Steht <b>ct</b> daneben, sind es Cent. Steht <b>€</b> daneben, sind es Euro.</p>`
+    :`<div class="hint-title">Tipp</div><p>Schau auf die Zahl, nicht auf die Größe! Euro sind mehr wert als Cent: 1 Euro = 100 Cent.</p>`);
+  work().querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(sess.locked)return;const v=+b.dataset.v;
+    b.classList.add(v===correct?'sol':'wrong');const other=t.options.find(x=>x!==v);
+    answer(v===correct,t.mode==='find'?`Das sind ${nm(v)}.`:`${nm(v)} ist weniger wert als ${nm(other)}.`,nm(correct),null,
+      ()=>work().querySelector(`[data-v="${correct}"]`).classList.add('sol'))});
+ },
+ clesen(t){const c=t.amount,e=Math.floor(c/100),r=c%100;
+  const cand=new Set([sct(c)]);
+  if(r<10)cand.add(e+' Euro '+(r*10)+' Cent');else if(r%10===0)cand.add(e+' Euro '+(r/10)+' Cent');else cand.add(e+' Euro '+String(r).split('').reverse().join('').replace(/^0/,'')+' Cent');
+  cand.add((e*100+r)+' Euro');if(cand.size<3)cand.add((e+1)+' Euro '+r+' Cent');
+  const opts=shuffle([...cand].slice(0,3).map(s=>s.replace(/^0 Euro /,'')));const good=sct(c);
+  if(!t.back){setPrompt(`Wie liest du diesen Preis?`,'Wie liest du diesen Preis?');
+    work().innerHTML=`<div class="tagwrap">${ctTag(c,true)}</div><div class="choice-grid">${opts.map((o,i)=>`<button class="choice txt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  }else{
+    const tags=shuffle([c,...[...new Set([r<10?e*100+r*10:(r%10===0?e*100+r/10:e*100+(r%10)*10+Math.floor(r/10)),c+100>999?c-100:c+100])].filter(x=>x!==c&&x>0)].slice(0,3));
+    setPrompt(`Welches Preisschild zeigt <b>${good}</b>?`,`Welches Preisschild zeigt ${good}?`);
+    work().innerHTML=`<div class="choice-grid">${tags.map(v=>`<button class="choice txt" data-v="${v}">${ctTag(v)}</button>`).join('')}</div>`;
+  }
+  $('#btn-check').hidden=true;
+  sess.onTip=()=>setHint(`<div class="hint-title">Tipp</div><p><span class="pe">Vor dem Komma: Euro.</span> <span class="pc">Nach dem Komma: Cent.</span></p>${ctTipSchreiben(c).replace('<div class="hint-title">Tipp</div><p>Erst die Euro, dann das Komma, dann die Cent.</p>','')}`);
+  work().querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(sess.locked)return;
+    const ok=t.back?(+b.dataset.v===c):(opts[+b.dataset.i]===good.replace(/^0 Euro /,''));b.classList.add(ok?'sol':'wrong');
+    answer(ok,r<10?'Schau genau auf die Zehner-Cent: Dort steht eine 0.':'Das stimmt noch nicht.',`${fct(c)} = ${good}`,null,
+      ()=>work().querySelectorAll('.choice').forEach(x=>{if(t.back?+x.dataset.v===c:opts[+x.dataset.i]===good.replace(/^0 Euro /,''))x.classList.add('sol')}))});
+ },
+ cschreiben(t){const c=t.amount;
+  setPrompt(`Schreibe mit Komma: <b>${sct(c)}</b>`,`Schreibe mit Komma: ${sct(c)}`);
+  work().innerHTML=`${t.coins?`<div id="pic">${ctRow(ctDecomp(c),1)}</div>`:''}<div id="ans"></div>`;
+  sess.onTip=()=>setHint(ctTipSchreiben(c));
+  ctpad($('#ans'),v=>answer(v===c,ctWrong(v,c),`${sct(c)} = ${fct(c)}`));
+ },
+ clegen(t){
+  setPrompt(`Lege ${ctTag(t.target)} auf den Tisch.`,`Lege ${sct(t.target)} auf den Tisch.`);
+  let placed=[];let showSum=settings.showSum;
+  work().innerHTML=`<div class="tablezone"><div class="zone-label"><span>Dein Tisch</span><span class="zone-sum" id="zsum"></span></div><div class="placed" id="placed"></div></div>
+   <div class="tray-label">Kasse: Tippe auf die Münze, die du nehmen möchtest.</div>
+   <div class="tray">${CT_DEN.map(v=>`<button data-v="${v}" aria-label="${v>=100?v/100+' Euro':v+' Cent'} nehmen">${ctEl(v,1.15)}</button>`).join('')}</div>
+   <div class="row"><button class="btn" id="clear">Alles zurücklegen</button></div>`;
+  const draw=()=>{placed.sort((a,b)=>b-a);const sum=placed.reduce((a,b)=>a+b,0);
+    $('#placed').innerHTML=placed.length?placed.map((v,i)=>`<button data-i="${i}">${ctEl(v,1)}</button>`).join(''):'<span class="muted">Noch leer. Tippe unten auf die Münzen.</span>';
+    $('#zsum').textContent=showSum?'Auf dem Tisch: '+fct(sum):'';
+    $('#placed').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(sess.locked)return;placed.splice(+b.dataset.i,1);draw()})};
+  draw();
+  work().querySelectorAll('.tray button').forEach(b=>b.onclick=()=>{if(sess.locked||placed.length>=25)return;placed.push(+b.dataset.v);draw()});
+  $('#clear').onclick=()=>{if(sess.locked)return;placed=[];draw()};
+  const e=Math.floor(t.target/100),r=t.target%100;
+  sess.onTip=()=>{showSum=true;draw();setHint(`<div class="hint-title">Tipp</div><p>${ctTag(t.target)} heißt: <b>${e} Euro</b> und <b>${r} Cent</b>.</p><p>Lege zuerst die Euro-Münzen. Dann lege die Cent dazu – die größte Münze zuerst. Oben siehst du jetzt, wie viel auf dem Tisch liegt.</p>`)};
+  sess.onCheck=()=>{const sum=placed.reduce((a,b)=>a+b,0);
+    if(!sum)return setFeedback('bad','Lege zuerst Geld auf den Tisch.');
+    const sol=ctDecomp(t.target);
+    answer(sum===t.target,`Auf dem Tisch liegen ${fct(sum)}. Das ist ${sum<t.target?'zu wenig':'zu viel'}.`,sol.map(v=>v>=100?v/100+' €':v+' ct').join(' + '),null,()=>{placed=sol.slice();showSum=true;draw()})};
+ },
+ czaehlen(t){
+  setPrompt('Wie viel Geld ist das? Schreibe mit Komma.');
+  work().innerHTML=`<div id="pic">${ctRow(t.items,1.05)}</div><div id="ans"></div>`;
+  sess.onTip=()=>{$('#pic').innerHTML=ctRowSums(t.items.slice().sort((a,b)=>b-a),1.05);
+    setHint(`<div class="hint-title">Tipp</div><p>Zähle zuerst die Euro, dann die Cent – die größte Münze zuerst. Unter jeder Münze steht jetzt, wie viel es bis dahin sind.</p>`)};
+  ctpad($('#ans'),v=>answer(v===t.amount,ctWrong(v,t.amount),fct(t.amount)));
+ },
+ crest(t){const R=t.B-t.T;
+  setPrompt(`Du kaufst ${esc(t.n)} für ${ctTag(t.T)}. Du bezahlst mit ${fct(t.B)}. Wie viel Geld bekommst du zurück?`,
+    `Du kaufst ${t.n} für ${sct(t.T)}. Du bezahlst mit ${sct(t.B)}. Wie viel Geld bekommst du zurück?`);
+  work().innerHTML=`<div class="shop"><div class="shelf"><div class="item"><span class="emo" aria-hidden="true">${t.e}</span><span class="iname">${esc(t.n)}</span>${ctTag(t.T)}</div></div>
+    <div class="wallet"><div class="wallet-h"><span>Du bezahlst mit</span><b>${fct(t.B)}</b></div><div class="money-row">${ctEl(t.B,.9)}</div></div></div>
+    <div class="equation" style="font-size:clamp(24px,5.5vw,34px)"><span>${fct(t.B)}</span><span class="op">−</span><span>${fct(t.T)}</span><span class="op">=</span><span class="slotbox empty" id="slot">?</span></div><div id="ans"></div>`;
+  sess.onTip=()=>{const steps=[];let cur=t.T;const nextE=Math.ceil(cur/100)*100;
+    if(nextE>cur&&nextE<=t.B){steps.push([cur,nextE]);cur=nextE}if(cur<t.B)steps.push([cur,t.B]);
+    setHint(`<div class="hint-title">Tipp: Ergänzen wie an der Kasse</div><p>Zähle vom Preis weiter bis ${fct(t.B)}:</p>
+      <ul class="ergl">${steps.map(([a,b])=>`<li>${fct(a)} <b>+ ${sct(b-a)}</b> → ${fct(b)}</li>`).join('')}</ul>
+      <p>Zusammen: ${steps.map(([a,b])=>sct(b-a)).join(' + ')}.</p>`)};
+  ctpad($('#ans'),v=>answer(v===R,ctWrong(v,R),`${fct(t.B)} − ${fct(t.T)} = ${fct(R)}`));
+ }
+});
+
 /* ---------- Taschenrechner ---------- */
 function openCalc(){
   let expr='',shown='';
@@ -782,7 +972,7 @@ function openSettings(){
     <div class="info">
       <p><b>Aufbau nach dem EIS-Prinzip.</b> In jedem Zahlenraum geht es vom Handeln (Geld finden, Geld legen) über Bilder (Geld zählen, Rechnen mit Geldbildern) zu den Zahlen. Danach folgen Sachaufgaben zum Einkaufen mit Hilfen zur Wahl der Rechenart.</p>
       <p><b>Wiederholung.</b> Jede Stufe hat zwei Teile: Die erste Hälfte der Aufgaben ist leichter, erst danach wird es schwerer (z.&nbsp;B. Zehnerübergang). Eine Aufgabe zählt nur, wenn sie beim ersten Versuch stimmt. Fehlerhafte Aufgaben kommen nach drei anderen Aufgaben noch einmal.</p>
-      <p><b>Fehler bis jetzt:</b> ${[20,100,1000].map(zr=>`ZR ${zr}: ${STAGES.reduce((s,x,i)=>s+getP(zr,i).err,0)}`).join(' · ')}</p>
+      <p><b>Fehler bis jetzt:</b> ${[20,100,1000,'ct'].map(zr=>`${zr==='ct'?'Cent':'ZR '+zr}: ${stg(zr).reduce((s,x,i)=>s+getP(zr,i).err,0)}`).join(' · ')}</p>
       <p>Der Fortschritt wird nur auf diesem Gerät im Browser gespeichert.</p>
     </div>
     <div class="row"><button class="btn" id="set-reset">Fortschritt löschen</button><div class="spacer"></div><button class="btn primary" id="set-close">Fertig</button></div></div>`;
