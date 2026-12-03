@@ -218,6 +218,7 @@ button.vorrat:active{transform:scale(.98)}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <div class="grow"><div class="dots" id="dots"></div></div>
+      <button class="iconbtn" type="button" id="erkl" aria-label="Erklärung" style="font-size:22px">❓</button>
       <button class="iconbtn" type="button" id="speak" aria-label="Aufgabe vorlesen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg>
       </button>
@@ -276,6 +277,7 @@ button.vorrat:active{transform:scale(.98)}
 </div>
 
 <!-- Lernstand-Aufzeichnung (Auswertung: lernstand.html) -->
+<script src="erklaerung.js"></script>
 <script src="lernlog.js"></script>
 <script src="denkpause.js"></script>
 <script>
@@ -422,6 +424,64 @@ function countPlate(plate) {
   step(); countTimer = setInterval(step, reduced ? 450 : 800);
 }
 
+/* ---------- Erklärungen (wie bei einem neuen Thema) ---------- */
+function xG(n, k, cnt, mode) {
+  let h = `<div class="groups" style="--cols:${Math.min(n, 5)};padding-top:14px;column-gap:20px">`;
+  for (let i = 0; i < n; i++) {
+    let d = ""; for (let j = 0; j < k; j++) d += `<span class="${k === 10 ? "cell" : "dot"}"></span>`;
+    h += `<div class="grp${k === 10 ? " ten" : ""}${cnt ? " lit" : ""}">${d}<span class="cnt">${mode === "g" ? i + 1 : (i + 1) * k}</span></div>`;
+  }
+  return h + "</div>";
+}
+function xDots(n) { let d = ""; for (let i = 0; i < n; i++) d += '<span class="dot"></span>'; return `<div class="vorrat" style="pointer-events:none">${d}</div>`; }
+function xPlates(n, k) { let h = '<div class="plates">'; for (let p = 0; p < k; p++) { h += '<div class="plate" style="width:110px">'; for (let i = 0; i < n; i++) h += '<span class="dot"></span>'; h += "</div>"; } return h + "</div>"; }
+const xE = t => `<span class="erkl-eq">${t}</span>`, xM = t => `<div class="erkl-merk">${t}</div>`;
+const XPL = {
+  grund: { titel: "Was ist Malnehmen?", seiten: [
+    { bild: xG(3, 2), text: "<p>Hier sind <b>3 Gruppen</b>. In jeder Gruppe sind <b>2 Punkte</b>. Alle Gruppen sind <b>gleich groß</b>.</p>" },
+    { bild: xG(3, 2, true), text: "<p>Wie viele Punkte sind es zusammen? Du zählst in <b>2er-Schritten</b>: 2, 4, <b>6</b>.</p><p>Du kannst auch rechnen: 2 + 2 + 2 = 6.</p>" },
+    { bild: xE("3 · 2 = 6"), text: "<p>Das geht kürzer mit <b>mal</b>: <b>3 · 2 = 6</b>. Du liest: 3 mal 2 gleich 6. Der Punkt <b>·</b> heißt <b>mal</b>.</p>" },
+    { bild: xE("3 · 2 = 6"), text: "<p>Die <b>erste Zahl</b> sagt: So viele <b>Gruppen</b> gibt es (3).</p><p>Die <b>zweite Zahl</b> sagt: So viele sind <b>in jeder Gruppe</b> (2).</p>" + xM("Mal = gleich große Gruppen zusammenzählen.") }] },
+  r2: { titel: "Die 2er-Reihe", seiten: [
+    { bild: xG(5, 2, true), text: "<p>In der <b>2er-Reihe</b> hat jede Gruppe <b>2</b>. Du zählst: 2, 4, 6, 8, 10 …</p>" },
+    { bild: xE("4 · 2 = 4 + 4 = 8"), text: "<p>Tipp: <b>Mal 2</b> heißt <b>verdoppeln</b>. 4 · 2 ist das Gleiche wie 4 + 4.</p>" }] },
+  r10: { titel: "Die 10er-Reihe", seiten: [
+    { bild: xG(3, 10, true), text: "<p>In der <b>10er-Reihe</b> hat jede Gruppe <b>10</b>. Das sind Zehnerstangen. Du zählst: 10, 20, 30 …</p>" },
+    { bild: xE("3 · 10 = 30"), text: "<p>Tipp: Bei <b>mal 10</b> hängst du an die Zahl eine <b>0</b> an. 3 → 30.</p>" }] },
+  r5: { titel: "Die 5er-Reihe", seiten: [
+    { bild: xG(4, 5, true), text: "<p>In der <b>5er-Reihe</b> hat jede Gruppe <b>5</b>, wie eine Hand. Du zählst: 5, 10, 15, 20 …</p>" },
+    { bild: xE("4 · 10 = 40") + '<span class="erkl-pfeil">→</span>' + xE("4 · 5 = 20"), text: "<p>Tipp: 5 ist die <b>Hälfte von 10</b>. Rechne erst mal 10, dann nimm die Hälfte.</p>" }] },
+  r0: { titel: "Alle Reihen gemischt", seiten: [
+    { bild: xE("· 2 &nbsp; · 5 &nbsp; · 10"), text: "<p>Jetzt kommen die 2er-, 5er- und 10er-Reihe <b>gemischt</b>. Schau genau: Wie viele sind in einer Gruppe?</p>" }] },
+  A: { titel: "Mal: Gruppen zählen", seiten: [
+    { bild: xG(4, 2, true), text: "<p>Zähle die Gruppen in Schritten: 2, 4, 6, <b>8</b>. Das sind 4 · 2 = 8.</p>" },
+    { text: "<p>So geht es in der App: Du siehst Gruppen. Tippe auf <b>Zählen</b>, dann leuchtet jede Gruppe auf und du zählst mit.</p><p>Dann tippst du das Ergebnis ein.</p>" }] },
+  B: { titel: "Geteilt: Aufteilen", seiten: [
+    { bild: xDots(8), text: "<p>Jetzt ist es andersherum. Du hast <b>8 Punkte</b>. <b>Immer 2</b> kommen in eine Gruppe.</p><p>Frage: <b>Wie viele Gruppen</b> gibt es?</p>" },
+    { bild: xG(4, 2, true, "g"), text: "<p>Du bildest Gruppen: 1, 2, 3, <b>4 Gruppen</b>.</p>" },
+    { bild: xE("8 : 2 = 4"), text: "<p>Das ist <b>geteilt</b>: <b>8 : 2 = 4</b>. Du liest: 8 geteilt durch 2 gleich 4. Die zwei Punkte <b>:</b> heißen <b>geteilt</b>.</p>" + xM("Aufteilen: Wie oft passt die 2 in die 8?") },
+    { text: "<p>So geht es in der App: Tippe auf den <b>Vorrat</b>. Jedes Mal wird eine Gruppe fertig. Wenn alles aufgeteilt ist, zählst du die Gruppen.</p>" }] },
+  C: { titel: "Geteilt: Verteilen", seiten: [
+    { bild: xDots(6) + xPlates(0, 2), text: "<p>Du hast <b>6 Punkte</b> und <b>2 Teller</b>. Verteile die Punkte <b>gerecht</b>. Gerecht heißt: Jeder Teller bekommt <b>gleich viel</b>.</p>" },
+    { bild: xPlates(1, 2), text: "<p>Du verteilst reihum: einer auf diesen Teller, einer auf den anderen Teller, und wieder von vorn.</p>" },
+    { bild: xPlates(3, 2), text: "<p>Bis nichts mehr übrig ist. Jetzt hat jeder Teller <b>3</b>.</p>" + xE("6 : 2 = 3") },
+    { text: "<p>So geht es in der App: Tippe auf einen <b>Teller</b>. Dann kommt ein Punkt darauf. Zu viel auf einem Teller? Tippe auf den Punkt, dann geht er zurück.</p>" }] },
+  D: { titel: "Ein Bild – zwei Aufgaben", seiten: [
+    { bild: xG(4, 5), text: "<p>Ein Bild kann <b>zwei Aufgaben</b> zeigen.</p>" },
+    { bild: xG(4, 5, true), text: "<p><b>Mal</b>: 4 Gruppen mit je 5 sind 20. <b>4 · 5 = 20</b>.</p><p><b>Geteilt</b>: 20 Punkte, immer 5 in eine Gruppe, das sind 4 Gruppen. <b>20 : 5 = 4</b>.</p>" },
+    { bild: xE("4 · 5 = 20") + '<span class="erkl-pfeil">↔</span>' + xE("20 : 5 = 4"), text: xM("Mal und geteilt gehören zusammen. Weißt du die Mal-Aufgabe, weißt du auch die Geteilt-Aufgabe.") }] },
+  E: { titel: "Mal und geteilt gemischt", seiten: [
+    { bild: xE("·") + '<span style="width:30px"></span>' + xE(":"), text: "<p>Jetzt kommen <b>mal</b> und <b>geteilt</b> gemischt. Schau zuerst auf das <b>Zeichen</b>!</p><p><b>·</b> heißt mal: Gruppen zusammenzählen. <b>:</b> heißt geteilt: aufteilen.</p>" },
+    { text: "<p>Das Bild hilft dir. Weißt du es nicht? Denk an die passende Mal-Aufgabe.</p>" }] }
+};
+window.__X = XPL;
+function zeigeErkl(keys, force, fertig) {
+  if (!window.Erklaerung) { if (fertig) fertig(); return; }
+  const run = i => { if (i >= keys.length) { if (fertig) fertig(); return; } const o = Object.assign({}, XPL[keys[i]], { fertig: () => run(i + 1) });
+    if (force) Erklaerung.zeige(o); else Erklaerung.auto("Mal & Teilen", keys[i], o); };
+  run(0);
+}
+
 /* ---------- round ---------- */
 let S = null;
 function pickNs(min, max, count) { let pool = []; while (pool.length < count) pool = pool.concat(shuffle(range(min, max))); return pool.slice(0, count); }
@@ -436,7 +496,9 @@ function start(series, stage) {
   audio();
   S = { series, stage, i: 0, mistakes: 0, tasks: makeTasks(series, stage), q: null };
   tint(series); show("play"); renderTask();
+  zeigeErkl(["grund", "r" + series, stage], false);
 }
+$("#erkl").onclick = () => { if (S) zeigeErkl(S.stage === "A" ? ["grund", "r" + S.series, "A"] : [S.stage], true); };
 $("#quit").onclick = () => { stopCount(); if (S.series === 0) { renderHome(); show("home"); } else openStages(S.series); };
 $("#speak").onclick = () => { if (S && S.q) say(spoken(S.q)); else say($("#prompt").textContent); };
 
@@ -624,6 +686,6 @@ renderHome();
 })();
 </script>
 <script src="https://bellie161.github.io/Leseapp/appsnav.js" defer></script>
-<script src="uebungswahl.js" data-app="Mal &amp; Teilen" data-items="Übungen=.tile"></script>
+<script src="uebungswahl.js" data-app="Mal &amp; Teilen" data-erklaer="1" data-items="Übungen=.tile"></script>
 </body>
 </html>

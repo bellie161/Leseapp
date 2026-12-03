@@ -142,7 +142,7 @@ svg.stage{width:100%;height:100%;display:block;touch-action:none}
   <div class="sub">Sachaufgaben verstehen und lösen</div>
   <div class="lbl">Wähle deine Stufe:</div>
   <div class="stages" id="stages"></div>
-  <div class="row" style="margin-top:10px"><button id="filmBtn" style="background:var(--purple)">🎬 So löse ich eine Sachaufgabe</button></div>
+  <div class="row" style="margin-top:10px"><button id="filmBtn" style="background:var(--purple)">🎬 So löse ich eine Sachaufgabe</button> <button id="zeichenBtn" style="background:#2A9D4B">➕➖✖️➗ Welches Rechenzeichen?</button></div>
   <div class="modes">
     <button class="mode" data-m="1"><span class="ic">➕➗</span><span><span class="num" style="background:#1D7FD8">1</span> Welche Rechnung?</span><small>Signalwörter finden</small></button>
     <button class="mode" data-m="2"><span class="ic">✂️</span><span><span class="num" style="background:#E63946">2</span> Was ist unwichtig?</span><small>Unwichtiges durchstreichen</small></button>
@@ -351,6 +351,7 @@ function refreshStart(){const rest=Math.max(0,S.goal-S.done);const g=$('#gameBtn
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>startMode(+b.dataset.m));
 $('#gameBtn').onclick=()=>{if(S.done>=S.goal)openSling(true);else{say(`Sammle noch ${S.goal-S.done} Sterne. Dann darfst du schießen.`);const g=$('#gameBtn');g.classList.add('shake');setTimeout(()=>g.classList.remove('shake'),400);}};
 $('#filmBtn').onclick=()=>openIntro();
+$('#zeichenBtn').onclick=()=>srErkl(true);
 
 /* ---------- Erklärung: So löse ich eine Sachaufgabe ---------- */
 const INTRO=[
@@ -369,6 +370,29 @@ function openIntro(after){INi=0;introAfter=after||null;$('#inTitle').textContent
 $('#inNext').onclick=()=>{if(INi<INTRO.length-1){INi++;introStep();}else{$('#introOv').classList.remove('on');hush();const f=introAfter;introAfter=null;if(f)f();}};
 $('#inBack').onclick=()=>{if(INi>0){INi--;introStep();}};
 $('#inSpeak').onclick=()=>say(INTRO[INi].x);
+
+/* ---------- Erklärungen Rechenzeichen (wie bei einem neuen Thema) ---------- */
+const XS=(t)=>`<div style="font-size:22px;line-height:1.5;background:#fff;border-radius:12px;padding:10px 14px;text-align:left">${t}</div>`;
+const XK=(sym,col)=>`<span style="display:inline-flex;width:64px;height:64px;border-radius:50%;background:${col};color:#fff;font-size:40px;font-weight:700;align-items:center;justify-content:center">${sym}</span>`;
+const MK2=t=>`<div class="erkl-merk">${t}</div>`;
+const SR_EXPL={
+ pm:{titel:'Plus oder minus?',seiten:[
+  {bild:XK('+','#1D7FD8')+XS('Lea hat 5 Murmeln.<br>Sie <mark>bekommt</mark> 3 Murmeln <mark>dazu</mark>.<br><b>Wie viele Murmeln hat sie jetzt?</b>'),text:'<p>Es kommt etwas <b>dazu</b>. Es wird <b>mehr</b>. Dann rechnest du <b>plus</b>: 5 + 3 = 8.</p>'},
+  {bild:XK('−','#E63946')+XS('Tom hat 9 Äpfel.<br>Er <mark>isst</mark> 2 Äpfel <mark>auf</mark>.<br><b>Wie viele Äpfel hat er <mark>noch</mark>?</b>'),text:'<p>Es geht etwas <b>weg</b>. Es wird <b>weniger</b>. Dann rechnest du <b>minus</b>: 9 − 2 = 7.</p>'},
+  {text:'<p>Die gelb markierten Wörter heißen <b>Signalwörter</b>. Sie verraten dir die Rechnung.</p>'+MK2('<b>+</b> dazu, zusammen, insgesamt, bekommt, steigen ein<br><b>−</b> weg, übrig, noch, weniger, essen auf, steigen aus')}]},
+ mg:{titel:'Mal oder geteilt?',seiten:[
+  {bild:XK('·','#2A9D4B')+XS('In <mark>jeder</mark> Packung sind 6 Eier.<br>Mama kauft 3 Packungen.<br><b>Wie viele Eier sind es?</b>'),text:'<p>Es gibt <b>mehrere gleiche Gruppen</b>: 3 Packungen, in jeder 6 Eier. Dann rechnest du <b>mal</b>: 3 · 6 = 18.</p>'},
+  {bild:'<div style="display:flex;gap:10px">'+[0,1,2].map(()=>'<span style="font-size:28px;border:3px solid #2A9D4B;border-radius:14px;padding:4px 6px">🥚🥚🥚<br>🥚🥚🥚</span>').join('')+'</div>',text:'<p>So sieht es aus: 3 Packungen mit je 6 Eiern. Du zählst: 6, 12, <b>18</b>.</p>'},
+  {bild:XK(':','#8E44AD')+XS('12 Bonbons werden <mark>gerecht</mark> an 3 Kinder <mark>verteilt</mark>.<br><b>Wie viele bekommt <mark>jedes Kind</mark>?</b>'),text:'<p>Es wird <b>gerecht verteilt</b>. Jeder bekommt gleich viel. Dann rechnest du <b>geteilt</b>: 12 : 3 = 4.</p>'},
+  {bild:XK(':','#8E44AD')+XS('Es gibt 20 Stifte.<br><mark>Immer</mark> 5 Stifte kommen <mark>in eine</mark> Dose.<br><b>Wie viele Dosen braucht man?</b>'),text:'<p>Auch <b>aufteilen</b> ist geteilt: Wie oft passt die 5 in die 20? 20 : 5 = <b>4</b> Dosen.</p>'},
+  {text:MK2('<b>·</b> je, jeder, in jedem, mehrere gleiche Packungen<br><b>:</b> verteilen, gerecht, jeder bekommt, immer … in eine')+'<p>Weißt du es nicht? Male ein kleines Bild dazu.</p>'}]},
+ mix:{titel:'Alle Rechenzeichen gemischt',seiten:[
+  {bild:XK('+','#1D7FD8')+XK('−','#E63946')+XK('·','#2A9D4B')+XK(':','#8E44AD'),text:'<p>Jetzt kommen alle vier Rechenzeichen gemischt. Frage dich:</p><p>Wird es <b>mehr</b>? → plus. Wird es <b>weniger</b>? → minus.<br>Gibt es <b>gleiche Gruppen</b>? → mal. Wird <b>verteilt</b>? → geteilt.</p>'}]}
+};
+function srErkl(force,fertig){const k=S.cur===1?'pm':S.cur===2?'mg':'mix';const keys=k==='mix'?['pm','mg','mix']:[k];
+  if(!window.Erklaerung){if(fertig)fertig();return}
+  const run=i=>{if(i>=keys.length){if(fertig)fertig();return}const o=Object.assign({},SR_EXPL[keys[i]],{fertig:()=>run(i+1)});if(force)Erklaerung.zeige(o);else Erklaerung.auto('Sachrechen-Profi',keys[i],o)};
+  run(0);}
 
 /* ---------- Merken ---------- */
 function buildMerk(){const L=$('#merkList');L.innerHTML='';
@@ -428,7 +452,8 @@ function opsOf(s){return s===1?['+','−']:s===2?['·',':']:['+','−','·',':']
 function story(s,ext){let st,g=0;do{st=makeStory(pick(opsOf(s)),{ext});}while(st.tp===lastTp&&g++<10);lastTp=st.tp;return st;}
 function startMode(m){MODE=m;show('task');$('#story').style.display='';newTask();
   const go=()=>{if(!S.seen[m]){S.seen[m]=true;save();openHelp();}else sayInstr();};
-  if(!S.intro)openIntro(go);else go();}
+  const go2=()=>srErkl(false,go);
+  if(!S.intro)openIntro(go2);else go2();}
 function newTask(){locked=false;hideFb();setStrip([]);updStars();document.body.classList.remove('takeOn');$('#qarea').innerHTML='';[null,newTask1,newTask2,newTask3,newTask4][MODE]();$('#work').scrollTop=0;}
 $('#homeBtn').onclick=()=>{show('start');calcOpen(false);refreshStart();hush();};
 $('#speakBtn').onclick=()=>sayInstr();
@@ -443,7 +468,7 @@ function nope(t){sound('no');$('#ctrl').classList.add('shake');setTimeout(()=>$(
 function showUp(){const n=pendingUp;$('#upTitle').textContent=`Stufe ${n-1} geschafft!`;$('#upTxt').textContent=`Neu für dich: Stufe ${n} – ${STAGES[n].n}.`;$('#upOv').classList.add('on');confetti();sound('ok');
   say(`Super! Du hast Stufe ${n-1} geschafft. Neu für dich: Stufe ${n}, ${STAGES[n].n}.`);}
 $('#upStay').onclick=()=>{pendingUp=0;$('#upOv').classList.remove('on');next();};
-$('#upGo').onclick=()=>{const n=pendingUp;pendingUp=0;S.cur=n;save();$('#upOv').classList.remove('on');next();};
+$('#upGo').onclick=()=>{const n=pendingUp;pendingUp=0;S.cur=n;save();$('#upOv').classList.remove('on');srErkl(false,next);};
 function helpData(){
   if(MODE===1)return{t:'Welche Rechnung?',st:['Lies die Aufgabe. Tippe auf einen Satz, dann wird er vorgelesen.','Achte auf die Signalwörter.','Tippe unten auf das richtige Rechenzeichen.']};
   if(MODE===2)return{t:'Was ist unwichtig?',st:['Lies die Aufgabe und die Frage.','Welcher Satz hilft nicht bei der Frage?','Tippe auf den Satz. Dann wird er durchgestrichen.','Tippe auf ✓ Fertig.']};
@@ -625,9 +650,10 @@ function endSling(){slingRounds++;const last=slingRounds>=MAXR;
     fetch(u,{cache:'reload'}).catch(()=>{}).finally(()=>location.replace(u+'?v='+Date.now()));};})();
 </script>
 <!-- Lernstand-Aufzeichnung (Auswertung: lernstand.html) -->
+<script src="erklaerung.js"></script>
 <script src="lernlog.js"></script>
 <script src="denkpause.js"></script>
 <script>if(window.LernLog)LernLog.geo({app:'Sachrechen-Profi',uebung:()=>LernLog.text('.mode[data-m="'+MODE+'"]')+' · Stufe '+M.s+' '+STAGES[M.s].n,aufgabe:()=>instrText+' | '+M.st.a+' '+M.st.op+' '+M.st.b+' = '+M.st.r,gesperrt:()=>locked});</script>
-<script src="uebungswahl.js" data-app="Sachrechen-Profi" data-items="Stufen=.stg;Übungen=.mode"></script>
+<script src="uebungswahl.js" data-app="Sachrechen-Profi" data-erklaer="1" data-items="Stufen=.stg;Übungen=.mode"></script>
 </body>
 </html>

@@ -188,6 +188,7 @@ svg.stage{width:100%;height:100%;display:block;touch-action:none}
 <div class="overlay" id="helpOv"><div class="card">
   <h2 id="helpTitle">So geht es</h2>
   <ol class="steps" id="helpSteps"></ol>
+  <button id="helpTopic" style="background:#fff;color:#1F2A37;border:2px solid #1D7FD8;margin-bottom:8px">📘 Das Thema ganz von vorn erklären</button>
   <button id="helpClose" style="background:var(--green)">Los geht's!</button>
 </div></div>
 <div class="overlay" id="merkOv"><div class="card">
@@ -286,8 +287,9 @@ function setCtrl(btns){const c=$('#ctrl');c.innerHTML='';btns.forEach(b=>{const 
 function setStrip(items){const st=$('#strip');st.innerHTML='';items.forEach(it=>{if(it==='|'){const s=document.createElement('span');s.className='sp';st.appendChild(s);return;}const s=document.createElement('span');s.className='chip '+(it.c||'');s.textContent=it.t;st.appendChild(s);});}
 const isGeo=()=>MODE===2||MODE===5;
 const erklImmer=()=>{try{return !!(window.Uebungswahl&&Uebungswahl.erklaerImmer&&Uebungswahl.erklaerImmer());}catch(e){return false;}};
+const GEOK={1:['grund'],2:['grund','geo'],5:['grund','geo'],3:['grund','rechteck'],4:['rechteck'],6:['grund','m6']};
 function startMode(m){MODE=m;document.body.classList.toggle('badge',m===2||m===5);show('task');$('#geotools').style.display=isGeo()?'':'none';geoG.style.display=isGeo()?'':'none';pglow.style.display='none';newTask();
-  if(!S.seen[m]||erklImmer()){S.seen[m]=true;save();openHelp();}else sayInstr();}
+  const _go=()=>{if(!S.seen[m]||erklImmer()){S.seen[m]=true;save();openHelp();}else sayInstr();};if(window.GeoErkl)GeoErkl.zeige('Parallel-Profi',GEOK[m]||[],false,_go);else _go();}
 function newTask(){if(anim){cancelAnimationFrame(anim);anim=null;}locked=false;hideFb();clearStage();setStrip([]);updStars();[null,newTask1,newTask2,newTask3,newTask4,newTask5,newTask6][MODE]();}
 $('#homeBtn').onclick=()=>{if(anim){cancelAnimationFrame(anim);anim=null;}show('start');refreshStart();try{speechSynthesis.cancel();}catch(e){}};
 $('#speakBtn').onclick=()=>sayInstr();
@@ -303,6 +305,7 @@ function helpData(){
   if(MODE===3)return{t:'Parallele Seiten färben',st:['Tippe eine Seite an. Sie wird blau.','Suche die Seite gegenüber. Sie ist parallel. Tippe sie an.','Mach das Gleiche mit den zwei grünen Seiten. Sie werden orange.','Tippe dann die 4 Ecken an. So zeigst du die rechten Winkel.']};
   if(MODE===6)return{t:'Finde die Parallele',st:['Die blaue Gerade heißt g. Gesucht ist die Gerade, die g nie schneidet.','Tippe eine andere Gerade an. Dann siehst du ihre Abstände zu g.','Sind alle Zahlen gleich? Dann ist die Gerade parallel zu g. Tippe auf ✓.','Zum Schluss tippst du den Buchstaben der parallelen Geraden an.']};
   return{t:'Rechteck oder Quadrat?',st:['Tippe jede Ecke an. Du siehst: rechter Winkel – oder nicht.','Ein Rechteck hat 4 rechte Winkel.','Ein Quadrat ist ein Rechteck mit 4 gleich langen Seiten.','Bist du unsicher? Tippe auf 📏 Seiten vergleichen.']};}
+document.getElementById('helpTopic').onclick=()=>{if(window.GeoErkl)GeoErkl.zeige('Parallel-Profi',GEOK[typeof MODE!=='undefined'?MODE:LVL]||['rechteck'],true)};
 function openHelp(){const h=helpData();$('#helpTitle').textContent='So geht es: '+h.t;const ol=$('#helpSteps');ol.innerHTML='';h.st.forEach((s,i)=>{const li=document.createElement('li');li.innerHTML=`<span class="n">${i+1}</span>${s}`;ol.appendChild(li);});
   $('#helpOv').classList.add('on');helpWait(h.st.length);say(h.st.join(' '));}
 let helpT=null;
@@ -881,6 +884,8 @@ drawGeo();
     fetch(u,{cache:'reload'}).catch(()=>{}).finally(()=>location.replace(u+'?v='+Date.now()));};})();
 </script>
 <!-- Lernstand-Aufzeichnung (Auswertung: lernstand.html) -->
+<script src="erklaerung.js"></script>
+<script src="geoerklaerung.js"></script>
 <script src="lernlog.js"></script>
 <script src="denkpause.js"></script>
 <script>if(window.LernLog)LernLog.geo({app:'Parallel-Profi',modus:()=>MODE,aufgabe:()=>instrText,gesperrt:()=>locked,hints:['hint3','hint4','hint6']});</script>

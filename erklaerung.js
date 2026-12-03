@@ -13,7 +13,7 @@
 (function () {
   if (window.Erklaerung) return;
   var KEY = 'erklaerung.gesehen', WAIT = 3, timer = null;
-  var css = '.erkl-ov{position:fixed;inset:0;z-index:60;background:rgba(10,30,40,.55);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}' +
+  var css = '.erkl-ov{position:fixed;inset:0;z-index:9000;background:rgba(10,30,40,.55);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}' +
     '.erkl-box{background:#fff;border-radius:22px;max-width:760px;width:100%;padding:18px 20px 16px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-family:inherit;color:#1c2733}' +
     '.erkl-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}.erkl-h h2{flex:1;margin:0;font-size:24px;color:#0f5e7a}' +
     '.erkl-h .erkl-badge{background:#fff2c4;color:#6a5200;border-radius:20px;padding:2px 10px;font-size:14px;font-weight:700}' +
@@ -32,7 +32,7 @@
   function plain(h) { var d = document.createElement('div'); d.innerHTML = h; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
   function sag(t) {
     t = plain(t).replace(/(\d+),(\d)(\d) ?€/g, function (m, e, z, o) { return e + ' Euro ' + (z === '0' ? o : z + o) + ' Cent'; })
-      .replace(/€/g, ' Euro ').replace(/\bct\b/g, ' Cent ').replace(/−/g, ' minus ').replace(/\+/g, ' plus ').replace(/=/g, ' gleich ').replace(/→/g, ', ');
+      .replace(/€/g, ' Euro ').replace(/\bct\b/g, ' Cent ').replace(/ · /g, ' mal ').replace(/(\d) : (\d)/g, '$1 geteilt durch $2').replace(/−/g, ' minus ').replace(/\+/g, ' plus ').replace(/=/g, ' gleich ').replace(/→/g, ', ');
     if (typeof window.say === 'function') { try { window.say(t); return; } catch (e) {} }
     try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = .85;
       var v = speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf('de') === 0; })[0]; if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}

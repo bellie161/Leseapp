@@ -207,6 +207,8 @@
   .listen-note { color: var(--muted); font-size: 15px; }
   .numword { font-family: var(--font-display); font-size: 20px; color: var(--muted); text-align: center; margin-top: 6px; }
   @media (prefers-reduced-motion: reduce) { .listen-btn.pulse { animation: none; } }
+.erkl-knopf{font:inherit;font-size:18px;border:2px solid var(--accent);background:var(--card);color:var(--ink);border-radius:14px;min-height:46px;padding:6px 14px;cursor:pointer}
+.erkl-box{color:#18223d}
 </style>
 </head>
 <body>
@@ -239,6 +241,7 @@
         <div class="steps" id="steps"></div>
       </div>
       <button class="primary" id="btn-start">Aufgaben starten</button>
+      <button id="btn-erkl" class="erkl-knopf">❓ Erklärung ansehen</button>
       <p class="stats" id="stats" hidden></p>
     </div>
     <div class="card">
@@ -255,6 +258,7 @@
   <section id="screen-task" class="task" hidden>
     <div class="card">
       <p class="prompt" id="prompt"></p>
+      <button id="btn-erkl2" class="erkl-knopf" style="float:right;margin-top:-6px">❓</button>
       <div class="drawing" id="drawing"></div>
       <div class="legend" id="legend"></div>
     </div>
@@ -316,6 +320,7 @@
   </section>
 </div>
 
+<script src="erklaerung.js"></script>
 <script src="lernlog.js"></script>
 <script src="denkpause.js"></script>
 <script>
@@ -908,6 +913,48 @@
     $('#count').textContent = m.label + ' · Stufe ' + S.step + ' · Aufgabe ' + (S.i + 1) + ' von ' + S.tasks.length;
   }
 
+  /* ---------- Erklärungen (wie bei einem neuen Thema) ---------- */
+  function erklData(mode, step) {
+    var t = modeTop(mode), A = PL[t], B = PL[t - 1], c, n, pg = [];
+    var Z = function (cc) { return '<div style="width:min(100%,520px)">' + svgBlocks(cc, t) + '</div>'; };
+    var T = function (nn) { return '<div style="width:min(100%,560px)">' + tableHTML(nn, t, true) + '</div>'; };
+    var M = function (h) { return '<div class="erkl-merk">' + h + '</div>'; };
+    if (step === 1) {
+      c = [0, 0, 0, 0, 0, 0, 0]; c[t - 1] = 10;
+      pg.push({ bild: Z(c), text: '<p>Das sind <b>10 ' + B.items + '</b>. Zähle mit: ' + [1,2,3,4,5,6,7,8,9,10].map(function (k) { return fmt(k * POW(t - 1)); }).join(', ') + '.</p>' });
+      c = [0, 0, 0, 0, 0, 0, 0]; c[t] = 1;
+      pg.push({ bild: Z(c), text: '<p>10 ' + B.items + ' bündelst du zu <b>1 ' + A.item + '</b>.</p>' + M('10 ' + B.sw + ' = 1 ' + swName(t, 1) + ' = ' + fmt(POW(t))) });
+      pg.push({ bild: T(POW(t)), text: '<p>In der Stellentafel steht die 1 bei den <b>' + A.sw + 'n</b>. Bei allen anderen Stellen ist nichts. Dort schreibst du <b>0</b>.</p><p>' + fmt(POW(t)) + ' hat ' + t + ' Nullen.</p>' });
+      c = [0, 0, 0, 0, 0, 0, 0]; c[t] = 3;
+      pg.push({ bild: Z(c) + T(3 * POW(t)), text: '<p><b>3 ' + A.items + '</b> sind <b>' + fmt(3 * POW(t)) + '</b>. Du liest: ' + numWord(3 * POW(t)) + '.</p>' });
+    } else if (step === 2) {
+      c = [0, 0, 0, 0, 0, 0, 0]; c[t] = 3; c[t - 1] = 4; n = numOf(c);
+      pg.push({ bild: Z(c), text: '<p>Hier liegen <b>3 ' + A.items + '</b> und <b>4 ' + B.items + '</b>. Zähle jede Sorte für sich.</p>' });
+      pg.push({ bild: T(n), text: '<p>Jede Sorte hat ihren Platz in der Stellentafel: 3 bei den ' + A.sw + 'n, 4 bei den ' + B.sw + 'n.</p><p>Die leeren Stellen bekommen eine <b>0</b>. Die Zahl heißt <b>' + fmt(n) + '</b>.</p>' });
+      var c2 = [0, 0, 0, 0, 0, 0, 0]; c2[t] = 4; c2[t - 1] = 3;
+      pg.push({ bild: T(numOf(c2)), text: '<p>Achtung, andersherum: 4 ' + A.sw + ' und 3 ' + B.sw + ' sind <b>' + fmt(numOf(c2)) + '</b>. Das ist eine ganz andere Zahl!</p>' + M('Erst die größte Stelle, dann die nächste. Leere Stelle → 0.') });
+    } else if (step === 3) {
+      var fill = [6, 3, 1, 4, 2]; c = [0, 0, 0, 0, 0, 0, 0]; c[t] = 3; c[t - 1] = 0;
+      for (var i = t - 2, k = 0; i >= 0; i--, k++) c[i] = fill[k];
+      n = numOf(c);
+      pg.push({ bild: Z(c), text: '<p>Jetzt kommen <b>alle Stellen</b> vor. Schau genau: Gibt es von jeder Sorte etwas?</p>' });
+      pg.push({ bild: T(n), text: '<p>Hier gibt es <b>keine ' + B.items + '</b>. Die Stelle bleibt aber da! Du schreibst dort eine <b>0</b>.</p>' + M('Leere Stelle → 0. Die 0 hält den Platz frei.') });
+      pg.push({ text: '<p>Zum Schluss <b>prüfst</b> du: Lies deine Zahl laut vor. Passt sie zum Bild?</p><p>' + fmt(n) + ': ' + numWord(n) + '.</p>' });
+    } else {
+      c = [0, 0, 0, 0, 0, 0, 0]; c[t] = 3; c[0] = 6; n = numOf(c);
+      pg.push({ bild: '<span class="erkl-eq">🔊 „' + numWord(n) + '“</span>', text: '<p>Du <b>hörst</b> eine Zahl: <b>' + numWord(n) + '</b>. Du sollst sie aufschreiben.</p>' });
+      pg.push({ bild: T(n), text: '<p>Was hörst du? <b>3 ' + A.sw + '</b> und <b>6 Einer</b>. Schreibe sie an ihren Platz.</p>' });
+      pg.push({ bild: T(n), text: '<p>' + [t - 1, t - 2, t - 3, t - 4, t - 5].filter(function (q) { return q >= 1; }).map(function (q) { return 'Hörst du ' + PL[q].sw + '? Nein.'; }).join(' ') + '</p>' + M('Welche Stelle hörst du nicht? Dort schreibst du 0.') + '<p>Die Zahl heißt <b>' + fmt(n) + '</b>.</p>' });
+      pg.push({ text: '<p>Dann <b>liest du deine Zahl laut vor</b>. Klingt sie genauso wie die Zahl, die du gehört hast? Dann tippst du auf ✓.</p>' });
+    }
+    return { titel: stepInfo(t, step).title + ' (' + MODES.filter(function (m) { return m.id === mode; })[0].label + ')', seiten: pg };
+  }
+  function zeigeErkl(force, fertig) {
+    if (!window.Erklaerung) { if (fertig) fertig(); return; }
+    var o = erklData(sel.mode, sel.step); o.fertig = fertig;
+    if (force) Erklaerung.zeige(o); else Erklaerung.auto('Zahlendetektiv bis 1 Million', sel.mode + '_' + sel.step, o);
+  }
+
   function startRound(tasks, practice) {
     S = { tasks: tasks, i: 0, input: '', phase: 'answer', practice: practice, top: modeTop(sel.mode), step: sel.step, mode: sel.mode };
     $('#legend').innerHTML = legendHTML(S.top);
@@ -1121,7 +1168,9 @@
   $('#btn-true').addEventListener('click', function () { answerTF(true); });
   $('#btn-false').addEventListener('click', function () { answerTF(false); });
   $('#btn-next').addEventListener('click', next);
-  $('#btn-start').addEventListener('click', function () { startRound(buildRound(modeTop(sel.mode), sel.step), false); });
+  $('#btn-start').addEventListener('click', function () { zeigeErkl(false, function () { startRound(buildRound(modeTop(sel.mode), sel.step), false); }); });
+  $('#btn-erkl').addEventListener('click', function () { zeigeErkl(true); });
+  $('#btn-erkl2').addEventListener('click', function () { zeigeErkl(true); });
   $('#btn-again').addEventListener('click', function () { startRound(buildRound(S.top, S.step), false); });
   $('#btn-back').addEventListener('click', function () { showScreen('start'); });
   $('#btn-home').addEventListener('click', function () { showScreen('start'); });
@@ -1261,6 +1310,6 @@
 </script>
 
 <script src="https://bellie161.github.io/Leseapp/appsnav.js" defer></script>
-<script src="uebungswahl.js" data-app="Zahlendetektiv bis 1 Million" data-items="Zahlenräume=.chip[data-mode];Stufen=.step"></script>
+<script src="uebungswahl.js" data-app="Zahlendetektiv bis 1 Million" data-erklaer="1" data-items="Zahlenräume=.chip[data-mode];Stufen=.step"></script>
 </body>
 </html>
