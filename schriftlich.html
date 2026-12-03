@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Rechen-Werkstatt – schriftlich rechnen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, klar, immer gleiche Sätze – feste Routine (Stein-Prinzip)
+   IDEA: eine Werkstatt; jede Spalte ist ein Arbeitsschritt, von rechts nach links
+   PICTURE: das karierte Rechenblatt mit farbigen Stellenwert-Spalten
+   COLOUR and TYPE: Papierweiß mit Karos; Einer grün, Zehner blau, Hunderter rot, Tausender dunkelgrün; Andika
+   LAYOUT: Rechenblatt groß, darunter der eine nächste Schritt und die Zahlentasten */
+:root{color-scheme:light;--bg:#eef3f6;--paper:#fff;--grid:#cfe0ea;--ink:#1c2733;--muted:#5b6876;--acc:#0f5e7a;--acc2:#d9eef5;--ok:#1f8a4c;--bad:#c7362b;--warn:#f2a900;
+ --E:#1f9d55;--Z:#2563eb;--H:#dc2626;--T:#0f6b3a;--ZT:#7c3aed;--Ebg:#e4f6ea;--Zbg:#e3ecfd;--Hbg:#fde6e6;--Tbg:#dcefe4;--ZTbg:#efe6fd}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:20px/1.4 Andika,"Comic Sans MS",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--warn);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:14px max(3vw,12px) 30px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.top .sp{flex:1}
+.btn{background:var(--acc);color:#fff;padding:10px 20px;box-shadow:0 4px 0 #0a3f52}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0a3f52}
+.btn.light{background:#fff;color:var(--acc);box-shadow:0 4px 0 #c5d3db}
+.btn.green{background:var(--ok);box-shadow:0 4px 0 #13582f}
+.btn.small{font-size:16px;padding:6px 14px;min-height:44px}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:6px 0 4px;color:var(--acc)}
+h2{font-size:26px;margin:4px 0 8px;color:var(--acc)}
+.muted{color:var(--muted)}
+.card{background:var(--paper);border-radius:20px;padding:16px;box-shadow:0 2px 0 #d5e0e6}
+/* Start */
+.stages{display:grid;gap:12px;margin-top:14px}
+.stg{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;text-align:left;background:#fff;padding:14px 16px;border:3px solid transparent;box-shadow:0 2px 0 #d5e0e6;color:var(--ink)}
+.stg.cur{border-color:var(--warn)}
+.stg.done .nr{background:var(--ok)}
+.stg[disabled]{opacity:.45;cursor:not-allowed}
+.stg .nr{width:48px;height:48px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px}
+.stg h3{margin:0;font-size:22px}
+.stg .ex{font-family:ui-monospace,Menlo,monospace;font-size:16px;color:var(--muted)}
+.stg .bar{height:8px;border-radius:8px;background:#e3eaee;margin-top:6px;overflow:hidden}
+.stg .bar i{display:block;height:100%;background:var(--ok)}
+.stg .cnt{font-size:17px;color:var(--muted);white-space:nowrap}
+.tnote{font-size:15px;color:#6a5200;background:#fff6d6;border-left:4px solid var(--warn);padding:4px 8px;border-radius:6px;margin-top:6px}
+.merk{display:flex;gap:10px;align-items:flex-start;background:#fff6d6;border-radius:16px;padding:10px 14px;margin:10px 0;font-size:19px}
+.merk b{color:#7a5b00}
+/* Üben */
+.head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.head small{color:var(--muted);font-size:16px}
+.stars{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 8px}
+.stars span{width:22px;height:22px;border-radius:50%;border:2px dashed #b9c6ce}
+.stars span.full{border:0;background:radial-gradient(circle,#ffd25e 0 55%,#f2a900 57%)}
+.work{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:900px){.work{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
+.sheet{background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-radius:20px;padding:16px 14px 20px;box-shadow:0 2px 0 #d5e0e6;display:flex;justify-content:center;overflow-x:auto}
+.g{display:grid;--c:clamp(46px,11vw,64px);grid-auto-rows:auto;gap:0;font-weight:700}
+.g .cell{width:var(--c);height:var(--c);display:flex;align-items:center;justify-content:center;font-size:calc(var(--c)*.68);line-height:1;position:relative}
+.g .ph{height:auto;padding:4px 0;font-size:18px;border-radius:10px 10px 0 0}
+.g .op{color:var(--ink)}
+.g .colE{background:var(--Ebg)}.g .colZ{background:var(--Zbg)}.g .colH{background:var(--Hbg)}.g .colT{background:var(--Tbg)}.g .colZT{background:var(--ZTbg)}
+.g .tE{color:var(--E)}.g .tZ{color:var(--Z)}.g .tH{color:var(--H)}.g .tT{color:var(--T)}.g .tZT{color:var(--ZT)}
+.g .act{box-shadow:inset 0 0 0 3px var(--warn)}
+.g .dim{opacity:.35}
+.g .carry{height:calc(var(--c)*.62);font-size:calc(var(--c)*.42)}
+.g .carry .bx,.g .res .bx{border:2px dashed #9fb3bf;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.75)}
+.g .carry .bx{width:62%;height:84%}
+.g .res .bx{width:82%;height:84%}
+.g .bx.target{border:3px solid var(--warn);background:#fff8dc;animation:pulse 1.2s ease-in-out infinite}
+.g .bx.filled{border-style:solid;border-color:transparent;background:transparent}
+.g .carry .bx.filled{color:var(--bad)}
+.g .line{grid-column:1/-1;height:4px;background:var(--ink);border-radius:2px;margin:2px 0}
+.g .ten{position:absolute;left:4%;top:4%;font-size:40%;color:var(--bad)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(242,169,0,.25)}}
+.panel{display:flex;flex-direction:column;gap:12px}
+.ask{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 2px 0 #d5e0e6}
+.ask .q{font-size:clamp(22px,3.4vw,28px);font-weight:700;display:flex;gap:10px;align-items:flex-start}
+.ask .q span{flex:1}
+.spk{flex:none;width:48px;height:48px;border-radius:50%;background:var(--acc2);color:var(--acc);font-size:22px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.steps i{font-style:normal;font-size:14px;padding:2px 10px;border-radius:20px;background:#e8eef2;color:var(--muted)}
+.steps i.now{background:var(--warn);color:#000;font-weight:700}
+.steps i.past{background:#d8efe1;color:var(--ok)}
+.entry{display:flex;justify-content:center;align-items:center;gap:10px;margin:10px 0 4px}
+.entry .disp{min-width:110px;height:64px;border:3px solid var(--acc);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;background:#fff}
+.entry .disp.empty{color:#b5c2ca}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pad button{background:#f1f5f7;font-size:28px;font-weight:700;min-height:58px;box-shadow:0 3px 0 #ccd8de;color:var(--ink)}
+.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 #ccd8de}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.yn button{background:#f1f5f7;font-size:22px;font-weight:700;padding:14px;box-shadow:0 3px 0 #ccd8de;color:var(--ink)}
+.yn button.sol{background:#d8efe1;outline:3px solid var(--ok)}
+.yn button.wrong{background:#fbe3e0}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap}
+.ctrl .sp{flex:1}
+.msg{border-radius:16px;padding:10px 14px;font-size:19px}
+.msg.good{background:#d8efe1;color:#0f4f2b}
+.msg.bad{background:#fbe3e0;color:#7b1d15}
+.hint{background:#eef7fb;border:2px solid var(--acc2);border-radius:16px;padding:10px 14px;font-size:18px}
+.hint .ht{font-weight:700;color:var(--acc);margin-bottom:4px}
+.chain{font-size:24px;font-weight:700;letter-spacing:.02em}
+.strip{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.strip span{min-width:38px;height:38px;border-radius:8px;background:#fff;border:2px solid #c9d6dd;display:flex;align-items:center;justify-content:center;font-weight:700}
+.strip span.st{background:var(--acc2);border-color:var(--acc)}
+.strip span.go{background:#fff2c4;border-color:var(--warn)}
+.repeat{display:inline-block;font-size:15px;background:var(--acc2);color:var(--acc);border-radius:20px;padding:2px 10px;margin-bottom:6px}
+/* Overlay */
+.ov{position:fixed;inset:0;background:rgba(10,30,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov[hidden]{display:none}
+.box{background:#fff;border-radius:22px;padding:20px;max-width:560px;width:100%;max-height:92vh;overflow:auto}
+.box .big{font-size:64px;text-align:center;line-height:1}
+.box label{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:18px}
+.box input[type=checkbox]{width:24px;height:24px}
+.box select,.box input[type=text]{font:inherit;padding:6px 10px;border-radius:10px;border:2px solid #c9d6dd}
+.readnum{font-size:56px;font-weight:700;text-align:center;letter-spacing:.04em;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="ov" id="ov" hidden></div>
+<script src="lernlog.js"></script>
+<script src="denkpause.js"></script>
+<script>
+(function(){
+"use strict";
+const LL=window.LernLog||null;if(LL)LL.init('Rechen-Werkstatt');
+const $=(s,el=document)=>el.querySelector(s);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dig=(n,p)=>Math.floor(n/10**p)%10;
+const len=n=>String(n).length;
+const PL=['E','Z','H','T','ZT'];
+const PN=['Einer','Zehner','Hunderter','Tausender','Zehntausender'];
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+
+/* ---------- Speicher ---------- */
+function load(k,d){try{const v=localStorage.getItem(k);return v?Object.assign(d,JSON.parse(v)):d}catch(e){return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const settings=load('schriftlich_settings',{name:'Jakob',N:8,lock:true,ausf:false,speakAuto:false});
+let prog=load('schriftlich_progress',{});
+const save=()=>{store('schriftlich_settings',settings);store('schriftlich_progress',prog)};
+
+/* ---------- Stufen ---------- */
+const STAGES=[
+ {id:'a0',name:'Plus ohne Übertrag',ex:'  324\n+ 152',info:'Die Routine lernen: von rechts nach links, Spalte für Spalte.'},
+ {id:'a1',name:'Plus mit Übertrag',ex:'  368\n+ 257',info:'Ist eine Spalte 10 oder mehr, wandert der Übertrag in die nächste Spalte.'},
+ {id:'a3',name:'Plus mit drei Zahlen',ex:'  478\n  356\n+ 289',info:'Drei Zahlen untereinander. Eine Spalte kann 20 oder mehr ergeben: Übertrag 2.',teacher:'Ziel: Addition mit drei Zahlen, Spaltensumme ab 20.'},
+ {id:'s0',name:'Minus ohne Übertrag',ex:'  786\n− 352',info:'Ergänzen: von der unteren Zahl bis zur oberen Zahl.',teacher:'Ergänzungsverfahren wie im Lehrplan (FS L 5.2.6): „Von 2 bis 6 sind 4.“'},
+ {id:'s1',name:'Minus mit Übertrag',ex:'  723\n− 458',info:'Geht es nicht? Dann 10 dazu und Übertrag 1 unten in die nächste Spalte.',teacher:'Übertrag wird unten (beim Subtrahenden) notiert und in der nächsten Spalte dazugezählt.'},
+ {id:'mx',name:'Gemischt: plus und minus',ex:'Prüfe das Zeichen!',info:'Plus mit Übertrag, drei Zahlen und Minus mit Übertrag gemischt.'}
+];
+const P=si=>prog[STAGES[si].id]||(prog[STAGES[si].id]={ok:0,err:0,done:false});
+const unlocked=si=>!settings.lock||si===0||P(si-1).done;
+
+/* ---------- Aufgaben erzeugen ---------- */
+function colInfo(nums){ // Spaltensummen mit Übertrag
+  const W=Math.max(...nums.map(len));let c=0;const out=[];
+  for(let p=0;p<W;p++){const s=nums.reduce((a,n)=>a+dig(n,p),0)+c;out.push(s);c=Math.floor(s/10)}
+  return out}
+function rn(L){return rnd(10**(L-1),10**L-1)}
+function genAdd(k,carry,lvl){
+  for(let t=0;t<4000;t++){
+    let Ls;
+    if(k===2)Ls=lvl?[pick([3,4]),pick([3,4])]:[3,3];
+    else Ls=lvl?(Math.random()<.5?[4,3,3]:[3,3,2]).sort(()=>Math.random()-.5):[3,3,pick([3,2])];
+    const nums=Ls.map(rn);const res=nums.reduce((a,b)=>a+b,0);
+    if(res>=(lvl?10000:1000))continue;
+    if(carry==='none'){if(nums.length===2&&[0,1,2,3].every(p=>dig(nums[0],p)+dig(nums[1],p)<=9))return{op:'+',nums,res};continue}
+    const cs=colInfo(nums);const n10=cs.filter(s=>s>=10).length;
+    if(carry==='some'&&n10>=1&&(lvl||n10<=2))return{op:'+',nums,res};
+    if(carry==='20'&&cs.some(s=>s>=20))return{op:'+',nums,res};
+  }
+  return{op:'+',nums:[478,356],res:834};
+}
+function genSub(borrow,lvl){
+  const L=lvl?4:3;
+  for(let t=0;t<4000;t++){
+    const a=rn(L);const lb=lvl&&Math.random()<.3?L-1:L;const b=rn(lb);
+    if(b>=a)continue;const r=a-b;if(len(r)!==L)continue;
+    const bor=[...Array(L).keys()].map(p=>{return null});
+    let c=0,nb=0;for(let p=0;p<L;p++){const lo=dig(b,p)+c;if(lo>dig(a,p)){nb++;c=1}else c=0}
+    if(borrow==='none'){if(nb===0)return{op:'-',nums:[a,b],res:r};continue}
+    if(nb<1)continue;
+    if(lvl&&Math.random()<.5&&![...String(a).slice(1)].includes('0'))continue;
+    return{op:'-',nums:[a,b],res:r};
+  }
+  return{op:'-',nums:[723,458],res:265};
+}
+const GEN={
+ a0:l=>genAdd(2,'none',l),a1:l=>genAdd(2,'some',l),a3:l=>genAdd(3,'20',l),
+ s0:l=>genSub('none',l),s1:l=>genSub('some',l),
+ mx:()=>pick([()=>genAdd(2,'some',1),()=>genAdd(3,'20',1),()=>genSub('some',1),()=>genSub('some',1)])()
+};
+
+/* ---------- Schritte bauen ---------- */
+function buildSteps(t,detail){
+  const st=[];const W=Math.max(...t.nums.map(len),len(t.res));
+  if(t.op==='+'){
+    const Wn=Math.max(...t.nums.map(len));let c=0;
+    for(let p=0;p<Wn;p++){
+      const ds=t.nums.filter(n=>len(n)>p).map(n=>dig(n,p));const s=ds.reduce((a,b)=>a+b,0)+c;
+      const expr=ds.join(' + ')+(c?` + ${c} (Übertrag)`:'');
+      if(detail)st.push({k:'sum',p,ans:s,expr,c,ds});
+      st.push({k:'write',p,ans:s%10,s,expr,c,ds,detail});
+      if(s>=10){if(p<Wn-1)st.push({k:'carry',p,ans:Math.floor(s/10),s});else st.push({k:'front',p:p+1,ans:Math.floor(s/10),s})}
+      c=Math.floor(s/10);
+    }
+  }else{
+    const [a,b]=t.nums;let c=0;
+    for(let p=0;p<len(a);p++){
+      const top=dig(a,p),lowRaw=len(b)>p?dig(b,p):null;const low=(lowRaw||0)+c;
+      if(c&&detail)st.push({k:'lowsum',p,ans:low,lowRaw:lowRaw||0,c});
+      const geht=low<=top;
+      st.push({k:'decide',p,ans:geht,low,top,c,lowRaw});
+      st.push({k:'erg',p,ans:(geht?top:top+10)-low,low,top:geht?top:top+10,c,lowRaw});
+      if(!geht)st.push({k:'carry',p,ans:1,sub:true});
+      c=geht?0:1;
+    }
+  }
+  st.push({k:'read'});
+  return{steps:st,W};
+}
+
+/* ---------- Vorlesen ---------- */
+function speakable(s){return String(s).replace(/<[^>]+>/g,' ').replace(/−/g,' minus ').replace(/\+/g,' plus ').replace(/=/g,' gleich ').replace(/(\d)\.(\d{3})/g,'$1$2').replace(/\s+/g,' ')}
+function say(s){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(speakable(s));u.lang='de-DE';u.rate=.85;
+  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('de'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+window.say=say;
+
+/* ---------- Startseite ---------- */
+const app=$('#app'),ov=$('#ov');
+let S=null;
+function home(){
+  S=null;
+  const first=STAGES.findIndex((s,i)=>unlocked(i)&&!P(i).done);
+  app.innerHTML=`<div class="top"><div class="sp"></div><button class="btn light small" id="btn-settings">Lehrkraft</button></div>
+  <h1>Rechen-Werkstatt</h1><p class="muted" style="margin:0">Schriftlich rechnen${settings.name?' mit '+esc(settings.name):''}: plus und minus untereinander.</p>
+  <div class="merk"><span>📌</span><div><b>Immer gleich:</b> Ich fange rechts an, bei den <b style="color:var(--E)">Einern</b>. Dann <b style="color:var(--Z)">Zehner</b>, <b style="color:var(--H)">Hunderter</b>, <b style="color:var(--T)">Tausender</b>.</div></div>
+  <div class="stages">${STAGES.map((s,i)=>{const p=P(i),op=unlocked(i);return `<button class="stg ${p.done?'done':''} ${i===first?'cur':''}" data-si="${i}" ${op?'':'disabled'}>
+    <span class="nr">${p.done?'★':i+1}</span><span><h3>${s.name}</h3><span class="muted" style="font-size:17px">${s.info}</span>
+    <div class="bar"><i style="width:${Math.min(1,p.ok/settings.N)*100}%"></i></div>${s.teacher?`<div class="tnote">${s.teacher}</div>`:''}</span>
+    <span class="cnt">${op?Math.min(p.ok,settings.N)+' / '+settings.N:'gesperrt'}</span></button>`}).join('')}</div>`;
+  $('#btn-settings').onclick=openSettings;
+  app.querySelectorAll('.stg').forEach(b=>b.onclick=()=>{if(!b.disabled)start(+b.dataset.si)});
+}
+
+/* ---------- Üben ---------- */
+const lvlOf=si=>STAGES[si].id==='mx'?1:(P(si).ok>=Math.ceil(settings.N/2)?1:0);
+function start(si){S={si,queue:[],last:''};nextTask()}
+function nextTask(){
+  S.queue.forEach(q=>q.due--);const qi=S.queue.findIndex(q=>q.due<=0);let t,rep=false;
+  const lv=lvlOf(S.si);
+  if(qi>=0){t=S.queue.splice(qi,1)[0].t;rep=true}
+  else for(let k=0;k<8;k++){t=GEN[STAGES[S.si].id](lv);if(JSON.stringify(t)!==S.last)break}
+  S.last=JSON.stringify(t);
+  const detail=settings.ausf||!lv;
+  const b=buildSteps(t,detail);
+  Object.assign(S,{t,rep,detail,steps:b.steps,W:b.W,i:0,res:{},car:{},ten:{},first:true,tries:0,locked:false,val:''});
+  if(LL)LL.start(STAGES[S.si].name+(rep?' (Wiederholung)':''),t.nums.join(t.op==='+'?' + ':' − ')+' = ?');
+  layout();step();
+}
+function layout(){
+  const s=STAGES[S.si],p=P(S.si),N=settings.N;
+  const sub=S.t.op==='-';
+  app.innerHTML=`<div class="top"><button class="btn light small" id="back">← Stufen</button><div class="sp"></div><button class="btn light small" id="btn-settings">Lehrkraft</button></div>
+  <div class="head"><h2>${s.name}</h2><small>${S.detail?'Teil 1: ausführlich':'Teil 2: schneller'}</small></div>
+  <div class="stars">${Array.from({length:N},(_,i)=>`<span class="${i<Math.min(p.ok,N)?'full':''}"></span>`).join('')}<small class="muted" style="font-size:15px;margin-left:6px">${Math.min(p.ok,N)} / ${N}</small></div>
+  <div class="work"><div><div class="sheet"><div class="g" id="g"></div></div>
+   <div class="merk" style="font-size:17px"><span>📌</span><div>${sub?'<b>Minus = ergänzen:</b> Von unten nach oben zählen. Geht es nicht? <b>10 dazu</b> – dann <b>Übertrag 1</b> unten in die nächste Spalte.':'<b>Plus:</b> Spalte zusammenrechnen. Die letzte Ziffer schreibe ich unten hin. Die Zehner wandern als <b>Übertrag</b> in die nächste Spalte.'}</div></div></div>
+   <div class="panel"><div class="ask">${S.rep?'<span class="repeat">Diese Aufgabe kennst du schon. Probier es noch einmal!</span>':''}<div class="steps" id="dots"></div><div class="q"><span id="q"></span><button class="spk" id="spk" aria-label="Vorlesen">🔊</button></div><div id="inp"></div></div>
+   <div id="hint" class="hint" hidden></div><div id="msg" class="msg" hidden></div>
+   <div class="ctrl"><button class="btn light" id="tip">Tipp</button><div class="sp"></div><button class="btn" id="chk">Prüfen</button><button class="btn green" id="nxt" hidden>Weiter →</button></div></div></div>`;
+  $('#back').onclick=()=>{if(LL)LL.abbruch();home()};
+  $('#btn-settings').onclick=openSettings;
+  $('#spk').onclick=()=>say($('#q').textContent);
+  $('#tip').onclick=()=>{if(LL)LL.hilfe();showTip()};
+  $('#chk').onclick=()=>{if(!S.locked&&S.onCheck)S.onCheck()};
+}
+function cls(p){return 'col'+PL[p]}
+function drawGrid(){
+  const W=S.W,cur=S.steps[S.i]||{};const t=S.t;const ap=cur.k==='read'?-1:cur.p;
+  const cols=W+1;let h='';
+  const cell=(c,inner='',extra='')=>`<div class="cell ${c} ${extra}">${inner}</div>`;
+  // Kopfzeile
+  h+=cell('ph','');for(let p=W-1;p>=0;p--)h+=cell('ph t'+PL[p]+' '+cls(p),PL[p],p===ap?'act':'');
+  // Zahlen
+  t.nums.forEach((n,ri)=>{const last=ri===t.nums.length-1;h+=cell('op',last?(t.op==='+'?'+':'−'):'');
+    for(let p=W-1;p>=0;p--){const d=len(n)>p?dig(n,p):'';
+      let inner=d===''?'':String(d);
+      if(t.op==='-'&&ri===0&&S.ten[p])inner=`<span class="ten">1</span>${inner}`;
+      h+=cell(cls(p)+' t'+PL[p],inner,p===ap?'act':(ap>=0&&cur.k!=='front'&&p!==ap?'':''))}});
+  // Übertragszeile
+  h+=cell('carry','');
+  for(let p=W-1;p>=0;p--){const v=S.car[p];const isT=cur.k==='carry'&&p===cur.p+1;
+    const show=v!==undefined||isT;
+    h+=cell('carry '+cls(p),show?`<span class="bx ${isT?'target':''} ${v!==undefined?'filled':''}">${v!==undefined?v:(isT&&S.val?S.val:'')}</span>`:'',p===ap?'act':'')}
+  h+=`<div class="line"></div>`;
+  // Ergebnis
+  h+=cell('res','=');
+  const RL=len(t.res);
+  for(let p=W-1;p>=0;p--){const v=S.res[p];const isT=(cur.k==='write'||cur.k==='erg'||cur.k==='front')&&p===cur.p;
+    const show=p<RL||isT||v!==undefined;
+    h+=cell('res '+cls(p)+' t'+PL[p],show?`<span class="bx ${isT?'target':''} ${v!==undefined?'filled':''}">${v!==undefined?v:(isT&&S.val?S.val:'')}</span>`:'',p===ap?'act':'')}
+  const g=$('#g');g.style.gridTemplateColumns=`repeat(${cols},var(--c))`;g.innerHTML=h;
+}
+const LBL={sum:'rechnen',write:'unten schreiben',carry:'Übertrag',front:'ganz vorne',lowsum:'unten + Übertrag',decide:'Geht das?',erg:'ergänzen',read:'vorlesen'};
+function drawDots(){
+  const cur=S.steps[S.i];if(cur.k==='read'){$('#dots').innerHTML='<i class="now">Fertig gerechnet – jetzt vorlesen</i>';return}
+  const same=S.steps.map((s,i)=>[s,i]).filter(([s])=>s.k!=='read'&&s.p===cur.p);
+  $('#dots').innerHTML=`<i class="now" style="background:var(--${PL[cur.k==='front'?cur.p:cur.p]}bg);color:var(--${PL[cur.p]})">${PN[cur.p]}</i>`+
+    same.map(([s,i])=>`<i class="${i===S.i?'now':i<S.i?'past':''}">${LBL[s.k]}</i>`).join('');
+}
+function setQ(html){$('#q').innerHTML=html;if(settings.speakAuto)say($('#q').textContent)}
+function msg(kind,html){const m=$('#msg');m.className='msg '+kind;m.innerHTML=html;m.hidden=false}
+function step(){
+  const cur=S.steps[S.i];S.val='';S.tries=0;S.locked=false;S.onCheck=null;
+  $('#msg').hidden=true;$('#hint').hidden=true;$('#nxt').hidden=true;$('#chk').hidden=false;$('#tip').hidden=false;
+  drawGrid();drawDots();
+  const nm=PN[cur.p]||'';
+  switch(cur.k){
+   case 'sum':setQ(`${nm}: Rechne ${cur.expr} = ?`);pad(2);break;
+   case 'write':setQ(cur.detail?`${nm}: Die Summe ist ${cur.s}. Welche Ziffer schreibst du unten hin?`:`${nm}: ${cur.expr} = ? Schreibe nur die letzte Ziffer unten hin.`);pad(1);break;
+   case 'carry':setQ(cur.sub?`Du hast 10 dazugenommen. Schreibe den Übertrag klein unten in die ${PN[cur.p+1]}-Spalte.`:`${cur.s} = ${Math.floor(cur.s/10)} Zehner und ${cur.s%10} Einer. Schreibe den Übertrag klein in die ${PN[cur.p+1]}-Spalte.`);pad(1);break;
+   case 'front':setQ(`Vorne steht keine Zahl mehr. Schreibe den Übertrag ganz vorne unten hin.`);pad(1);break;
+   case 'lowsum':setQ(`${nm}: Unten rechnest du zuerst den Übertrag dazu: ${cur.lowRaw} + ${cur.c} = ?`);pad(2);break;
+   case 'decide':setQ(`${nm}: Kannst du von <b>${cur.low}</b> bis <b>${cur.top}</b> ergänzen?`);yesno(cur);break;
+   case 'erg':setQ(`${nm}: Von ${cur.low} bis ${cur.top} sind ?`);pad(1);break;
+   case 'read':readStep();break;
+  }
+}
+function pad(max){
+  $('#inp').innerHTML=`<div class="entry"><div class="disp empty" id="disp">?</div></div><div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button data-d="del" style="grid-column:5" aria-label="Löschen">⌫</button></div>`;
+  const draw=()=>{const d=$('#disp');d.textContent=S.val||'?';d.classList.toggle('empty',!S.val);drawGrid()};
+  S.press=x=>{if(S.locked)return;if(x==='del')S.val=S.val.slice(0,-1);else if(S.val.length<max)S.val=(S.val==='0'&&max>1?'':S.val)+x;else if(max===1)S.val=x;draw()};
+  $('#inp').querySelectorAll('.pad button').forEach(b=>b.onclick=()=>S.press(b.dataset.d));
+  S.onCheck=()=>{if(S.val==='')return msg('bad','Tippe zuerst eine Zahl.');judge(+S.val)};
+  draw();
+}
+function yesno(cur){
+  $('#chk').hidden=true;S.press=null;
+  $('#inp').innerHTML=`<div class="yn"><button data-y="1">✅ Ja, das geht.</button><button data-y="0">✋ Nein. Ich nehme 10 dazu: bis ${cur.top+10}.</button></div>`;
+  $('#inp').querySelectorAll('.yn button').forEach(b=>b.onclick=()=>{if(S.locked)return;const y=b.dataset.y==='1';b.classList.add(y===cur.ans?'sol':'wrong');judge(y)});
+}
+function judge(v){
+  const cur=S.steps[S.i];
+  if(v===cur.ans){commit(cur);return}
+  S.first=false;S.tries++;P(S.si).err++;save();
+  const why=wrongWhy(cur,v);
+  if(LL)LL.fehler(String(v),why);
+  if(S.tries<2){msg('bad',why+' Versuch es noch einmal.');showTip();S.val='';if(S.press)S.press('del');if(window.Denkpause)Denkpause.falsch(why,S.tries)}
+  else{S.locked=true;const sol=cur.k==='decide'?(cur.ans?'Ja, das geht.':'Nein, 10 dazu.'):String(cur.ans);
+    msg('bad',why+` Richtig ist: <b>${sol}</b>.`);showTip();if(window.Denkpause)Denkpause.falsch(why+' Richtig ist: '+sol+'.',S.tries,{loesung:true});
+    $('#chk').hidden=true;$('#tip').hidden=true;const n=$('#nxt');n.hidden=false;n.onclick=()=>{n.onclick=null;S.llSol=true;commit(cur,true)}}
+}
+function wrongWhy(c,v){
+  switch(c.k){
+   case 'sum':return 'Die Summe stimmt noch nicht.';
+   case 'write':return v===Math.floor(c.s/10)&&c.s>=10?'Unten schreibst du die <b>letzte</b> Ziffer. Die vordere Ziffer ist der Übertrag.':'Das stimmt noch nicht.';
+   case 'carry':return c.sub?'Wenn du 10 dazunimmst, ist der Übertrag immer 1.':'Der Übertrag ist die vordere Ziffer der Summe.';
+   case 'front':return 'Der Übertrag kommt ganz vorne unten hin.';
+   case 'lowsum':return 'Rechne die untere Zahl plus den Übertrag.';
+   case 'decide':return c.ans?`${c.low} ist nicht größer als ${c.top}. Du kannst ergänzen.`:`${c.low} ist größer als ${c.top}. Von ${c.low} bis ${c.top} geht nicht.`;
+   case 'erg':return c.top>=10&&v===c.low-(c.top-10)?'Achtung: Nicht die kleine von der großen Zahl abziehen! Zähle von '+c.low+' bis '+c.top+'.':'Zähle noch einmal von '+c.low+' bis '+c.top+'.';
+  }return 'Das stimmt noch nicht.'}
+function showTip(){
+  const c=S.steps[S.i];let h='';
+  if(c.k==='sum'){let acc=c.ds[0];const parts=[];const all=[...c.ds.slice(1),...(c.c?[c.c]:[])];
+    for(const d of all){parts.push(`${acc} + ${d} = ${acc+d}`);acc+=d}
+    h=`<div class="ht">Tipp: Schritt für Schritt</div><div class="chain">${parts.join('<br>')||c.ds[0]}</div>`}
+  else if(c.k==='write'){const s=String(c.s);h=`<div class="ht">Tipp</div>${c.detail?'':`<div class="chain">${c.expr} = ${c.s}</div>`}<p>Von <b>${s.length>1?`<span style="color:var(--bad)">${s.slice(0,-1)}</span>`:''}<u>${s.slice(-1)}</u></b> schreibst du nur die <b>letzte Ziffer</b> unten hin: <b>${s.slice(-1)}</b>.${s.length>1?` Die ${s.slice(0,-1)} ist der Übertrag.`:''}</p>`}
+  else if(c.k==='carry')h=c.sub?`<div class="ht">Tipp</div><p>Du hast oben 10 dazugenommen. Dafür kommt unten in der nächsten Spalte <b>1</b> dazu.</p>`:`<div class="ht">Tipp</div><p>${c.s} = <b>${Math.floor(c.s/10)} Zehner</b> und ${c.s%10} Einer. Die ${Math.floor(c.s/10)} wandert in die nächste Spalte.</p>`;
+  else if(c.k==='front')h=`<div class="ht">Tipp</div><p>Der Übertrag ist <b>${c.ans}</b>. Er kommt ganz vorne in die Ergebniszeile.</p>`;
+  else if(c.k==='lowsum')h=`<div class="ht">Tipp</div><div class="chain">${c.lowRaw} + ${c.c} = ${c.ans}</div>`;
+  else if(c.k==='decide')h=`<div class="ht">Tipp: Vergleiche</div><p>Ist die untere Zahl <b>${c.low}</b> kleiner als die obere Zahl <b>${c.top}</b> oder gleich? Dann geht es. Ist sie größer, nimmst du 10 dazu.</p>`;
+  else if(c.k==='erg'){let s='';for(let x=c.low;x<=c.top;x++)s+=`<span class="${x===c.low?'st':'go'}">${x}</span>`;
+    h=`<div class="ht">Tipp: Zähle weiter</div><p>Starte bei ${c.low}. Zähle die gelben Schritte bis ${c.top}:</p><div class="strip">${s}</div><p>Das sind <b>${c.top-c.low}</b> Schritte.</p>`;
+    if(c.top-c.low>6)h=h.replace('Das sind','Oder rechne: '+c.low+' + ? = '+c.top+'. Das sind')}
+  const el=$('#hint');el.innerHTML=h;el.hidden=!h;
+}
+function commit(c,afterSol){
+  if(c.k==='write'||c.k==='erg'||c.k==='front')S.res[c.p]=c.ans;
+  if(c.k==='carry')S.car[c.p+1]=c.ans;
+  if(c.k==='decide'&&!c.ans)S.ten[c.p]=1;
+  S.i++;S.locked=false;
+  if(!afterSol){msg('good',pick(['Richtig!','Genau!','Gut!','Prima!']));setTimeout(()=>{if(S&&S.steps)step()},afterSol?0:550);S.locked=true}
+  else step();
+}
+function readStep(){
+  $('#chk').hidden=true;$('#tip').hidden=true;S.press=null;
+  const r=fmt(S.t.res);
+  setQ('Lies dein Ergebnis laut vor.');
+  $('#inp').innerHTML=`<div class="readnum">${r}</div><p class="muted" style="text-align:center;margin:0 0 8px">Zeige mit dem Finger auf jede Ziffer.</p><div class="yn"><button id="rd1">🔊 Zum Vergleich anhören</button><button id="rd2" class="sol">✅ Vorgelesen – fertig</button></div>`;
+  $('#rd1').onclick=()=>say(String(S.t.res));
+  $('#rd2').onclick=finish;
+}
+function finish(){
+  if(LL){LL.fertig(S.first&&!S.llSol);S.llSol=false}
+  const p=P(S.si);
+  if(S.first)p.ok++;else S.queue.push({t:S.t,due:3});
+  save();
+  if(p.ok>=settings.N&&!p.done){p.done=true;save();return done()}
+  msg('good',S.first?pick(['Super gerechnet','Toll gemacht','Klasse','Prima'])+(settings.name?', '+esc(settings.name):'')+'!':'Gut! Diese Aufgabe üben wir gleich noch einmal.');
+  setTimeout(nextTask,900);
+}
+function done(){
+  const si=S.si,hasNext=si<STAGES.length-1;
+  ov.innerHTML=`<div class="box"><div class="big">★</div><h2 style="text-align:center">Stufe geschafft${settings.name?', '+esc(settings.name):''}!</h2>
+   <p style="text-align:center">${settings.N} Aufgaben ohne Fehler: <b>${STAGES[si].name}</b>.</p>
+   <div class="ctrl" style="justify-content:center"><button class="btn light" id="d1">Noch mehr üben</button>${hasNext?'<button class="btn" id="d2">Nächste Stufe →</button>':''}<button class="btn light" id="d3">Übersicht</button></div></div>`;
+  ov.hidden=false;
+  $('#d1').onclick=()=>{ov.hidden=true;nextTask()};
+  if(hasNext)$('#d2').onclick=()=>{ov.hidden=true;start(si+1)};
+  $('#d3').onclick=()=>{ov.hidden=true;home()};
+}
+document.addEventListener('keydown',e=>{
+  if(!S||!ov.hidden||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(S.press&&/^[0-9]$/.test(e.key)){S.press(e.key);e.preventDefault()}
+  else if(S.press&&e.key==='Backspace'){S.press('del');e.preventDefault()}
+  else if(e.key==='Enter'&&S.onCheck&&!S.locked&&!$('#chk').hidden){S.onCheck();e.preventDefault()}
+});
+
+/* ---------- Lehrkraft ---------- */
+function openSettings(){
+  ov.innerHTML=`<div class="box"><h2>Für die Lehrkraft</h2>
+   <label>Name <input type="text" id="o-name" value="${esc(settings.name||'')}" maxlength="20"></label>
+   <label>Aufgaben pro Stufe (ohne Fehler) <select id="o-n">${[5,6,8,10,12].map(n=>`<option ${n==settings.N?'selected':''}>${n}</option>`).join('')}</select></label>
+   <label><input type="checkbox" id="o-ausf" ${settings.ausf?'checked':''}> Immer ausführlich (jede Spaltensumme einzeln eintippen)</label>
+   <label><input type="checkbox" id="o-sp" ${settings.speakAuto?'checked':''}> Aufträge automatisch vorlesen</label>
+   <label><input type="checkbox" id="o-lock" ${settings.lock?'checked':''}> Stufen nacheinander freischalten</label>
+   <div class="hint" style="font-size:16px"><p style="margin:0 0 6px"><b>Aufbau:</b> Jede Aufgabe wird Spalte für Spalte von rechts nach links gelöst, immer mit denselben Schritten. In Teil 1 (erste Hälfte einer Stufe) tippt das Kind jede Spaltensumme einzeln ein, in Teil 2 schreibt es direkt die Ziffer.</p>
+   <p style="margin:0 0 6px"><b>Minus:</b> Ergänzungsverfahren mit Übertrag unten (Lehrplan Förderschule Lernen Saarland 5.2.6): „Von 8 bis 13 sind 5, Übertrag 1.“</p>
+   <p style="margin:0 0 6px"><b>Zählt als richtig:</b> nur Aufgaben ganz ohne Fehler. Aufgaben mit Fehler kommen nach drei anderen noch einmal. Am Ende liest das Kind sein Ergebnis laut vor (Prüf-Routine).</p>
+   <p style="margin:0"><b>Fehler bisher:</b> ${STAGES.map((s,i)=>s.name.split(' ')[0]+' '+(i+1)+': '+P(i).err).join(' · ')}</p></div>
+   <div class="ctrl" style="margin-top:12px"><button class="btn light" id="o-reset">Fortschritt löschen</button><div class="sp"></div><button class="btn" id="o-ok">Fertig</button></div></div>`;
+  ov.hidden=false;let armed=false;
+  $('#o-reset').onclick=()=>{const b=$('#o-reset');if(!armed){armed=true;b.textContent='Wirklich löschen? Nochmal tippen';return}prog={};save();b.textContent='Gelöscht';b.disabled=true};
+  $('#o-ok').onclick=()=>{settings.name=$('#o-name').value.trim();settings.N=+$('#o-n').value;settings.ausf=$('#o-ausf').checked;settings.speakAuto=$('#o-sp').checked;settings.lock=$('#o-lock').checked;save();ov.hidden=true;if(S)nextTask();else home()};
+}
+try{if('speechSynthesis' in window)speechSynthesis.getVoices()}catch(e){}
+window.__S=()=>S;
+home();
+})();
+</script>
+<script src="https://bellie161.github.io/Leseapp/appsnav.js" defer></script>
+<script src="uebungswahl.js" data-app="Rechen-Werkstatt" data-items="Stufen=.stg"></script>
+</body>
+</html>
