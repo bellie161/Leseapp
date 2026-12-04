@@ -163,7 +163,7 @@ svg.stage{width:100%;height:100%;display:block;touch-action:none}
 </div></div>
 <div class="overlay" id="rewardOv"><div class="card">
   <div class="big">🏆</div><h2>Super gemacht!</h2><p id="rewardTxt"></p>
-  <button id="rewardGo" style="background:var(--orange);font-size:26px">🎯 Zur Gummi-Schleuder</button>
+  <button id="rewardGo" style="background:var(--orange);font-size:26px">🎮 Zum Spiel</button>
 </div></div>
 <div class="overlay" id="slingEndOv"><div class="card">
   <div class="big">🎉</div><h2 id="slingEndTxt"></h2>
@@ -445,11 +445,11 @@ function success(){locked=true;setTool('move');geoG.style.transition='opacity .8
   nb.onclick=()=>{nb.remove();[...c.children].forEach(b=>b.style.display='');if(S.done>=S.goal)showReward();else{newTask();sayStep();}};c.appendChild(nb);}
 
 /* ---------- Belohnung: Gummi-Schleuder (3 Runden) ---------- */
-function showReward(){$('#rewardTxt').textContent=`Du hast ${S.done} Rechtecke gezeichnet. Jetzt darfst du mit der Gummi-Schleuder schießen!`;$('#rewardOv').classList.add('on');sound('ok');confetti();say('Super gemacht! Jetzt darfst du schießen.');}
+function showReward(){$('#rewardTxt').textContent=`Du hast ${S.done} Rechtecke gezeichnet. Jetzt darfst du ein Spiel spielen!`;$('#rewardOv').classList.add('on');sound('ok');confetti();say('Super gemacht! Jetzt darfst du spielen.');}
 $('#rewardGo').onclick=()=>{$('#rewardOv').classList.remove('on');openSling(true);};
 const ssvg=$('#ssvg');const SANC={x:160,y:430},SPL={x:126,y:400},SPR={x:194,y:400},SBR=17,SGRAV=900,SSHAPES=['sq','re','re','sq','tri','bal'],MAXR=3;
 let GSL=null,sraf=null,slast=0,slingRounds=0;
-function openSling(reward){if(reward){S.done=0;save();}slingRounds=0;show('sling');startSling();say('Zieh den Gummi zurück und lass los. Triff die Formen!');}
+function openSling(reward,_d){if(!_d&&window.Belohnung)return Belohnung.waehle(()=>openSling(reward,1),()=>{openSling(reward,1);stopSling();Belohnung.feuerwehr(()=>{const b=document.getElementById('slingBack');if(b)b.click();});});if(reward){S.done=0;save();}slingRounds=0;show('sling');startSling();say('Zieh den Gummi zurück und lass los. Triff die Formen!');}
 function stopSling(){if(sraf)cancelAnimationFrame(sraf);sraf=null;}
 $('#sHome').onclick=()=>{stopSling();show('start');refreshStart();};
 $('#sSpeak').onclick=()=>say('Zieh den Gummi zurück und lass los. Triff die Formen!');
@@ -528,5 +528,6 @@ stage.appendChild(strokeLayer);stage.appendChild(markLayer);
  new MutationObserver(function(){var on=ov.classList.contains('on');if(on&&!was)start();if(!on){clearInterval(t);b.disabled=false;b.textContent=orig;}was=on;}).observe(ov,{attributes:true,attributeFilter:['class']});
  if(ov.classList.contains('on')){was=true;start();}})();
 </script>
+<script src="belohnung.js?v=20261204"></script>
 </body>
 </html>

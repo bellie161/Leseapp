@@ -95,7 +95,7 @@ body.test .testbar{display:block}
 .overlay.on{display:flex}
 .overlay .inner{width:min(600px,100%);max-height:94vh;overflow:auto}
 /* Belohnung wählen + Rechentreppe */
-.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;max-width:700px;margin:20px auto}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;max-width:820px;margin:20px auto}
 .choice button{background:#fff;color:var(--ink);box-shadow:0 6px 0 var(--sand2);padding:22px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:26px;font-weight:700}
 .choice button span{font-size:64px;line-height:1}
 .stairbox{position:relative;height:clamp(230px,42vh,400px);background:linear-gradient(#cfe7fa,#eef7ff);border-radius:22px;overflow:hidden;box-shadow:inset 0 -14px 0 #9cc78b}
@@ -230,7 +230,7 @@ ul.sug{background:#fff;border-radius:12px;padding:10px 10px 10px 30px;margin:0 0
 <section class="screen" id="choice">
  <h1 style="text-align:center">Super! Alle Sterne! ⭐</h1>
  <p style="text-align:center;font-size:24px;margin:0">Was möchtest du spielen?</p>
- <div class="choice"><button id="chSling"><span>🎯</span>Gummi-Schleuder</button><button id="chStair"><span>🪜</span>Rechentreppe</button></div>
+ <div class="choice"><button id="chSling"><span>🎯</span>Gummi-Schleuder</button><button id="chStair"><span>🪜</span>Rechentreppe</button><button id="chFire"><span>🚒</span>Feuerwehr</button></div>
 </section>
 
 <!-- RECHENTREPPE -->
@@ -556,6 +556,8 @@ $('goTrain').onclick=()=>{focus=null;startTraining()};
 /* ---------- Belohnung wählen ---------- */
 $('chSling').onclick=()=>show('game');
 $('chStair').onclick=()=>{show('treppe');tStart()};
+$('chFire').onclick=()=>{if(window.Belohnung)Belohnung.feuerwehr(()=>startTraining());else show('game')};
+if(!window.Belohnung)setTimeout(()=>{if(!window.Belohnung)$('chFire').style.display='none'},1500);
 
 /* ---------- Rechentreppe (Belohnung, Runde „Hinauf“, wird nicht ausgewertet) ---------- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -701,5 +703,6 @@ let resetArm=false;$('resetBtn').onclick=()=>{if(!resetArm){resetArm=true;$('res
 startInfo();
 }
 </script>
+<script src="belohnung.js?v=20261204"></script>
 </body>
 </html>

@@ -168,7 +168,7 @@ svg.stage{width:100%;height:100%;display:block;touch-action:none}
 </div></div>
 <div class="overlay" id="rewardOv"><div class="card">
   <div class="big">🏆</div><h2>Super gemacht!</h2><p id="rewardTxt"></p>
-  <button id="rewardGo" style="background:var(--orange);font-size:26px">🎯 Zur Gummi-Schleuder</button>
+  <button id="rewardGo" style="background:var(--orange);font-size:26px">🎮 Zum Spiel</button>
 </div></div>
 <div class="overlay" id="slingEndOv"><div class="card">
   <div class="big">🎉</div><h2 id="slingEndTxt"></h2>
@@ -639,11 +639,11 @@ function answer4(P,i){if(locked)return;const T=M.T;
 function help4(){if(locked)return;const t=minSet(M.T)+' '+hourSet(M.T);feedback(t,'sol');say(t);}
 
 /* ================= Belohnung: Gummi-Schleuder (3 Runden) ================= */
-function showReward(){$('#rewardTxt').textContent=`Du hast ${S.done} Sterne gesammelt. Jetzt darfst du mit der Gummi-Schleuder schießen!`;$('#rewardOv').classList.add('on');sound('ok');confetti();say('Super gemacht! Jetzt darfst du schießen.');}
+function showReward(){$('#rewardTxt').textContent=`Du hast ${S.done} Sterne gesammelt. Jetzt darfst du ein Spiel spielen!`;$('#rewardOv').classList.add('on');sound('ok');confetti();say('Super gemacht! Jetzt darfst du spielen.');}
 $('#rewardGo').onclick=()=>{$('#rewardOv').classList.remove('on');openSling(true);};
 const ssvg=$('#ssvg');const SANC={x:160,y:430},SPL={x:126,y:400},SPR={x:194,y:400},SBR=17,SGRAV=900,SSHAPES=['clock','clock','bal'],MAXR=3;
 let GSL=null,sraf=null,slast=0,slingRounds=0;
-function openSling(reward){if(reward){S.done=0;save();}slingRounds=0;show('sling');startSling();say('Zieh den Gummi zurück und lass los. Triff die Uhren!');}
+function openSling(reward,_d){if(!_d&&window.Belohnung)return Belohnung.waehle(()=>openSling(reward,1),()=>{openSling(reward,1);stopSling();Belohnung.feuerwehr(()=>{const b=document.getElementById('slingBack');if(b)b.click();});});if(reward){S.done=0;save();}slingRounds=0;show('sling');startSling();say('Zieh den Gummi zurück und lass los. Triff die Uhren!');}
 function stopSling(){if(sraf)cancelAnimationFrame(sraf);sraf=null;}
 $('#sHome').onclick=()=>{stopSling();show('start');refreshStart();};
 $('#sSpeak').onclick=()=>say('Zieh den Gummi zurück und lass los. Triff die Uhren!');
@@ -708,5 +708,6 @@ function endSling(){slingRounds++;const last=slingRounds>=MAXR;
 <script src="denkpause.js"></script>
 <script>if(window.LernLog)LernLog.geo({app:'Uhren-Profi',uebung:()=>LernLog.text('.mode[data-m="'+MODE+'"]')+' · Stufe '+M.s+' '+STAGES[M.s].n,aufgabe:()=>{const f=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');return instrText+' | Uhrzeit '+f(M.T)+(MODE==3?' → richtig '+M.h24+':'+String(M.m).padStart(2,'0')+' Uhr ('+M.p.t+')':'');},gesperrt:()=>locked});</script>
 <script src="uebungswahl.js" data-app="Uhren-Profi" data-items="Stufen=.stg;Übungen=.mode"></script>
+<script src="belohnung.js?v=20261204"></script>
 </body>
 </html>

@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Feuerwehr-Einsatz</title>
+<style>
+  *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#8fd3ff;font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",Arial,sans-serif}
+  canvas{position:fixed;inset:0;touch-action:none;display:block}
+  #hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:10px 12px;pointer-events:none;z-index:5}
+  #hud button{pointer-events:auto}
+  .btn{border:none;border-radius:16px;font:inherit;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .small{background:#fff;color:#1d3557;font-size:20px;padding:10px 14px;min-width:54px}
+  #mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+  #roundLbl{background:#c62828;color:#fff;font-size:22px;font-weight:bold;padding:4px 16px;border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+  #tokens{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;background:rgba(255,255,255,.85);padding:6px 10px;border-radius:16px;max-width:560px}
+  .tok{width:34px;height:34px;border-radius:50%;border:3px dashed #e57373;display:flex;align-items:center;justify-content:center;font-size:20px;background:#fff}
+  .tok.done{border:3px solid #1e88e5;background:#bbdefb;animation:pop .5s}
+  @keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.4)}100%{transform:scale(1)}}
+  .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,30,60,.55);z-index:10;padding:16px}
+  .overlay.show{display:flex}
+  .card{background:#fffdf5;border-radius:28px;padding:24px 26px;max-width:720px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);border:6px solid #c62828}
+  .card h1{margin:0 0 6px;font-size:40px;color:#c62828}
+  .card p{font-size:24px;margin:8px 0;color:#1d3557}
+  .modes{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .mode{flex:1;min-width:220px;max-width:300px;background:#e3f2fd;border:5px solid #1e88e5;border-radius:24px;padding:16px 10px;font-size:24px;color:#0d47a1}
+  .mode .ico{font-size:64px;display:block;line-height:1.1}
+  .mode small{display:block;font-size:19px;color:#1d3557;margin-top:6px;font-weight:normal}
+  .mode.fav{border-color:#c62828;background:#ffebee;color:#b71c1c}
+  .big{background:#2e7d32;color:#fff;font-size:30px;padding:16px 34px;margin-top:16px}
+  .stars{font-size:64px;letter-spacing:8px;margin:6px 0}
+  .medal{font-size:110px;line-height:1;animation:pop .8s}
+  #portrait{position:fixed;left:0;right:0;top:110px;text-align:center;font-size:22px;color:#1d3557;display:none;z-index:4;pointer-events:none}
+  @media (orientation:portrait){#portrait{display:block}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <button class="btn small" id="backBtn" title="Zur Übersicht">⬅ 🏠</button>
+  <div id="mid">
+    <div id="roundLbl">Einsatz 1 von 3</div>
+    <div id="tokens"></div>
+  </div>
+  <button class="btn small" id="speakBtn" title="Vorlesen">🔊</button>
+  <button class="btn small" id="muteBtn" title="Ton an/aus">🔔</button>
+</div>
+<div id="portrait">📱↻ Tipp: iPad quer halten</div>
+
+<div class="overlay show" id="startOv">
+  <div class="card">
+    <h1>🚒 Feuerwehr-Einsatz</h1>
+    <p>Es brennt! Lösche alle Feuer im Haus.</p>
+    <p><b>Womit willst du löschen?</b></p>
+    <div class="modes">
+      <button class="btn mode fav" data-mode="sling"><span class="ico">🎯💧</span>Wasser-Schleuder<small>ziehen und loslassen</small></button>
+      <button class="btn mode" data-mode="hose"><span class="ico">🧑‍🚒💦</span>Wasser-Schlauch<small>Finger auf das Feuer</small></button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="roundOv">
+  <div class="card">
+    <h1>Super gelöscht!</h1>
+    <div class="stars">⭐⭐⭐</div>
+    <p id="roundTxt">Alle Feuer sind aus.</p>
+    <p><b>Nächster Einsatz – womit?</b></p>
+    <div class="modes">
+      <button class="btn mode" data-mode="sling"><span class="ico">🎯💧</span>Wasser-Schleuder</button>
+      <button class="btn mode" data-mode="hose"><span class="ico">🧑‍🚒💦</span>Wasser-Schlauch</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="finalOv">
+  <div class="card">
+    <div class="medal">🏅</div>
+    <h1>Du bist ein echter Feuerwehrmann!</h1>
+    <p id="finalTxt"></p>
+    <button class="btn big" id="doneBtn">Fertig ✔</button>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+// ---------- Einstellungen über die Adresse ----------
+// ?runden=3  (Anzahl Einsätze)   ?zurueck=app.html  (wohin "Fertig" führt)
+const params = new URLSearchParams(location.search);
+const MAX_ROUNDS = Math.max(1, Math.min(6, parseInt(params.get('runden') || '3', 10) || 3));
+const BACK_URL = params.get('zurueck') || 'index.html';
+
+const W = 1000, H = 700, GROUND = 620, G = 900;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let s = 1, ox = 0, oy = 0, dpr = 1, cw = 0, ch = 0;
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cw = innerWidth; ch = innerHeight;
+  cv.width = cw * dpr; cv.height = ch * dpr;
+  cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+  s = Math.min(cw / W, ch / H);
+  ox = (cw - W * s) / 2;
+  oy = ch - H * s;
+}
+addEventListener('resize', resize); resize();
+
+// ---------- Ton ----------
+let AC = null, muted = false;
+function ac() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(f, dur, type = 'sine', vol = .18, slide = null, delay = 0) {
+  const a = ac(); if (!a || muted) return;
+  const t0 = a.currentTime + delay;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + .02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + .05);
+}
+let noiseBuf = null;
+function noise(dur, vol, freq, ftype = 'lowpass', delay = 0) {
+  const a = ac(); if (!a || muted) return;
+  if (!noiseBuf) {
+    noiseBuf = a.createBuffer(1, a.sampleRate * 1.5, a.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const t0 = a.currentTime + delay;
+  const src = a.createBufferSource(); src.buffer = noiseBuf;
+  const f = a.createBiquadFilter(); f.type = ftype; f.frequency.value = freq;
+  const g = a.createGain();
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f).connect(g).connect(a.destination); src.start(t0); src.stop(t0 + dur + .05);
+}
+const sfx = {
+  launch() { tone(260, .18, 'triangle', .2, 620); },
+  splash() { noise(.35, .35, 1300); tone(200, .2, 'sine', .12, 70); },
+  drip() { noise(.08, .05, 2200); },
+  sizzle() { noise(.7, .16, 3500, 'highpass'); },
+  win() { [784, 988, 1319].forEach((f, i) => tone(f, .22, 'triangle', .16, null, i * .1)); },
+  siren() { for (let i = 0; i < 4; i++) tone(i % 2 ? 622 : 466, .42, 'triangle', .09, null, i * .45); },
+  fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? .6 : .2, 'square', .08, null, i * .16)); },
+  boing() { tone(420, .25, 'sine', .15, 160); }
+};
+function say(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'de-DE'; u.rate = .9;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('de'));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+// ---------- Einsätze ----------
+const ROUNDS = [
+  { floors: 2, cols: 3, attic: false, target: 8,  maxFires: 2, interval: 2.6, grow: .20 },
+  { floors: 3, cols: 3, attic: false, target: 10, maxFires: 3, interval: 2.1, grow: .25 },
+  { floors: 3, cols: 4, attic: true,  target: 12, maxFires: 4, interval: 1.7, grow: .30 }
+];
+const roundCfg = i => ROUNDS[Math.min(i, ROUNDS.length - 1)];
+const THANKS = ['🐱', '🐶', '👵', '👦', '👧', '👴', '🐰', '🦜'];
+const HOUSE_COLORS = [['#f6d7a7', '#b5442f'], ['#cfe3f5', '#7a4b3a'], ['#f3c6c6', '#4e5d73']];
+
+const st = {
+  phase: 'menu', mode: 'sling', round: 0, done: 0, total: 0, target: 8,
+  wins: [], house: null, spawnT: 0, balloons: [], drops: [], parts: [],
+  drag: null, reload: 0, hint: true, time: 0, spray: null, sprayAcc: 0, dripT: 0,
+  clouds: [{ x: 120, y: 130, k: 1 }, { x: 520, y: 80, k: .8 }, { x: 850, y: 160, k: 1.1 }]
+};
+const SLING = { x: 200, y: 470 };
+const NOZZLE = { x: 212, y: 500 };
+const MAX_PULL = 150, K = 7.6;
+
+function buildHouse(cfg, idx) {
+  const FH = 125;
+  const hw = cfg.cols === 4 ? 420 : 380;
+  const hx = cfg.cols === 4 ? 525 : 545;
+  const top = GROUND - cfg.floors * FH;
+  const cellW = hw / cfg.cols;
+  const doorCol = 1;
+  const wins = [];
+  for (let r = 0; r < cfg.floors; r++) {
+    for (let c = 0; c < cfg.cols; c++) {
+      const ground = r === cfg.floors - 1;
+      if (ground && c === doorCol) continue;
+      const w = 78, h = 86;
+      const cx = hx + cellW * (c + .5), cy = top + FH * (r + .5) - 4;
+      wins.push({ x: cx - w / 2, y: cy - h / 2, w, h, cx, cy, round: false, fire: null, cool: 0, thank: null, seed: Math.random() * 10 });
+    }
+  }
+  const roofH = cfg.attic ? 135 : 110;
+  if (cfg.attic) {
+    const cx = hx + hw / 2, cy = top - 52;
+    wins.push({ x: cx - 32, y: cy - 32, w: 64, h: 64, cx, cy, round: true, fire: null, cool: 0, thank: null, seed: Math.random() * 10 });
+  }
+  st.house = { x: hx, w: hw, top, roofH, floors: cfg.floors, cols: cfg.cols, cellW, doorCol, FH, colors: HOUSE_COLORS[idx % HOUSE_COLORS.length] };
+  st.wins = wins;
+}
+
+// ---------- HUD ----------
+const tokensEl = document.getElementById('tokens');
+const roundLbl = document.getElementById('roundLbl');
+function buildTokens() {
+  tokensEl.innerHTML = '';
+  for (let i = 0; i < st.target; i++) {
+    const d = document.createElement('div'); d.className = 'tok'; d.textContent = '🔥';
+    d.style.opacity = .55; tokensEl.appendChild(d);
+  }
+}
+function markToken() {
+  const t = tokensEl.children[st.done - 1];
+  if (t) { t.className = 'tok done'; t.textContent = '💧'; t.style.opacity = 1; }
+}
+
+function instruction() {
+  return st.mode === 'sling'
+    ? 'Ziehe die Wasserbombe nach hinten und lass los. Triff das Feuer im Fenster!'
+    : 'Halte deinen Finger auf das Feuer. Dann spritzt das Wasser genau dorthin.';
+}
+
+function startRound(mode) {
+  st.mode = mode;
+  const cfg = roundCfg(st.round);
+  buildHouse(cfg, st.round);
+  st.target = cfg.target; st.done = 0; st.spawnT = .6;
+  st.balloons = []; st.drops = []; st.parts = []; st.drag = null; st.spray = null; st.reload = 0;
+  st.hint = true;
+  roundLbl.textContent = 'Einsatz ' + (st.round + 1) + ' von ' + MAX_ROUNDS;
+  buildTokens();
+  spawnFire();
+  st.phase = 'play';
+  sfx.siren();
+}
+
+function spawnFire() {
+  const cfg = roundCfg(st.round);
+  const burning = st.wins.filter(w => w.fire).length;
+  if (burning >= cfg.maxFires || st.done + burning >= st.target) return;
+  const free = st.wins.filter(w => !w.fire && w.cool <= 0 && !w.thank);
+  if (!free.length) return;
+  const w = free[Math.floor(Math.random() * free.length)];
+  w.fire = { hp: 1.8, t: 0 };
+  for (let i = 0; i < 6; i++) addPart('spark', w.cx, w.cy, (Math.random() - .5) * 120, -80 - Math.random() * 120);
+}
+
+function fireCenter(w) { return { x: w.cx, y: w.cy - 6 }; }
+function fireRadius(w) { return w.w * .46 + Math.min(w.fire.hp, 5) * 5; }
+
+function wet(x, y, rad, amount) {
+  let hit = false;
+  for (const w of st.wins) {
+    if (!w.fire) continue;
+    const c = fireCenter(w);
+    if (Math.hypot(c.x - x, c.y - y) < rad + fireRadius(w)) {
+      hit = true;
+      w.fire.hp -= amount;
+      if (Math.random() < .5) addPart('steam', c.x + (Math.random() - .5) * 30, c.y - 20, (Math.random() - .5) * 30, -60);
+      if (w.fire.hp <= 0) extinguish(w);
+    }
+  }
+  return hit;
+}
+
+function extinguish(w) {
+  w.fire = null; w.cool = 2.2;
+  w.thank = { e: THANKS[Math.floor(Math.random() * THANKS.length)], t: 0 };
+  for (let i = 0; i < 10; i++) addPart('smoke', w.cx + (Math.random() - .5) * 40, w.cy, (Math.random() - .5) * 40, -40 - Math.random() * 40);
+  for (let i = 0; i < 8; i++) addPart('star', w.cx, w.cy, Math.cos(i / 8 * 6.28) * 170, Math.sin(i / 8 * 6.28) * 170);
+  sfx.sizzle(); sfx.win();
+  st.done++; st.total++;
+  if (st.mode === 'hose') st.hint = false;
+  markToken();
+  if (st.done >= st.target) endRound();
+}
+
+function endRound() {
+  st.phase = 'roundend';
+  st.drag = null; st.spray = null;
+  for (const w of st.wins) if (w.fire) { w.fire = null; for (let i = 0; i < 6; i++) addPart('smoke', w.cx, w.cy, (Math.random() - .5) * 40, -50); }
+  setTimeout(() => {
+    sfx.fanfare();
+    st.round++;
+    if (st.round >= MAX_ROUNDS) {
+      document.getElementById('finalTxt').textContent = 'Du hast ' + st.total + ' Feuer gelöscht. Alle sind gerettet!';
+      document.getElementById('finalOv').classList.add('show');
+    } else {
+      document.getElementById('roundTxt').textContent = 'Alle ' + st.target + ' Feuer sind aus. Alle sind gerettet!';
+      document.querySelectorAll('#roundOv .mode').forEach(b => b.classList.toggle('fav', b.dataset.mode === st.mode));
+      document.getElementById('roundOv').classList.add('show');
+    }
+  }, 1400);
+}
+
+// ---------- Teilchen ----------
+function addPart(type, x, y, vx, vy) {
+  const p = { type, x, y, vx, vy, life: 0, max: 1, r: 6 };
+  if (type === 'water') { p.max = .6 + Math.random() * .3; p.r = 4 + Math.random() * 5; }
+  if (type === 'smoke') { p.max = 1.8; p.r = 14 + Math.random() * 10; }
+  if (type === 'steam') { p.max = 1.0; p.r = 10; }
+  if (type === 'spark') { p.max = .7; p.r = 3; }
+  if (type === 'star') { p.max = .7; p.r = 10; }
+  st.parts.push(p);
+}
+function splash(x, y, n, big) {
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI * Math.random(), sp = (big ? 160 : 70) + Math.random() * (big ? 220 : 80);
+    addPart('water', x, y, Math.cos(a) * sp, Math.sin(a) * sp);
+  }
+}
+
+// ---------- Eingabe ----------
+function toWorld(e) { return { x: (e.clientX - ox) / s, y: (e.clientY - oy) / s }; }
+function clampPull(p) {
+  let dx = p.x - SLING.x, dy = p.y - SLING.y;
+  const d = Math.hypot(dx, dy);
+  if (d > MAX_PULL) { dx = dx / d * MAX_PULL; dy = dy / d * MAX_PULL; }
+  return { x: SLING.x + dx, y: SLING.y + dy };
+}
+cv.addEventListener('pointerdown', e => {
+  ac();
+  if (st.phase !== 'play') return;
+  const p = toWorld(e);
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  if (st.mode === 'sling') {
+    if (st.reload > 0) return;
+    if (Math.hypot(p.x - SLING.x, p.y - SLING.y) < 130) { st.drag = clampPull(p); st.dragId = e.pointerId; tone(500, .06, 'sine', .08); }
+  } else {
+    st.spray = p; st.dragId = e.pointerId;
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (e.pointerId !== st.dragId) return;
+  const p = toWorld(e);
+  if (st.drag) st.drag = clampPull(p);
+  if (st.spray) st.spray = p;
+});
+function release(e) {
+  if (e.pointerId !== st.dragId) return;
+  if (st.drag) {
+    const P = st.drag;
+    const vx = (SLING.x - P.x) * K, vy = (SLING.y - P.y) * K;
+    if (Math.hypot(SLING.x - P.x, SLING.y - P.y) > 22) {
+      st.balloons.push({ x: P.x, y: P.y, vx, vy, r: 17, rot: 0 });
+      st.reload = .45; st.hint = false; sfx.launch();
+    }
+    st.drag = null;
+  }
+  st.spray = null; st.dragId = null;
+}
+cv.addEventListener('pointerup', release);
+cv.addEventListener('pointercancel', release);
+
+// ---------- Update ----------
+function update(dt) {
+  st.time += dt;
+  for (const c of st.clouds) { c.x += 8 * c.k * dt; if (c.x > W + 200) c.x = -200; }
+  if (st.reload > 0) st.reload -= dt;
+  const cfg = roundCfg(st.round);
+
+  if (st.phase === 'play') {
+    st.spawnT -= dt;
+    if (st.spawnT <= 0) { spawnFire(); st.spawnT = cfg.interval * (.8 + Math.random() * .4); }
+    if (!st.wins.some(w => w.fire)) st.spawnT = Math.min(st.spawnT, .5);
+  }
+  for (const w of st.wins) {
+    if (w.fire) {
+      w.fire.t += dt;
+      if (st.phase === 'play') w.fire.hp = Math.min(5, w.fire.hp + cfg.grow * dt);
+      if (Math.random() < dt * 4) addPart('spark', w.cx + (Math.random() - .5) * 40, w.y + 10, (Math.random() - .5) * 40, -90 - Math.random() * 60);
+    }
+    if (w.cool > 0) w.cool -= dt;
+    if (w.thank) { w.thank.t += dt; if (w.thank.t > 1.8) w.thank = null; }
+  }
+
+  // Wasserbomben
+  for (let i = st.balloons.length - 1; i >= 0; i--) {
+    const b = st.balloons[i];
+    b.vy += G * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += dt * 6;
+    let gone = false;
+    for (const w of st.wins) {
+      if (!w.fire) continue;
+      const c = fireCenter(w);
+      if (Math.hypot(c.x - b.x, c.y - b.y) < fireRadius(w) + b.r) {
+        splash(b.x, b.y, 22, true); sfx.splash();
+        wet(b.x, b.y, 45, 3.2);
+        gone = true; break;
+      }
+    }
+    if (!gone && b.y > GROUND - b.r) { splash(b.x, GROUND - 4, 14, true); sfx.splash(); gone = true; }
+    if (!gone && (b.x > W + 150 || b.x < -150)) gone = true;
+    if (gone) st.balloons.splice(i, 1);
+  }
+
+  // Schlauch
+  if (st.spray && st.phase === 'play') {
+    st.sprayAcc += dt * 38;
+    st.dripT -= dt; if (st.dripT <= 0) { sfx.drip(); st.dripT = .14; }
+    while (st.sprayAcc >= 1) {
+      st.sprayAcc--;
+      const tx = st.spray.x + (Math.random() - .5) * 18, ty = st.spray.y + (Math.random() - .5) * 18;
+      const d = Math.hypot(tx - NOZZLE.x, ty - NOZZLE.y);
+      const T = Math.max(.25, Math.min(.85, d / 1050));
+      st.drops.push({ x: NOZZLE.x, y: NOZZLE.y, vx: (tx - NOZZLE.x) / T, vy: (ty - NOZZLE.y) / T - .5 * G * T, t: 0, T, tx, ty });
+    }
+  } else st.sprayAcc = 0;
+  for (let i = st.drops.length - 1; i >= 0; i--) {
+    const d = st.drops[i];
+    d.t += dt; d.vy += G * dt; d.x += d.vx * dt; d.y += d.vy * dt;
+    if (d.t >= d.T) {
+      const hit = wet(d.tx, d.ty, 28, .14);
+      if (Math.random() < (hit ? .6 : .3)) splash(d.tx, d.ty, 2, false);
+      st.drops.splice(i, 1);
+    }
+  }
+
+  // Teilchen
+  for (let i = st.parts.length - 1; i >= 0; i--) {
+    const p = st.parts[i];
+    p.life += dt;
+    if (p.type === 'water') p.vy += G * dt;
+    if (p.type === 'smoke' || p.type === 'steam') { p.vx *= .98; p.r += dt * 14; }
+    if (p.type === 'star') { p.vx *= .92; p.vy *= .92; }
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.life > p.max) st.parts.splice(i, 1);
+  }
+}
+
+// ---------- Zeichnen ----------
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+
+function drawBackground() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const g = ctx.createLinearGradient(0, 0, 0, ch);
+  g.addColorStop(0, '#5fb8f5'); g.addColorStop(1, '#d6f0ff');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
+  ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
+  const L = -ox / s - 5, R = (cw - ox) / s + 5, T = -oy / s;
+  // Sonne
+  ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.arc(80, Math.max(T + 70, 90), 42, 0, 7); ctx.fill();
+  // Wolken
+  ctx.fillStyle = 'rgba(255,255,255,.9)';
+  for (const c of st.clouds) {
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, 60 * c.k, 24 * c.k, 0, 0, 7);
+    ctx.ellipse(c.x - 35 * c.k, c.y + 6, 36 * c.k, 18 * c.k, 0, 0, 7);
+    ctx.ellipse(c.x + 38 * c.k, c.y + 4, 40 * c.k, 20 * c.k, 0, 0, 7);
+    ctx.fill();
+  }
+  // Hügel
+  ctx.fillStyle = '#9ed38a';
+  ctx.beginPath(); ctx.moveTo(L, GROUND);
+  for (let x = L; x <= R; x += 20) ctx.lineTo(x, GROUND - 60 - Math.sin(x / 140) * 25);
+  ctx.lineTo(R, GROUND); ctx.fill();
+  // Boden
+  ctx.fillStyle = '#5cab4a'; ctx.fillRect(L, GROUND, R - L, H - GROUND + 10);
+  ctx.fillStyle = '#9e9e9e'; ctx.fillRect(L, GROUND + 18, R - L, 34);
+  ctx.fillStyle = '#fff';
+  for (let x = Math.floor(L / 80) * 80; x < R; x += 80) ctx.fillRect(x, GROUND + 33, 40, 4);
+}
+
+function drawHouse() {
+  const h = st.house; if (!h) return;
+  const [wall, roof] = h.colors;
+  // Schornstein
+  ctx.fillStyle = '#8d3b2b'; ctx.fillRect(h.x + h.w * .72, h.top - h.roofH * .85, 34, h.roofH * .6);
+  // Dach
+  ctx.fillStyle = roof;
+  ctx.beginPath(); ctx.moveTo(h.x - 28, h.top + 4); ctx.lineTo(h.x + h.w / 2, h.top - h.roofH); ctx.lineTo(h.x + h.w + 28, h.top + 4); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 4; ctx.stroke();
+  // Wand
+  ctx.fillStyle = wall; ctx.fillRect(h.x, h.top, h.w, GROUND - h.top);
+  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 4; ctx.strokeRect(h.x, h.top, h.w, GROUND - h.top);
+  // Stockwerk-Linien
+  ctx.strokeStyle = 'rgba(0,0,0,.08)'; ctx.lineWidth = 3;
+  for (let r = 1; r < h.floors; r++) { ctx.beginPath(); ctx.moveTo(h.x, h.top + r * h.FH); ctx.lineTo(h.x + h.w, h.top + r * h.FH); ctx.stroke(); }
+  // Tür
+  const dx = h.x + h.cellW * (h.doorCol + .5) - 34, dy = GROUND - 110;
+  ctx.fillStyle = '#7b4a2a'; rr(dx, dy, 68, 110, [30, 30, 0, 0]); ctx.fill();
+  ctx.fillStyle = '#f2c14e'; ctx.beginPath(); ctx.arc(dx + 54, dy + 62, 5, 0, 7); ctx.fill();
+  // Fenster
+  for (const w of st.wins) drawWindow(w);
+  // Büsche
+  ctx.fillStyle = '#3f8f3a';
+  [h.x + 20, h.x + h.w - 20].forEach(x => { ctx.beginPath(); ctx.arc(x, GROUND - 8, 24, Math.PI, 0); ctx.arc(x + 26, GROUND - 6, 18, Math.PI, 0); ctx.fill(); });
+}
+
+function drawWindow(w) {
+  const burning = !!w.fire;
+  const sooty = !burning && w.cool > 0;
+  ctx.save();
+  if (w.round) { ctx.beginPath(); ctx.arc(w.cx, w.cy, w.w / 2, 0, 7); }
+  else { rr(w.x, w.y, w.w, w.h, 6); }
+  if (burning) {
+    const g = ctx.createRadialGradient(w.cx, w.cy + 10, 5, w.cx, w.cy, w.w * .8);
+    g.addColorStop(0, '#fff3a0'); g.addColorStop(.5, '#ff9f1c'); g.addColorStop(1, '#c0392b');
+    ctx.fillStyle = g;
+  } else ctx.fillStyle = sooty ? '#6b7a86' : '#a8dcff';
+  ctx.fill();
+  ctx.lineWidth = 7; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+  if (!burning) {
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(w.cx, w.y); ctx.lineTo(w.cx, w.y + w.h); ctx.moveTo(w.x, w.cy); ctx.lineTo(w.x + w.w, w.cy); ctx.stroke();
+    if (!sooty) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(w.x + 8, w.y + 30); ctx.lineTo(w.x + 30, w.y + 8); ctx.lineTo(w.x + 40, w.y + 8); ctx.lineTo(w.x + 8, w.y + 40); ctx.fill(); }
+  }
+  ctx.restore();
+  if (!w.round && !burning) { ctx.fillStyle = '#ffffff'; ctx.fillRect(w.x - 8, w.y + w.h + 2, w.w + 16, 8); }
+}
+
+function flame(x, by, w, h, sway, col) {
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(x - w, by);
+  ctx.bezierCurveTo(x - w * 1.05, by - h * .45, x - w * .3 + sway * .5, by - h * .62, x + sway, by - h);
+  ctx.bezierCurveTo(x + w * .3 + sway * .5, by - h * .62, x + w * 1.05, by - h * .45, x + w, by);
+  ctx.closePath(); ctx.fill();
+}
+function drawFire(w, t) {
+  const k = .55 + Math.min(w.fire.hp, 5) / 5 * .75;
+  const by = w.round ? w.cy + w.h * .4 : w.y + w.h - 4;
+  const layers = [['#e63312', 1], ['#ff8c1a', .72], ['#ffe14d', .45]];
+  const tongues = [-1, 0, 1];
+  for (const [col, sc] of layers) {
+    for (const j of tongues) {
+      const ph = t * 8 + j * 2.1 + w.seed;
+      const hh = (w.h * .95 + 34) * k * (j === 0 ? 1.15 : .8) * (1 + .12 * Math.sin(ph)) * sc;
+      const ww = w.w * .26 * k * (sc * .7 + .3);
+      const sway = Math.sin(ph * .7) * 9 * k;
+      flame(w.cx + j * w.w * .3, by, ww, hh, sway, col);
+    }
+  }
+}
+
+function drawThanks(w) {
+  const t = w.thank.t, a = Math.min(1, t * 4, (1.8 - t) * 3);
+  ctx.save(); ctx.globalAlpha = Math.max(0, a);
+  ctx.font = '50px "Apple Color Emoji","Segoe UI Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const bob = Math.sin(t * 10) * 3;
+  ctx.fillText(w.thank.e, w.cx, w.cy + 8 + bob);
+  // Sprechblase
+  const bx = w.cx, byy = w.y - 30 - t * 10;
+  ctx.fillStyle = '#fff'; rr(bx - 52, byy - 22, 104, 40, 14); ctx.fill();
+  ctx.strokeStyle = '#1e88e5'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#0d47a1'; ctx.font = 'bold 24px "Comic Sans MS","Chalkboard SE",sans-serif';
+  ctx.fillText('Danke!', bx, byy - 1);
+  ctx.restore();
+}
+
+function drawTruck(x, y) {
+  // Leiter
+  ctx.fillStyle = '#cfd8dc'; ctx.fillRect(x + 10, y - 96, 150, 8); ctx.fillRect(x + 10, y - 84, 150, 6);
+  ctx.fillStyle = '#90a4ae'; for (let i = 0; i < 10; i++) ctx.fillRect(x + 16 + i * 15, y - 96, 4, 18);
+  // Aufbau
+  ctx.fillStyle = '#d32f2f'; rr(x, y - 80, 170, 62, 8); ctx.fill();
+  ctx.fillStyle = '#b71c1c'; for (let i = 0; i < 5; i++) ctx.fillRect(x + 12 + i * 30, y - 72, 24, 44);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y - 30, 170, 6);
+  // Führerhaus
+  ctx.fillStyle = '#d32f2f'; rr(x + 166, y - 92, 62, 74, [14, 22, 6, 6]); ctx.fill();
+  ctx.fillStyle = '#bde3ff'; rr(x + 182, y - 84, 38, 28, 6); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 166, y - 30, 62, 6);
+  // Blaulicht
+  const on = Math.floor(st.time * 6) % 2 === 0;
+  ctx.fillStyle = on ? '#2979ff' : '#0d47a1'; rr(x + 186, y - 104, 26, 12, 4); ctx.fill();
+  if (on) { ctx.fillStyle = 'rgba(41,121,255,.25)'; ctx.beginPath(); ctx.arc(x + 199, y - 98, 30, 0, 7); ctx.fill(); }
+  // Schrift
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'center'; ctx.fillText('FEUERWEHR', x + 85, y - 36);
+  ctx.font = 'bold 18px Arial'; ctx.fillText('112', x + 197, y - 38);
+  // Räder
+  [x + 40, x + 190].forEach(cx => {
+    ctx.fillStyle = '#212121'; ctx.beginPath(); ctx.arc(cx, y - 14, 20, 0, 7); ctx.fill();
+    ctx.fillStyle = '#9e9e9e'; ctx.beginPath(); ctx.arc(cx, y - 14, 8, 0, 7); ctx.fill();
+  });
+}
+
+function drawFirefighter(x, y, hand1, hand2) {
+  ctx.lineCap = 'round';
+  // Beine
+  ctx.fillStyle = '#1f2a44'; ctx.fillRect(x - 20, y - 72, 17, 60); ctx.fillRect(x + 3, y - 72, 17, 60);
+  ctx.fillStyle = '#e8ff3a'; ctx.fillRect(x - 20, y - 40, 17, 6); ctx.fillRect(x + 3, y - 40, 17, 6);
+  ctx.fillStyle = '#111'; rr(x - 24, y - 16, 22, 16, 5); ctx.fill(); rr(x + 2, y - 16, 24, 16, 5); ctx.fill();
+  // Körper
+  ctx.fillStyle = '#1f2a44'; rr(x - 28, y - 140, 56, 74, 14); ctx.fill();
+  ctx.fillStyle = '#e8ff3a'; ctx.fillRect(x - 28, y - 104, 56, 8); ctx.fillRect(x - 28, y - 86, 56, 8);
+  ctx.fillStyle = '#cfd8dc'; ctx.fillRect(x - 28, y - 102, 56, 3); ctx.fillRect(x - 28, y - 84, 56, 3);
+  // Arme
+  ctx.strokeStyle = '#1f2a44'; ctx.lineWidth = 15;
+  ctx.beginPath(); ctx.moveTo(x - 18, y - 128); ctx.lineTo(hand1.x, hand1.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 18, y - 128); ctx.lineTo(hand2.x, hand2.y); ctx.stroke();
+  ctx.fillStyle = '#ffb300';
+  ctx.beginPath(); ctx.arc(hand1.x, hand1.y, 9, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(hand2.x, hand2.y, 9, 0, 7); ctx.fill();
+  // Kopf
+  ctx.fillStyle = '#f2c9a0'; ctx.beginPath(); ctx.arc(x, y - 158, 20, 0, 7); ctx.fill();
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(x + 7, y - 160, 2.8, 0, 7); ctx.arc(x - 5, y - 160, 2.8, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#8a4b2a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x + 1, y - 152, 7, .2, Math.PI - .2); ctx.stroke();
+  // Helm
+  ctx.fillStyle = '#f4e04d'; ctx.beginPath(); ctx.arc(x, y - 166, 24, Math.PI, 0); ctx.fill();
+  ctx.fillRect(x - 30, y - 168, 60, 7);
+  ctx.fillStyle = '#c62828'; ctx.fillRect(x - 3, y - 190, 6, 22);
+  ctx.fillStyle = 'rgba(200,230,255,.55)'; ctx.fillRect(x - 20, y - 162, 40, 5);
+}
+
+function drawSling() {
+  const A = SLING;
+  const fl = { x: A.x - 22, y: A.y - 4 }, fr = { x: A.x + 22, y: A.y - 4 };
+  const ball = st.drag ? st.drag : A;
+  const showBall = st.drag || st.reload <= 0;
+  const grow = st.reload > 0 ? 0 : 1;
+  // hinteres Gummi
+  ctx.lineCap = 'round';
+  if (showBall) { ctx.strokeStyle = '#7a3e1d'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(fl.x, fl.y); ctx.lineTo(ball.x - 12, ball.y); ctx.stroke(); }
+  // Gabel
+  ctx.strokeStyle = '#8d5a2b'; ctx.lineWidth = 16;
+  ctx.beginPath(); ctx.moveTo(A.x, GROUND); ctx.lineTo(A.x, A.y + 50); ctx.lineTo(fl.x, fl.y); ctx.moveTo(A.x, A.y + 50); ctx.lineTo(fr.x, fr.y); ctx.stroke();
+  // Wasserbombe
+  if (showBall && grow) drawBalloon(ball.x, ball.y, 17, 0);
+  // vorderes Gummi
+  if (showBall) { ctx.strokeStyle = '#a0522d'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(fr.x, fr.y); ctx.lineTo(ball.x + 4, ball.y + 4); ctx.stroke(); }
+}
+
+function drawBalloon(x, y, r, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  const g = ctx.createRadialGradient(-r * .4, -r * .4, 2, 0, 0, r);
+  g.addColorStop(0, '#bbe6ff'); g.addColorStop(1, '#1e88e5');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 1.08, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#1565c0'; ctx.beginPath(); ctx.moveTo(-4, r); ctx.lineTo(4, r); ctx.lineTo(0, r + 7); ctx.fill();
+  ctx.restore();
+}
+
+function drawPreview() {
+  if (!st.drag) return;
+  const P = st.drag;
+  let x = P.x, y = P.y, vx = (SLING.x - P.x) * K, vy = (SLING.y - P.y) * K;
+  const step = 1 / 30;
+  for (let i = 1; i < 45; i++) {
+    for (let k = 0; k < 2; k++) { vy += G * step; x += vx * step; y += vy * step; }
+    if (y > GROUND) break;
+    ctx.fillStyle = 'rgba(255,255,255,' + (1 - i / 45) + ')';
+    ctx.beginPath(); ctx.arc(x, y, 6 - i / 12, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(30,136,229,' + (.8 - i / 60) + ')'; ctx.lineWidth = 2; ctx.stroke();
+  }
+}
+
+function drawHose() {
+  const target = st.spray;
+  let ang = -0.55;
+  if (target) {
+    const d = Math.hypot(target.x - NOZZLE.x, target.y - NOZZLE.y);
+    const T = Math.max(.25, Math.min(.85, d / 1050));
+    ang = Math.atan2((target.y - NOZZLE.y) / T - .5 * G * T, (target.x - NOZZLE.x) / T);
+  }
+  // Schlauch vom Auto
+  ctx.strokeStyle = '#8b1e1e'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(262, GROUND - 40); ctx.bezierCurveTo(250, GROUND + 5, 150, GROUND + 5, 150, GROUND - 60);
+  ctx.quadraticCurveTo(155, NOZZLE.y + 10, NOZZLE.x - 20 * Math.cos(ang), NOZZLE.y - 20 * Math.sin(ang)); ctx.stroke();
+  // Strahlrohr
+  ctx.save(); ctx.translate(NOZZLE.x, NOZZLE.y); ctx.rotate(ang);
+  ctx.fillStyle = '#b0bec5'; rr(-26, -8, 44, 16, 5); ctx.fill();
+  ctx.fillStyle = '#546e7a'; ctx.fillRect(14, -6, 10, 12);
+  ctx.restore();
+  return ang;
+}
+
+function drawParts() {
+  for (const p of st.parts) {
+    const a = 1 - p.life / p.max;
+    if (p.type === 'water') { ctx.fillStyle = 'rgba(66,165,245,' + a + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    else if (p.type === 'smoke') { ctx.fillStyle = 'rgba(90,90,90,' + a * .55 + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    else if (p.type === 'steam') { ctx.fillStyle = 'rgba(255,255,255,' + a * .8 + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    else if (p.type === 'spark') { ctx.fillStyle = 'rgba(255,200,40,' + a + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    else if (p.type === 'star') {
+      ctx.save(); ctx.globalAlpha = a; ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('⭐', p.x, p.y); ctx.restore();
+    }
+  }
+}
+
+function bubble(text, x, y) {
+  ctx.font = 'bold 26px "Comic Sans MS","Chalkboard SE",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width + 34;
+  ctx.fillStyle = 'rgba(255,255,255,.96)'; rr(x - w / 2, y - 24, w, 48, 18); ctx.fill();
+  ctx.strokeStyle = '#c62828'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#b71c1c'; ctx.fillText(text, x, y + 1);
+}
+
+function drawHint() {
+  if (st.phase !== 'play' || !st.hint) return;
+  const t = (st.time % 1.8) / 1.8;
+  ctx.font = '54px "Apple Color Emoji","Segoe UI Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (st.mode === 'sling') {
+    if (st.drag) return;
+    const k = t < .6 ? t / .6 : 1;
+    const hx = SLING.x - 95 * k, hy = SLING.y + 60 * k + 30;
+    ctx.globalAlpha = t < .85 ? 1 : (1 - t) / .15;
+    ctx.fillText('👆', hx + 8, hy + 18);
+    ctx.globalAlpha = 1;
+    bubble('Ziehen ← und loslassen!', 300, 360);
+  } else {
+    const w = st.wins.find(w => w.fire); if (!w) return;
+    const sc = 1 + .15 * Math.sin(st.time * 8);
+    ctx.save(); ctx.translate(w.cx + 18, w.cy + 30); ctx.scale(sc, sc); ctx.fillText('👆', 0, 0); ctx.restore();
+    bubble('Finger auf das Feuer!', 300, 360);
+  }
+}
+
+function render() {
+  drawBackground();
+  drawHouse();
+  for (const w of st.wins) if (w.fire) drawFire(w, st.time);
+  for (const w of st.wins) if (w.thank) drawThanks(w);
+  drawTruck(255, GROUND);
+  if (st.mode === 'sling') {
+    const hand = st.drag ? { x: st.drag.x, y: st.drag.y } : { x: SLING.x - 30, y: SLING.y + 20 };
+    drawFirefighter(110, GROUND, { x: 135, y: GROUND - 95 }, hand);
+    drawSling();
+    drawPreview();
+  } else {
+    drawFirefighter(150, GROUND, { x: NOZZLE.x - 22, y: NOZZLE.y + 6 }, { x: NOZZLE.x - 2, y: NOZZLE.y + 2 });
+    drawHose();
+  }
+  for (const b of st.balloons) drawBalloon(b.x, b.y, b.r, b.rot);
+  ctx.fillStyle = 'rgba(66,165,245,.85)';
+  for (const d of st.drops) { ctx.beginPath(); ctx.arc(d.x, d.y, 6, 0, 7); ctx.fill(); }
+  drawParts();
+  drawHint();
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  update(dt); render();
+  requestAnimationFrame(loop);
+}
+// Startbild: ein Haus mit Feuer im Hintergrund
+buildHouse(ROUNDS[0], 0);
+st.wins[3].fire = { hp: 3, t: 0 };
+requestAnimationFrame(loop);
+
+// ---------- Knöpfe ----------
+document.querySelectorAll('#startOv .mode').forEach(b => b.addEventListener('click', () => {
+  ac(); document.getElementById('startOv').classList.remove('show'); startRound(b.dataset.mode);
+}));
+document.querySelectorAll('#roundOv .mode').forEach(b => b.addEventListener('click', () => {
+  ac(); document.getElementById('roundOv').classList.remove('show'); startRound(b.dataset.mode);
+}));
+document.getElementById('speakBtn').addEventListener('click', () => {
+  if (st.phase === 'menu') say('Feuerwehr-Einsatz. Es brennt! Lösche alle Feuer im Haus. Wähle: Wasser-Schleuder oder Wasser-Schlauch.');
+  else say(instruction());
+});
+const muteBtn = document.getElementById('muteBtn');
+muteBtn.addEventListener('click', () => { muted = !muted; muteBtn.textContent = muted ? '🔕' : '🔔'; });
+function finish() {
+  try { if (window.parent !== window) { window.parent.postMessage({ type: 'belohnung-fertig', spiel: 'feuerwehr' }, '*'); return; } } catch (e) {}
+  location.href = BACK_URL;
+}
+document.getElementById('doneBtn').addEventListener('click', finish);
+const EMBED = window.parent !== window;
+document.getElementById('backBtn').addEventListener('click', () => {
+  if (EMBED) { try { window.parent.postMessage({ type: 'belohnung-abbruch', spiel: 'feuerwehr' }, '*'); return; } catch (e) {} }
+  location.href = 'index.html';
+});
+if (EMBED) document.getElementById('backBtn').textContent = '⬅ Zurück';
+})();
+</script>
+</body>
+</html>

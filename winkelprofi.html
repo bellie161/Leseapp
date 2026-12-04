@@ -590,7 +590,7 @@ function boing(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)
 const ssvg=$('#ssvg');const SANC={x:160,y:430},SPL={x:126,y:400},SPR={x:194,y:400},SBR=17,SGRAV=900,SSHAPES=['sq','re','tri','sq','tri','bal'];
 let GSL=null,sraf=null,slast=0;
 let slingRounds=0;const MAXR=3;
-function openSling(reward){if(reward){S.done=0;S.marks=[];save();}slingRounds=0;show('sling');startSling();say('Zieh den Gummi zurück und lass los. Triff die Formen!');}
+function openSling(reward,_d){if(!_d&&window.Belohnung)return Belohnung.waehle(()=>openSling(reward,1),()=>{openSling(reward,1);stopSling();Belohnung.feuerwehr(()=>{const b=document.getElementById('slingBack');if(b)b.click();});});if(reward){S.done=0;S.marks=[];save();}slingRounds=0;show('sling');startSling();say('Zieh den Gummi zurück und lass los. Triff die Formen!');}
 function stopSling(){if(sraf)cancelAnimationFrame(sraf);sraf=null;}
 $('#sHome').onclick=()=>{stopSling();show('start');refreshStart();};
 $('#sSpeak').onclick=()=>say('Zieh den Gummi zurück und lass los. Triff die Formen!');
@@ -666,5 +666,6 @@ function endSling(){slingRounds++;const last=slingRounds>=MAXR;
  new MutationObserver(function(){var on=ov.classList.contains('on');if(on&&!was)start();if(!on){clearInterval(t);b.disabled=false;b.textContent=orig;}was=on;}).observe(ov,{attributes:true,attributeFilter:['class']});
  if(ov.classList.contains('on')){was=true;start();}})();
 </script>
+<script src="belohnung.js?v=20261204"></script>
 </body>
 </html>

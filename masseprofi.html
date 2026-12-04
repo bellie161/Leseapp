@@ -155,7 +155,7 @@ svg.stage{width:100%;height:100%;display:block;touch-action:none}
 </div></div>
 <div class="overlay" id="rewardOv"><div class="card">
   <div class="big">🏆</div><h2>Super gemacht!</h2><p id="rewardTxt"></p>
-  <button id="rewardGo" style="background:var(--orange);font-size:26px">🎯 Zur Gummi-Schleuder</button>
+  <button id="rewardGo" style="background:var(--orange);font-size:26px">🎮 Zum Spiel</button>
 </div></div>
 <div class="overlay" id="slingEndOv"><div class="card">
   <div class="big">🎉</div><h2 id="slingEndTxt"></h2>
@@ -540,11 +540,11 @@ function numOpts(v,cands){const c=[];cands.forEach(x=>{if(x!==v&&x>=0&&!c.includ
   return shuffle([v].concat(c.slice(0,S.nAns-1)));}
 
 /* ---------- Belohnung: Gummi-Schleuder (3 Runden) ---------- */
-function showReward(){$('#rewardTxt').textContent=`Du hast ${S.done} Sterne gesammelt. Jetzt darfst du mit der Gummi-Schleuder schießen!`;$('#rewardOv').classList.add('on');sound('ok');confetti();say('Super gemacht! Jetzt darfst du schießen.');}
+function showReward(){$('#rewardTxt').textContent=`Du hast ${S.done} Sterne gesammelt. Jetzt darfst du ein Spiel spielen!`;$('#rewardOv').classList.add('on');sound('ok');confetti();say('Super gemacht! Jetzt darfst du spielen.');}
 $('#rewardGo').onclick=()=>{$('#rewardOv').classList.remove('on');openSling(true);};
 const ssvg=$('#ssvg');const SANC={x:160,y:430},SPL={x:126,y:400},SPR={x:194,y:400},SBR=17,SGRAV=900,MAXR=3;
 let GSL=null,sraf=null,slast=0,slingRounds=0;
-function openSling(reward){if(reward){S.done=0;save();}slingRounds=0;show('sling');startSling();say('Zieh den Gummi zurück und lass los. Triff die Ziele!');}
+function openSling(reward,_d){if(!_d&&window.Belohnung)return Belohnung.waehle(()=>openSling(reward,1),()=>{openSling(reward,1);stopSling();Belohnung.feuerwehr(()=>{const b=document.getElementById('slingBack');if(b)b.click();});});if(reward){S.done=0;save();}slingRounds=0;show('sling');startSling();say('Zieh den Gummi zurück und lass los. Triff die Ziele!');}
 function stopSling(){if(sraf)cancelAnimationFrame(sraf);sraf=null;}
 $('#sHome').onclick=()=>{stopSling();show('start');refreshStart();};
 $('#sSpeak').onclick=()=>say('Zieh den Gummi zurück und lass los. Triff die Ziele!');
@@ -609,5 +609,6 @@ refreshStart();
 <script src="denkpause.js"></script>
 <script>if(window.LernLog)LernLog.geo({app:'Maße-Profi',uebung:()=>MODE+' '+C.modes[MODE-1].t+' · Stufe '+M.s+' '+C.stages[M.s].n,aufgabe:()=>instrText+' | '+(M.o?M.o[1].replace('__',M.ans):M.q?M.q+' ('+M.ans+')':M.A?M.A.l+' / '+M.B.l+' ('+M.word+')':M.kind+' '+M.v),gesperrt:()=>locked});</script>
 <script src="uebungswahl.js" data-app="Maße-Profi" data-items="Stufen=.stg;Übungen=.mode"></script>
+<script src="belohnung.js?v=20261204"></script>
 </body>
 </html>

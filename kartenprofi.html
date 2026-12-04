@@ -1050,7 +1050,8 @@ function finishRound(){
 /* =========================================================
    Belohnung: Gummi-Schleuder (3 Durchgänge)
    ========================================================= */
-function startReward(onDone){
+function startReward(onDone){if(window.Belohnung)return Belohnung.waehle(()=>startRewardSling(onDone),()=>Belohnung.feuerwehr(onDone));return startRewardSling(onDone);}
+function startRewardSling(onDone){
   CUR=null;
   $('#app').innerHTML=`<h2 style="text-align:center">🎯 Gummi-Schleuder</h2><div class="rwinfo" id="rwInfo"></div>
     <canvas id="cv" width="900" height="520"></canvas><div class="rwinfo">Ziehe die Kugel nach hinten und lass los!</div>
@@ -1160,5 +1161,6 @@ function prettyKey(ex,k){
 
 showHome();
 </script>
+<script src="belohnung.js?v=20261204"></script>
 </body>
 </html>
