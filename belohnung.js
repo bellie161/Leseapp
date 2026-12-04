@@ -74,6 +74,7 @@
 
   /* Öffnet das Feuerwehr-Spiel als Vollbild. onDone wird aufgerufen, wenn Jakob fertig ist. */
   function feuerwehr(onDone) {
+    build();
     try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
     closeFrame();
     onFireDone = onDone || null;
