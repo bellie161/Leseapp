@@ -7,6 +7,8 @@
   var me = document.currentScript;
   var BASE = me && me.src ? me.src.replace(/[^\/?#]*([?#].*)?$/, '') : '';
   var FIRE_URL = BASE + 'feuerwehr.html?runden=3&v=20261204';
+  var SLING_URL = BASE + 'schleuder.html?v=20261204';
+  var AUTO = me ? parseInt(me.getAttribute('data-auto') || '0', 10) : 0;
   var KEY = 'belohnung.letzteWahl';
 
   var css = '' +
@@ -73,13 +75,17 @@
   }
 
   /* Öffnet das Feuerwehr-Spiel als Vollbild. onDone wird aufgerufen, wenn Jakob fertig ist. */
-  function feuerwehr(onDone) {
+  function feuerwehr(onDone) { openFrame(FIRE_URL, 'Feuerwehr-Einsatz', onDone); }
+  function schleuder(onDone) { openFrame(SLING_URL, 'Gummi-Schleuder', onDone); }
+  /* Für Apps ohne eigenes Spiel: Auswahl, dann Gummi-Schleuder oder Feuerwehr als Vollbild. */
+  function spiel(onDone) { waehle(function () { schleuder(onDone); }, function () { feuerwehr(onDone); }); }
+  function openFrame(url, title, onDone) {
     build();
     try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {}
     closeFrame();
     onFireDone = onDone || null;
     frame = document.createElement('iframe');
-    frame.id = 'bwFrame'; frame.src = FIRE_URL; frame.title = 'Feuerwehr-Einsatz';
+    frame.id = 'bwFrame'; frame.src = url; frame.title = title;
     frame.setAttribute('allow', 'autoplay');
     document.body.appendChild(frame);
   }
@@ -96,5 +102,55 @@
     }
   });
 
-  window.Belohnung = { waehle: waehle, feuerwehr: feuerwehr };
+  /* ---- Automatik (data-auto="10"): nach N gelösten Aufgaben (LernLog.fertig) gibt es ein Spiel ---- */
+  var KEYA = 'belohnung.zaehler.' + (location.pathname.split('/').pop() || 'app');
+  var chip = null, cardOv = null;
+  function getN() { try { return parseInt(localStorage.getItem(KEYA) || '0', 10) || 0; } catch (e) { return 0; } }
+  function setN(n) { try { localStorage.setItem(KEYA, String(n)); } catch (e) {} drawChip(); }
+  function drawChip() {
+    if (!AUTO) return;
+    if (!chip) {
+      chip = document.createElement('div'); chip.id = 'bwChip';
+      chip.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:99980;background:#fffdf5;border:3px solid #F2B200;border-radius:18px;' +
+        'padding:3px 10px;font:bold 15px/1.3 system-ui,sans-serif;color:#1F2A37;box-shadow:0 3px 0 rgba(0,0,0,.15);pointer-events:none';
+      document.body.appendChild(chip);
+    }
+    chip.textContent = '⭐ ' + getN() + ' / ' + AUTO + ' bis zum Spiel';
+  }
+  function zeigeBelohnung() {
+    build();
+    if (!cardOv) {
+      cardOv = document.createElement('div'); cardOv.id = 'bwOv2';
+      cardOv.style.cssText = 'position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(15,30,55,.6);padding:16px';
+      cardOv.innerHTML = '<div class="bwCard" style="background:#fffdf5;border-radius:28px;padding:26px;max-width:560px;width:100%;text-align:center;font-family:inherit">' +
+        '<div style="font-size:72px;line-height:1">🎉</div><h2 style="font-size:32px;margin:8px 0 18px;color:#1F2A37">Super! ' + AUTO + ' Aufgaben geschafft!</h2>' +
+        '<button type="button" style="border:none;border-radius:22px;background:#2A9D4B;color:#fff;font:inherit;font-size:28px;font-weight:bold;padding:16px 28px;box-shadow:0 5px 0 rgba(0,0,0,.2);cursor:pointer">🎮 Zum Spiel</button></div>';
+      document.body.appendChild(cardOv);
+    }
+    cardOv.style.display = 'flex';
+    say('Super gemacht! Jetzt darfst du spielen.');
+    cardOv.querySelector('button').onclick = function () { cardOv.style.display = 'none'; spiel(function () { setN(0); }); };
+  }
+  function hook() {
+    var L = window.LernLog;
+    if (!AUTO || !L || L.__bw) return !!(L && L.__bw);
+    var orig = L.fertig;
+    L.fertig = function (geloest) {
+      var aktiv = L.aktiv ? L.aktiv() : true;
+      var r = orig.apply(this, arguments);
+      if (aktiv && geloest !== false) {
+        var n = getN() + 1; setN(Math.min(n, AUTO));
+        if (n >= AUTO) setTimeout(zeigeBelohnung, 1200);
+      }
+      return r;
+    };
+    L.__bw = true; drawChip(); return true;
+  }
+  if (AUTO) {
+    var tries = 0;
+    var t = setInterval(function () { if (hook() || ++tries > 40) clearInterval(t); }, 250);
+    if (document.readyState !== 'loading') drawChip(); else document.addEventListener('DOMContentLoaded', drawChip);
+  }
+
+  window.Belohnung = { waehle: waehle, feuerwehr: feuerwehr, schleuder: schleuder, spiel: spiel };
 })();
