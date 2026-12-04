@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Deutsch-Profi – Rechtschreibung und Grammatik</title>
+<style>
+:root{--blue:#1D7FD8;--red:#E63946;--green:#2A9D4B;--orange:#F28C28;--purple:#8E44AD;--teal:#0F8B8D;--bg:#F4F7FB;--ink:#1F2A37}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.screen{display:none;min-height:100vh;min-height:100dvh;flex-direction:column}
+.screen.on{display:flex}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:16px;font-size:20px;font-weight:700;padding:12px 18px;color:#fff;background:var(--blue);box-shadow:0 4px 0 rgba(0,0,0,.2);touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+button.light{background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+button:disabled{opacity:.45}
+/* Start */
+#start{align-items:center;padding:18px 14px 80px}
+h1{font-size:44px;margin:52px 0 0;color:var(--red);text-align:center}
+.sub{font-size:20px;margin:4px 0 8px;color:#4b5563;text-align:center}
+.grp{width:100%;max-width:1120px;margin-top:16px}
+.grp h2{font-size:24px;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.grp h2 i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tcard{background:#fff;color:var(--ink);border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;border-left:10px solid var(--c);font-size:20px}
+.tcard .ic{font-size:38px;flex:none;width:52px;text-align:center}
+.tcard .tx{display:flex;flex-direction:column;gap:2px}
+.tcard small{font-weight:400;color:#4b5563;font-size:16px}
+.tcard .st{font-size:15px;color:#b7791f}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:16px;font-size:20px}
+.gamebtn{background:var(--orange);font-size:22px;padding:14px 24px}
+.gamebtn.locked{background:#9aa5b1}
+.progress{font-size:19px;color:#4b5563;margin-top:8px;text-align:center}
+#setBtn{position:fixed;top:12px;right:12px;background:#fff;color:#333;padding:8px 12px;font-size:24px;z-index:5}
+#appsLink{position:fixed;top:12px;left:12px;background:#fff;color:#2e2a24;padding:9px 14px;border-radius:14px;font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.15);z-index:5}
+/* Aufgabe */
+#task{height:100vh;height:100dvh}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08);min-height:68px}
+.bar button{padding:8px 14px;font-size:24px}
+.instr{flex:1;font-size:24px;font-weight:700;line-height:1.2}
+.starcount{font-size:22px;font-weight:700;color:#b7791f;white-space:nowrap}
+.strip{display:flex;gap:8px;align-items:center;padding:6px 12px;background:#FAFBFE;border-bottom:1px solid #e5e7eb;flex-wrap:wrap;min-height:48px}
+.chip{border-radius:12px;padding:5px 12px;font-size:17px;font-weight:700;background:#fff;border:3px solid var(--c,#d1d5db);color:var(--ink);white-space:nowrap}
+.chip.rep{border-color:var(--orange);background:#FFF4E5}
+.tmain{flex:1;overflow-y:auto;padding:14px 14px 20px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.qcard{background:#fff;border-radius:24px;padding:22px 26px;max-width:980px;width:100%;font-size:36px;line-height:1.55;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.06);border:4px solid #E5EAF0}
+.qcard .small{font-size:24px;color:#4b5563;line-height:1.4;margin-bottom:8px}
+.qcard .big{font-size:48px;font-weight:700}
+.gap{display:inline-block;min-width:2.2em;border-bottom:4px solid var(--ink);text-align:center;color:var(--blue);font-weight:700;padding:0 4px;line-height:1.15}
+.gap.ok{color:var(--green);border-color:var(--green)}
+.gap.sol{color:var(--blue);border-color:var(--blue)}
+.inp{font:inherit;font-weight:700;font-size:36px;border:none;border-bottom:4px solid var(--blue);background:#EEF6FF;border-radius:10px 10px 0 0;padding:0 8px;text-align:center;color:var(--ink);outline:none;min-width:3em;-webkit-user-select:text;user-select:text}
+.inp.ok{border-color:var(--green);background:#E7F6EC;color:var(--green)}
+.inp.no{border-color:var(--red);background:#FDECEC}
+.answer{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:980px;width:100%}
+.opt{background:#fff;color:var(--ink);font-size:36px;min-width:150px;min-height:92px;padding:12px 26px;border:4px solid #cbd5e1;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.opt.no{border-color:var(--red);background:#FDECEC;color:#9b1c1c}
+.opt.ok{border-color:var(--green);background:#C9F0D6}
+.opt.sol{border-color:var(--blue);background:#E3F0FF}
+.opt.wide{font-size:28px;min-width:260px}
+.check{background:var(--green);font-size:28px;padding:14px 30px}
+.wd{display:inline-block;padding:2px 4px;margin:2px 0;border-radius:12px;border:3px solid transparent;cursor:pointer}
+.wd.no{border-color:var(--red);background:#FDECEC}
+.wd.found{border-color:var(--orange);background:#FFF4E5;text-decoration:line-through;text-decoration-color:var(--red)}
+.wd.fixed{border-color:var(--green);background:#E7F6EC;color:var(--green);text-decoration:none}
+.fixbox{background:#FFF4E5;border:4px solid var(--orange);border-radius:20px;padding:12px 18px;font-size:30px;text-align:center}
+.slots{min-height:1.6em}
+.tile{background:#fff;color:var(--ink);font-size:32px;padding:10px 20px;border:4px solid #cbd5e1;min-height:76px}
+.tile.used{visibility:hidden}
+.btile{display:inline-block;background:#EEF6FF;border:3px solid var(--blue);border-radius:12px;padding:0 10px;margin:2px 3px;cursor:pointer;line-height:1.35}
+.btile.comma{padding:0 6px;margin-left:-2px}
+.slots.no .btile{border-color:var(--red);background:#FDECEC}
+.slots.ok .btile{border-color:var(--green);background:#E7F6EC}
+.feedback{background:#fff;border-radius:16px;padding:10px 20px;font-size:24px;font-weight:700;display:none;text-align:center;max-width:980px;line-height:1.35}
+.feedback.ok{display:block;color:var(--green);border:4px solid var(--green)}
+.feedback.try{display:block;color:#b45309;border:4px solid var(--orange)}
+.feedback.sol{display:block;color:var(--blue);border:4px solid var(--blue)}
+.ctrl{display:flex;gap:12px;justify-content:center;align-items:center;padding:10px;background:#fff;min-height:84px;flex-wrap:wrap}
+.ctrl button{font-size:22px;padding:14px 20px}
+.tool{background:#fff;color:var(--ink)}
+.next{background:var(--green);font-size:28px!important}
+/* Markierungen in Wörtern */
+.syl{display:inline-flex;gap:0;font-weight:700}
+.syl i{font-style:normal;padding:0 2px;border-bottom:4px solid currentColor;border-radius:0 0 40% 40%;margin:0 3px}
+.syl i:nth-child(odd){color:#1D7FD8}.syl i:nth-child(even){color:#E63946}
+.lang{text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:7px;text-decoration-color:var(--blue)}
+.kurz{position:relative;display:inline-block}
+.kurz:after{content:"";position:absolute;left:50%;bottom:-6px;width:9px;height:9px;border-radius:50%;background:var(--red);transform:translateX(-50%)}
+.hl{background:#FFC98A;border-radius:6px;padding:0 3px}
+.vb{color:var(--red)}
+.hv{color:var(--blue)}
+.ex{font-size:30px;font-weight:400;background:#fff;border-radius:14px;padding:6px 14px;margin:4px;line-height:1.5}
+.tab{border-collapse:collapse;font-size:24px;margin:4px}
+.tab td{padding:2px 12px;border-bottom:2px solid #e5e7eb}
+.tab td:first-child{color:#6b7280}
+/* Overlays */
+.overlay{position:fixed;inset:0;background:rgba(20,30,50,.45);display:none;align-items:center;justify-content:center;z-index:50}
+.overlay.on{display:flex}
+.card{background:#fff;border-radius:26px;padding:22px 28px;max-width:760px;width:94%;text-align:center;font-size:22px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-height:94vh;overflow-y:auto}
+.card h2{margin:0 0 10px;font-size:30px}
+.merk{text-align:left;margin:10px 0;padding:10px 14px;border:3px solid var(--c,var(--purple));border-radius:16px;font-size:22px;cursor:pointer;line-height:1.4}
+.merkh{text-align:left;font-size:22px;margin:16px 0 4px;color:var(--c)}
+.bigicon{font-size:80px;line-height:1}
+.setrow{display:flex;justify-content:space-between;align-items:center;margin:12px 0;gap:10px;flex-wrap:wrap;text-align:left}
+.seg button{border-radius:0;background:#fff;color:var(--ink);box-shadow:none;border:3px solid var(--purple);padding:8px 14px;font-size:18px}
+.seg button:first-child{border-radius:14px 0 0 14px}.seg button:last-child{border-radius:0 14px 14px 0}
+.seg button+button{border-left:none}
+.seg button.sel{background:var(--purple);color:#fff}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.confetti{position:fixed;top:-20px;width:14px;height:20px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* Schleuder */
+#sling{height:100vh;height:100dvh}
+.stagewrap{flex:1;position:relative;min-height:0}
+svg.stage{width:100%;height:100%;display:block;touch-action:none}
+</style>
+</head>
+<body>
+
+<section id="start" class="screen on">
+  <a id="appsLink" href="https://bellie161.github.io/Leseapp/" target="_top">🎒 Alle Lern-Apps</a>
+  <button id="setBtn" aria-label="Einstellungen">⚙️</button>
+  <h1>✏️ Deutsch-Profi</h1>
+  <div class="sub">Rechtschreibung und Grammatik – Tippe auf ein Thema.</div>
+  <div class="row" style="margin-top:4px"><button id="merkAll" style="background:var(--red)">📖 Alle Merksätze</button><button id="gameBtn" class="gamebtn">🎯 Gummi-Schleuder</button></div>
+  <div class="progress" id="startProgress"></div>
+  <div id="groups" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
+  <div style="margin-top:18px;font-size:14px;color:#9aa5b1">Version vom 04.12.2026 · 1</div>
+</section>
+
+<section id="task" class="screen">
+  <div class="bar">
+    <button class="light" id="homeBtn" aria-label="Start">🏠</button>
+    <button class="light" id="helpBtn" aria-label="Erklärung">❓</button>
+    <div class="instr" id="instr"></div>
+    <button class="light" id="speakBtn" aria-label="Vorlesen">🔊</button>
+    <div class="starcount" id="stars"></div>
+  </div>
+  <div class="strip" id="strip"></div>
+  <div class="tmain">
+    <div class="qcard" id="qcard"></div>
+    <div class="answer" id="answer"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+  <div class="ctrl" id="ctrl"></div>
+</section>
+
+<section id="sling" class="screen">
+  <div class="bar">
+    <button class="light" id="sHome">⬅</button>
+    <div class="instr">🎯 Gummi-Schleuder – Zieh den Gummi zurück und lass los!</div>
+    <button class="light" id="sSpeak">🔊</button>
+  </div>
+  <div class="stagewrap"><svg class="stage" id="ssvg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet"></svg></div>
+</section>
+
+<div class="overlay" id="merkOv"><div class="card">
+  <h2>📖 Das merke ich mir</h2>
+  <div style="font-size:16px;color:#6b7280;margin-bottom:4px">Tippe auf ein Kärtchen. Dann wird es vorgelesen.</div>
+  <div id="merkList"></div>
+  <div class="row"><button id="merkClose" style="background:var(--green)">Fertig</button></div>
+</div></div>
+<div class="overlay" id="rewardOv"><div class="card">
+  <div class="bigicon">🏆</div><h2>Super gemacht!</h2><p id="rewardTxt"></p>
+  <button id="rewardGo" style="background:var(--orange);font-size:26px">🎯 Zur Gummi-Schleuder</button>
+</div></div>
+<div class="overlay" id="slingEndOv"><div class="card">
+  <div class="bigicon">🎉</div><h2 id="slingEndTxt"></h2>
+  <div class="row" style="margin-top:6px"><button id="slingBack" class="light">Zurück</button><button id="slingAgain" style="background:var(--orange)">Nochmal schießen</button></div>
+</div></div>
+<div class="overlay" id="setOv"><div class="card">
+  <h2>⚙️ Einstellungen</h2>
+  <div class="setrow">Belohnung nach
+    <div class="seg" id="goalSeg"><button data-v="5">5</button><button data-v="8">8</button><button data-v="10">10</button><button data-v="15">15</button></div> Sternen</div>
+  <div class="setrow">Schüsse pro Runde
+    <div class="seg" id="shotSeg"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button></div></div>
+  <div class="setrow"><span>Schreib-Aufgaben<br><small style="color:#6b7280;font-size:15px">Wie oft das Kind Wörter selbst schreibt statt auswählt</small></span>
+    <div class="seg" id="wrSeg"><button data-v="0.4">wenig</button><button data-v="1">mittel</button><button data-v="2">viel</button></div></div>
+  <div class="setrow"><button id="unlockBtn" style="background:var(--orange)">Spiel jetzt freischalten</button><button id="resetDone" class="light">Fortschritt zurücksetzen</button></div>
+  <div class="setrow" id="updRow"><span>Neueste Version laden<br><small style="color:#6b7280;font-size:15px">Sterne und Einstellungen bleiben erhalten</small></span><button id="updBtn" style="background:#0F8B8D">🔄 Neu laden</button></div>
+  <button id="setClose" style="background:var(--green);margin-top:8px">Fertig</button>
+</div></div>
+
+<script>
+/* =====================================================================
+   Deutsch-Profi – Rechtschreibung und Grammatik (Klasse 4)
+   Aufgabenarten:  w = auswählen · s = schreiben · t = Fehler finden · b = Satz bauen
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a),rint=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const W=(ins,q,o,a,tip,ok)=>({k:'w',ins,q,o,a,tip,ok});
+const S_=(ins,q,a,tip,ok,x)=>Object.assign({k:'s',ins,q,a,tip,ok},x||{});
+const TP=(ins,q,fix,tip,ok)=>({k:'t',ins,q,fix,tip,ok});
+const B=(ins,q,pre,tiles,a,tip,ok,alt)=>({k:'b',ins,q,pre,tiles,a,tip,ok,alt});
+const syl=x=>'<span class="syl">'+x.split('|').map(p=>'<i>'+p+'</i>').join('')+'</span>';
+const flat=x=>x.replace(/\|/g,'');
+const dash=x=>x.replace(/\|/g,'-');
+const FEHLER_INS='Finde den Fehler. Tippe das falsche Wort an.';
+const FEHLER2_INS='Finde die Fehler. Tippe die falschen Wörter an.';
+
+/* ---------- Themen ---------- */
+const GROUPS=[
+ {id:'vb',n:'Verben und Zeitformen',c:'#E63946'},
+ {id:'sw',n:'Sätze und Wortfelder',c:'#8E44AD'},
+ {id:'no',n:'Nomen',c:'#1D7FD8'},
+ {id:'rs',n:'Richtig schreiben',c:'#F28C28'},
+ {id:'al',n:'Alles zusammen – wie im Test',c:'#2A9D4B'}];
+const TH=[];
+function T(o){TH.push(o);return o;}
+
+/* ===== Präsens und Perfekt ===== */
+T({id:'perfekt',g:'vb',i:'⏱️',n:'Präsens und Perfekt',ex:'ich laufe – ich bin gelaufen',
+ erkl:[
+  {bild:'<div class="ex">ich <b class="vb">laufe</b></div><div class="erkl-pfeil">→</div><div class="ex">ich <b class="hv">bin</b> <b class="vb">gelaufen</b></div>',
+   text:'<p><b>Präsens</b>: Das passiert <b>jetzt</b>. Ich laufe.</p><p><b>Perfekt</b>: Das ist <b>schon passiert</b>. Ich bin gelaufen.</p>'},
+  {bild:'<div class="ex">ich <b class="hv">habe</b> <b class="vb">gewartet</b></div>',
+   text:'<p>Das Perfekt hat <b>zwei Teile</b>:</p><p>1. eine Form von <b>haben</b> oder <b>sein</b>: habe, hast, hat … oder bin, bist, ist …</p><p>2. ein Wort mit <b>ge-</b>. Es steht <b>am Ende</b> des Satzes: Ich habe lange <b>gewartet</b>.</p>'},
+  {bild:'<table class="tab"><tr><td>ich</td><td>bin</td><td>habe</td></tr><tr><td>du</td><td>bist</td><td>hast</td></tr><tr><td>er, sie, es</td><td>ist</td><td>hat</td></tr><tr><td>wir</td><td>sind</td><td>haben</td></tr><tr><td>ihr</td><td>seid</td><td>habt</td></tr><tr><td>sie</td><td>sind</td><td>haben</td></tr></table>',
+   text:'<p>Wenn sich jemand <b>von einem Ort zum anderen bewegt</b> (laufen, gehen, fahren, hüpfen, klettern), nimmt man meistens <b>sein</b>: Ich bin gelaufen.</p><p>Sonst nimmt man meistens <b>haben</b>: Ich habe gewartet.</p>'}],
+ merk:['<b>Präsens</b> = jetzt: ich laufe, ich warte.','<b>Perfekt</b> = schon passiert: ich <b>bin</b> gelaufen, ich <b>habe</b> gewartet.','Das Perfekt hat 2 Teile: <b>haben</b> oder <b>sein</b> + <b>ge-Wort</b> am Ende.','Bewegung von Ort zu Ort → meistens <b>sein</b>: Wir <b>sind</b> auf den Hof gelaufen.'],
+ build(){const L=[],P=[['ich','bin','habe'],['du','bist','hast'],['er','ist','hat'],['wir','sind','haben'],['ihr','seid','habt'],['sie','sind','haben']];
+  P.forEach(([p,se,ha])=>{
+   L.push(W('Setze ein: Perfekt von laufen.',`${p} __ gelaufen`,shuffle([se,ha]),se,'Laufen ist eine Bewegung von einem Ort zum anderen. Dann nimmt man meistens sein.',`${p} ${se} gelaufen`));
+   L.push(W('Setze ein: Perfekt von warten.',`${p} __ gewartet`,shuffle([se,ha]),ha,'Beim Warten bewegt man sich nicht von Ort zu Ort. Dann nimmt man haben.',`${p} ${ha} gewartet`));});
+  [['du','läufst'],['er','läuft'],['wir','laufen'],['ihr','lauft'],['sie','laufen']].forEach(([p,f])=>L.push(S_('Schreibe das Präsens von laufen.',`laufen: ${p} __`,f,'Präsens heißt jetzt. Bei du und er wird aus au ein äu: du läufst, er läuft.',`${p} ${f}`)));
+  [['du','wartest'],['er','wartet'],['ihr','wartet'],['wir','warten']].forEach(([p,f])=>L.push(S_('Schreibe das Präsens von warten.',`warten: ${p} __`,f,'Bei warten kommt vor st und t noch ein e: du wartest, er wartet.',`${p} ${f}`)));
+  const PS=[['Es klingelt zur Pause.','Es hat zur Pause __.','geklingelt'],['Frau Koch beendet die Stunde.','Frau Koch hat die Stunde __.','beendet'],['Alle Kinder laufen auf den Hof.','Alle Kinder sind auf den Hof __.','gelaufen'],
+   ['Die Mädchen spielen zusammen.','Die Mädchen haben zusammen __.','gespielt'],['Salome klettert am höchsten.','Salome ist am höchsten __.','geklettert'],['Die 4b spielt gegen die 4a.','Die 4b hat gegen die 4a __.','gespielt'],['Samara und Steffen hüpfen von der Mauer.','Samara und Steffen sind von der Mauer __.','gehüpft'],['Ole wartet auf den Bus.','Ole hat auf den Bus __.','gewartet']];
+  PS.forEach(([a,b,c])=>L.push(S_('Schreibe den Satz im Perfekt. Setze das ge-Wort ein.',`<div class="small">${a}</div>${b}`,c,'Das ge-Wort steht am Ende. Bei beenden gibt es kein ge-: beendet. Sonst: ge + Verb + t.',b.replace('__',c))));
+  [['Frau Koch beendet die Stunde.',['Frau Koch','hat','die Stunde','beendet'],'ist'],['Alle Kinder laufen auf den Hof.',['Alle Kinder','sind','auf den Hof','gelaufen'],'haben'],['Es klingelt zur Pause.',['Es','hat','zur Pause','geklingelt'],'ist'],
+   ['Die Mädchen spielen zusammen.',['Die Mädchen','haben','zusammen','gespielt'],'sind'],['Samara und Steffen hüpfen von der Mauer.',['Samara und Steffen','sind','von der Mauer','gehüpft'],'haben']]
+   .forEach(([q,a,d])=>L.push(B('Baue den Satz im Perfekt. Tippe die Kärtchen der Reihe nach an.',q,'',shuffle(a.concat([d])),a,'Erst wer? Dann haben oder sein. Das ge-Wort kommt ganz ans Ende.',a.join(' ')+'.')));
+  [['Ich habe gewartet.','Perfekt'],['Wir spielen Fangen.','Präsens'],['Du bist gelaufen.','Perfekt'],['Es klingelt.','Präsens'],['Die 4b hat gewonnen.','Perfekt'],['Ihr wartet.','Präsens']]
+   .forEach(([q,a])=>L.push(W('Welche Zeitform ist das?',`<span class="big">${q}</span>`,['Präsens','Perfekt'],a,'Perfekt hat zwei Teile: haben oder sein und ein ge-Wort. Präsens hat nur ein Verb.',`${q} – ${a}`)));
+  return L;}});
+
+/* ===== Präteritum regelmäßig ===== */
+T({id:'praet1',g:'vb',i:'📜',n:'Präteritum: Verben mit -te',ex:'ich teile – ich teilte',
+ erkl:[
+  {bild:'<div class="ex">ich teile</div><div class="erkl-pfeil">→</div><div class="ex">ich teil<b class="hl">te</b></div>',
+   text:'<p>Das <b>Präteritum</b> brauchst du, wenn du etwas <b>erzählst, das früher war</b>. Zum Beispiel in Geschichten und Berichten.</p>'},
+  {bild:'<table class="tab"><tr><td>ich</td><td>teil<b class="hl">te</b></td></tr><tr><td>du</td><td>teil<b class="hl">test</b></td></tr><tr><td>er, sie, es</td><td>teil<b class="hl">te</b></td></tr><tr><td>wir</td><td>teil<b class="hl">ten</b></td></tr><tr><td>ihr</td><td>teil<b class="hl">tet</b></td></tr><tr><td>sie</td><td>teil<b class="hl">ten</b></td></tr></table>',
+   text:'<p>Bei vielen Verben hängst du <b>-te</b> an. Diese Verben heißen <b>regelmäßig</b>.</p><p>wir teil<b>ten</b>, du teil<b>test</b>, ihr teil<b>tet</b>.</p>'},
+  {bild:'<div class="ex">gestalt<b class="hl">ete</b> · rechn<b class="hl">ete</b></div>',
+   text:'<p>Bei manchen Verben kommt noch ein <b>e</b> dazwischen, sonst kann man es nicht sprechen: gestalten → gestalt<b>ete</b>, rechnen → rechn<b>ete</b>, beachten → beacht<b>eten</b>.</p>'}],
+ merk:['<b>Präteritum</b> = so erzählt man, was früher war.','Regelmäßige Verben: <b>-te</b> anhängen: ich teil<b>te</b>, wir hör<b>ten</b>, du hör<b>test</b>.','Manchmal mit e dazwischen: gestalt<b>ete</b>, rechn<b>ete</b>, beacht<b>eten</b>.'],
+ build(){const L=[];
+  [['er holte','Präteritum'],['sie kauft','Präsens'],['wir spielten','Präteritum'],['es blitzt','Präsens'],['ich rechnete','Präteritum'],['er holt','Präsens'],['sie kaufte','Präteritum'],['wir spielen','Präsens']]
+   .forEach(([q,a])=>L.push(W('Präsens (jetzt) oder Präteritum (früher)?',`<span class="big">${q}</span>`,['Präsens','Präteritum'],a,'Hörst du -te? Dann ist es Präteritum.',`${q} – ${a}`)));
+  ['ich teilte','du teiltest','er teilte','wir teilten','ihr teiltet','sie teilten','ich hörte','du hörtest','er hörte','wir hörten','ihr hörtet','sie hörten'].forEach(x=>{const [p,f]=x.split(' ');
+   L.push(S_('Schreibe das Präteritum.',`${f.startsWith('teil')?'teilen':'hören'}: ${p} __`,f,'Hänge -te an. ich -te, du -test, er -te, wir -ten, ihr -tet, sie -ten.',x));});
+  [['ich spare','ich','sparte'],['du sparst','du','spartest'],['er kauft','er','kaufte'],['wir holen','wir','holten'],['es blitzt','es','blitzte'],['ich rechne','ich','rechnete'],['sie spielt','sie','spielte']]
+   .forEach(([a,p,f])=>L.push(S_('Schreibe im Präteritum.',`${a} → ${p} __`,f,'Hänge -te an das Verb. Bei rechnen kommt noch ein e dazwischen.',`${p} ${f}`)));
+  [['gestalten','Die Kinder __ einen Bericht.','gestalteten'],['nutzen','Einige __ dafür den Computer.','nutzten'],['stellen','Ole __ Fotos zur Verfügung.','stellte'],['sparen','Alle __ Papier.','sparten'],['verzichten','Frau Koch __ auf Kopien.','verzichtete'],
+   ['planen','Die Klasse __ eine tolle Aktion.','plante'],['tauschen','Sie __ Spielzeug und Bücher.','tauschten'],['loben','Frau Koch __ die Kinder.','lobte'],['beachten','Alle __ die Umweltregeln.','beachteten'],['unterstützen','Die Eltern __ die Klasse.','unterstützten']]
+   .forEach(([v,q,a])=>L.push(S_('Setze das Verb im Präteritum ein.',`<div class="small">${v}</div>${q}`,a,'Wer macht es? Einer: -te. Mehrere: -ten. Bei gestalten, verzichten und beachten kommt ein e dazwischen.',q.replace('__',a))));
+  return L;}});
+
+/* ===== Präteritum unregelmäßig ===== */
+T({id:'praet2',g:'vb',i:'🔀',n:'Präteritum: Verben, die sich ändern',ex:'ich lese – ich las · ich bin – ich war',
+ erkl:[
+  {bild:'<div class="ex">ich l<b class="hl">e</b>se → ich l<b class="hl">a</b>s</div><div class="ex">ich r<b class="hl">u</b>fe → ich r<b class="hl">ie</b>f</div>',
+   text:'<p>Manche Verben bekommen <b>kein -te</b>. Sie <b>verändern sich</b>. Oft ändert sich der Vokal: ich lese → ich las.</p><p>Das sind <b>unregelmäßige Verben</b>. Die musst du dir merken.</p>'},
+  {bild:'<table class="tab"><tr><td>ich bin</td><td><b>ich war</b></td></tr><tr><td>ich habe</td><td><b>ich hatte</b></td></tr><tr><td>ich gebe</td><td>ich gab</td></tr><tr><td>ich gehe</td><td>ich ging</td></tr><tr><td>ich helfe</td><td>ich half</td></tr><tr><td>ich bleibe</td><td>ich blieb</td></tr><tr><td>ich komme</td><td>ich kam</td></tr></table>',
+   text:'<p>Ganz wichtig: <b>ich bin → ich war</b> und <b>ich habe → ich hatte</b>.</p>'},
+  {bild:'<div class="ex"><b>Jetzt</b> bin ich in Klasse 4.</div><div class="ex"><b>Letztes Jahr</b> war ich in Klasse 3.</div>',
+   text:'<p>Achte auf die <b>Zeit-Wörter</b>: <b>jetzt, heute, dieses Jahr</b> → Präsens: bin, fahre.</p><p><b>gestern, letztes Jahr, früher</b> → Präteritum: war, fuhr.</p>'}],
+ merk:['Unregelmäßige Verben ändern sich: lese → <b>las</b>, rufe → <b>rief</b>, gebe → <b>gab</b>.','bin → <b>war</b> · habe → <b>hatte</b> · gehe → <b>ging</b> · helfe → <b>half</b> · bleibe → <b>blieb</b>','<b>heute, jetzt, dieses Jahr</b> → Präsens. <b>gestern, letztes Jahr, früher</b> → Präteritum.'],
+ build(){const L=[];
+  [['wir bleiben','blieben','bleibten'],['wir geben','gaben','gebten'],['wir sind','waren','sindeten'],['wir vermeiden','vermieden','vermeidten'],['wir entstehen','entstanden','entstehten'],['ich lese','las','leste'],['ich rufe','rief','rufte'],
+   ['wir gehen','gingen','gehten'],['ich helfe','half','helfte'],['er pfeift','pfiff','pfeifte'],['sie greift','griff','greifte'],['wir treten','traten','treteten'],['du rufst','riefst','ruftest'],['ich komme','kam','kommte']]
+   .forEach(([p,a,d])=>{const pr=p.split(' ')[0];L.push(W('Welche Form ist das Präteritum?',`${p} → ${pr} __`,shuffle([a,d]),a,'Dieses Verb ist unregelmäßig. Es bekommt kein -te. Es verändert sich.',`${pr} ${a}`));});
+  [['ich greife','ich','griff'],['sie lügt','sie','log'],['er isst','er','aß'],['du kommst','du','kamst'],['wir dürfen','wir','durften'],['sie friert','sie','fror'],['er gießt','er','goss'],['wir wissen','wir','wussten'],['ihr nehmt','ihr','nahmt'],['es gibt','es','gab'],['ich will','ich','wollte'],
+   ['ich bin','ich','war'],['ich habe','ich','hatte'],['du bist','du','warst'],['du hast','du','hattest'],['wir sind','wir','waren'],['er hat','er','hatte'],['ihr seid','ihr','wart'],['er hilft','er','half'],['wir gehen','wir','gingen'],['ich kann','ich','konnte'],['sie liest','sie','las'],['er ruft','er','rief'],['wir bleiben','wir','blieben']]
+   .forEach(([a,p,f])=>L.push(S_('Schreibe das Verb im Präteritum.',`${a} → ${p} __`,f,'Unregelmäßig: kein -te. Schau im Merken nach, wenn du es nicht weißt.',`${p} ${f}`)));
+  [['geben','Frau Koch __ den Kindern Tipps.','gab'],['lesen','Samara __ den Bericht von Cleo.','las'],['entstehen','Es __ ein Berichtsbuch der Klasse.','entstand'],['vermeiden','Alle __ Müll.','vermieden'],['sein','Die Schulleiterin __ begeistert.','war'],['bleiben','Wir __ auch im Alltag nachhaltig.','blieben'],['helfen','Salome __ anderen Kindern.','half'],['gehen','Viele __ zu Fuß zur Schule.','gingen']]
+   .forEach(([v,q,a])=>L.push(S_('Setze das Verb im Präteritum ein.',`<div class="small">${v}</div>${q}`,a,'Das Verb ist unregelmäßig. Ist es einer oder sind es mehrere?',q.replace('__',a))));
+  [['Ich bin in einer Umwelt-AG.','Ich __ in einer Umwelt-AG.','war'],['Remo ist auch dabei.','Remo __ auch dabei.','war'],['Dort sind 15 Kinder.','Dort __ 15 Kinder.','waren'],['Wir sind begeisterte Mülltrenner.','Wir __ begeisterte Mülltrenner.','waren'],['In welcher AG seid ihr?','In welcher AG __ ihr?','wart'],['Ich habe eine Idee.','Ich __ eine Idee.','hatte']]
+   .forEach(([a,q,f])=>L.push(S_('Schreibe den Satz im Präteritum.',`<div class="small">${a}</div>${q}`,f,'bin → war, ist → war, sind → waren, seid → wart, habe → hatte.',q.replace('__',f))));
+  [['Letztes Jahr __ ich in der dritten Klasse.',['war','bin'],'war'],['Jetzt __ ich in der vierten Klasse.',['bin','war'],'bin'],['Dieses Jahr __ ich mit dem Fahrrad zur Schule.',['fahre','fuhr'],'fahre'],['Letztes Jahr __ ich mit dem Roller.',['fuhr','fahre'],'fuhr'],
+   ['Früher __ mich meine Oma zur Schule.',['brachte','bringe'],'brachte'],['Heute __ ich meine kleine Schwester nach Hause.',['bringe','brachte'],'bringe'],['Dieses Wochenende __ ich meine Freunde im Freibad.',['treffe','traf'],'treffe'],['Letztes Wochenende __ ich sie auf dem Sportplatz.',['traf','treffe'],'traf'],['Gestern __ ich krank.',['war','bin'],'war']]
+   .forEach(([q,o,a])=>L.push(W('Präsens oder Präteritum? Achte auf das Zeit-Wort.',q,shuffle(o),a,'Schau auf das Zeit-Wort am Anfang: jetzt, heute, dieses → Präsens. Gestern, letztes, früher → Präteritum.',q.replace('__',a))));
+  return L;}});
+
+/* ===== denn und weil ===== */
+T({id:'dennweil',g:'sw',i:'🔗',n:'Sätze verbinden mit denn und weil',ex:'…, denn es regnet. · …, weil es regnet.',
+ erkl:[
+  {bild:'<div class="ex">Wir bleiben drinnen<b class="hl">, denn</b> es regnet.</div>',
+   text:'<p>Mit <b>denn</b> und <b>weil</b> sagst du, <b>warum</b> etwas passiert.</p><p>Vor <b>denn</b> und <b>weil</b> steht immer ein <b>Komma</b>.</p>'},
+  {bild:'<div class="ex">…, denn es <b class="vb">regnet</b> heute.</div>',
+   text:'<p>Bei <b>denn</b> bleibt der zweite Satz so, wie er ist. Das Verb steht <b>vorne</b>: denn es <b>regnet</b> heute.</p>'},
+  {bild:'<div class="ex">…, weil es heute <b class="vb">regnet</b>.</div>',
+   text:'<p>Bei <b>weil</b> wandert das Verb <b>ganz ans Ende</b>: weil es heute <b>regnet</b>.</p><div class="erkl-merk">weil → Verb ans Ende!</div>'},
+  {bild:'<div class="ex">Es regnet. → …, denn <b class="hl">e</b>s regnet.</div>',
+   text:'<p>Nach dem Komma schreibst du <b>klein</b> weiter. Nur Nomen und Namen bleiben groß.</p>'}],
+ merk:['Vor <b>denn</b> und <b>weil</b> steht ein <b>Komma</b>.','<b>denn</b>: Der Satz bleibt gleich: …, denn es <b>regnet</b> heute.','<b>weil</b>: Das Verb wandert ans <b>Ende</b>: …, weil es heute <b>regnet</b>.','Nach dem Komma klein weiterschreiben (außer Nomen und Namen).'],
+ build(){const L=[];const tipD='Vor denn kommt ein Komma. Bei denn bleibt der Satz gleich – das Verb steht vorne.',tipW='Vor weil kommt ein Komma. Bei weil wandert das Verb ganz ans Ende.';
+  L.push(B('Verbinde die Sätze mit denn. Setze das Komma.','Wir bleiben in der Klasse. Es regnet heute.','Wir bleiben in der Klasse',shuffle([',','denn','es','regnet','heute']),[',','denn','es','regnet','heute'],tipD));
+  L.push(B('Verbinde die Sätze mit denn. Setze das Komma.','Ich teile mein Frühstück. Lola hat Hunger.','Ich teile mein Frühstück',shuffle([',','denn','Lola','hat','Hunger']),[',','denn','Lola','hat','Hunger'],tipD));
+  L.push(B('Verbinde die Sätze mit denn. Setze das Komma.','Ole und Ali spielen Karten. Sie mögen Spiele.','Ole und Ali spielen Karten',shuffle([',','denn','sie','mögen','Spiele']),[',','denn','sie','mögen','Spiele'],tipD+' Aus Sie wird klein sie.'));
+  L.push(B('Verbinde die Sätze mit weil. Setze das Komma.','Wir bleiben in der Klasse. Es regnet heute.','Wir bleiben in der Klasse',shuffle([',','weil','es','heute','regnet']),[',','weil','es','heute','regnet'],tipW));
+  L.push(B('Verbinde die Sätze mit weil. Setze das Komma.','In der nächsten Pause sind wir draußen. Es regnet nicht mehr.','In der nächsten Pause sind wir draußen',shuffle([',','weil','es','nicht mehr','regnet']),[',','weil','es','nicht mehr','regnet'],tipW));
+  L.push(B('Verbinde die Sätze mit weil. Setze das Komma.','Wir rennen über den Schulhof. Wir haben lange gearbeitet.','Wir rennen über den Schulhof',shuffle([',','weil','wir','lange','gearbeitet','haben']),[',','weil','wir','lange','gearbeitet','haben'],tipW));
+  L.push(B('Verbinde die Sätze mit weil. Setze das Komma.','Wir spielen Fangen. Dieses Spiel macht viel Spaß.','Wir spielen Fangen',shuffle([',','weil','dieses Spiel','viel Spaß','macht']),[',','weil','dieses Spiel','viel Spaß','macht'],tipW));
+  L.push(B('Verbinde die Sätze mit weil. Setze das Komma.','Herr Kern verwechselt unsere Namen. Er kennt uns noch nicht.','Herr Kern verwechselt unsere Namen',shuffle([',','weil','er','uns','noch nicht','kennt']),[',','weil','er','uns','noch nicht','kennt'],tipW));
+  L.push(B('Verbinde die Sätze mit weil. Setze das Komma.','Herr Kern verteilt Papier. Wir sollen Namensschilder schreiben.','Herr Kern verteilt Papier',shuffle([',','weil','wir','Namensschilder','schreiben','sollen']),[',','weil','wir','Namensschilder','schreiben','sollen'],tipW));
+  L.push(B('Verbinde die Sätze mit weil oder denn. Setze das Komma.','Wir haben Unterricht bei Herrn Kern. Frau Koch ist krank.','Wir haben Unterricht bei Herrn Kern',shuffle([',','weil','denn','Frau Koch','ist','krank']),[',','weil','Frau Koch','krank','ist'],'Du darfst weil oder denn nehmen. Bei weil kommt das Verb ans Ende. Bei denn bleibt der Satz gleich.',null,[[',','denn','Frau Koch','ist','krank']]));
+  [['Sara tröstet mich, __ mein Bein tut sehr weh.','denn'],['Sie begleitet mich nach Hause, __ sie mich nicht allein lässt.','weil'],['Sara trägt meine Tasche, __ das Tragen fällt mir schwer.','denn'],['Ich bedanke mich bei ihr, __ sie hat mir sehr geholfen.','denn'],['Für Sara ist das normal, __ wir gute Freundinnen sind.','weil'],
+   ['Im Klassenrat besprechen wir alles, __ wir mitbestimmen wollen.','weil'],['Ich finde Mitbestimmung toll, __ sie ist wichtig.','denn'],['Wir vergeben die Klassendienste, __ wir dafür verantwortlich sind.','weil']]
+   .forEach(([q,a])=>L.push(W('denn oder weil? Schau, wo das Verb steht.',q,['denn','weil'],a,'Steht das Verb am Ende? Dann passt weil. Steht es vorne? Dann passt denn.',q.replace('__',a))));
+  return L;}});
+
+/* ===== Wortfelder ===== */
+const WF={sehen:['schauen','blicken','beobachten','sichten','gucken','starren'],sagen:['sprechen','flüstern','rufen','schreien','erzählen','antworten'],essen:['naschen','kauen','knabbern','futtern','schlemmen','speisen'],
+ gehen:['laufen','rennen','schlendern','schleichen','spazieren','wandern'],lachen:['lächeln','kichern','grinsen','schmunzeln','prusten'],
+ lustig:['witzig','spaßig','komisch','amüsant'],mutig:['tapfer','furchtlos','entschlossen','forsch'],schnell:['eilig','flink','rasch','zügig']};
+const WFV=['sehen','sagen','essen','gehen','lachen'],WFA=['lustig','mutig','schnell'],ADJ_ODD=['langsam','klein','traurig','müde','leise'];
+T({id:'wortfeld',g:'sw',i:'🧺',n:'Wortfelder',ex:'sagen: flüstern, rufen, sprechen',
+ erkl:[
+  {bild:'<div class="ex"><b>sagen</b>: sprechen · flüstern · rufen · schreien</div>',
+   text:'<p>Ein <b>Wortfeld</b> sind Wörter, die etwas <b>Ähnliches</b> bedeuten.</p><p>Zum Wortfeld <b>sagen</b> gehören: sprechen, flüstern, rufen, schreien, erzählen.</p>'},
+  {bild:'<div class="ex">„Psst“, <b class="hl">flüstert</b> Bu.</div>',
+   text:'<p>Mit Wörtern aus dem Wortfeld wird dein Text <b>genauer und spannender</b>. Statt immer „sagen“ kannst du „flüstern“ oder „rufen“ schreiben.</p>'}],
+ merk:['Wortfeld = Wörter mit ähnlicher Bedeutung.','<b>sagen</b>: sprechen, flüstern, rufen, schreien, erzählen','<b>essen</b>: naschen, kauen, knabbern, futtern · <b>sehen</b>: schauen, blicken, beobachten','<b>gehen</b>: laufen, rennen, schlendern · <b>lachen</b>: lächeln, kichern, grinsen','<b>lustig</b>: witzig, spaßig · <b>mutig</b>: tapfer, furchtlos · <b>schnell</b>: eilig, flink, rasch'],
+ build(){const L=[];
+  WFV.forEach(f=>{for(let r=0;r<3;r++){const three=shuffle(WF[f]).slice(0,3),of=pick(WFV.filter(x=>x!==f)),odd=pick(WF[of]);
+   L.push(W(`Welches Wort passt NICHT zum Wortfeld „${f}“?`,`<span class="big">${f}</span>`,shuffle(three.concat([odd])),odd,`Welches Wort bedeutet nicht so etwas Ähnliches wie ${f}?`,`${odd} gehört zum Wortfeld ${of}.`));}});
+  WFA.forEach(f=>{for(let r=0;r<2;r++){const three=shuffle(WF[f]).slice(0,3),odd=pick(ADJ_ODD);
+   L.push(W(`Welches Wort passt NICHT zum Wortfeld „${f}“?`,`<span class="big">${f}</span>`,shuffle(three.concat([odd])),odd,`Welches Wort bedeutet nicht so etwas Ähnliches wie ${f}?`,`${odd} passt nicht zu ${f}.`));}});
+  [['sehen','springen'],['lustig','langsam'],['mutig','klein']].forEach(([f,odd])=>L.push(W(`Welches Wort passt NICHT zum Wortfeld „${f}“?`,`<span class="big">${f}</span>`,shuffle(WF[f].slice(0,3).concat([odd])),odd,`Welches Wort bedeutet nicht so etwas Ähnliches wie ${f}?`,`${odd} passt nicht zu ${f}.`)));
+  Object.keys(WF).forEach(f=>WF[f].forEach(w=>{const grp=WFV.includes(f)?WFV:WFA;const o=shuffle([f].concat(shuffle(grp.filter(x=>x!==f)).slice(0,2)));
+   L.push(W('Zu welchem Wortfeld gehört das Wort?',`<span class="big">${w}</span>`,o,f,'Welches Wort bedeutet etwas Ähnliches?',`${w} gehört zum Wortfeld ${f}.`));}));
+  return L;}});
+
+/* ===== Nomen erkennen und großschreiben ===== */
+T({id:'nomen',g:'no',i:'🔠',n:'Nomen erkennen und großschreiben',ex:'die Freude, der Mut, das Kind',
+ erkl:[
+  {bild:'<div class="ex">das <b class="hl">K</b>ind · der <b class="hl">H</b>und · der <b class="hl">B</b>aum · die <b class="hl">F</b>reude</div>',
+   text:'<p><b>Nomen</b> sind Namen für <b>Menschen, Tiere, Pflanzen und Dinge</b>: das Kind, der Hund, der Baum, der Tisch.</p><p>Auch Dinge, die man <b>nicht anfassen</b> kann: die Freude, die Angst, der Mut.</p>'},
+  {bild:'<div class="ex"><b>die</b> Freude ✓</div><div class="ex"><b>die</b> schnell ✗</div>',
+   text:'<p>Nomen schreibt man immer <b>groß</b>.</p><p><b>Artikelprobe</b>: Kannst du <b>der, die</b> oder <b>das</b> davorsetzen? Dann ist es ein Nomen.</p>'},
+  {bild:'<div class="ex">die Freund<b class="hl">schaft</b> · die Wohn<b class="hl">ung</b></div>',
+   text:'<p>Auch Wörter mit <b>-heit, -keit, -ung, -nis, -schaft, -tum</b> am Ende sind Nomen.</p>'}],
+ merk:['Nomen: Menschen, Tiere, Pflanzen, Dinge – auch Gefühle: die <b>F</b>reude, der <b>M</b>ut.','Nomen schreibt man <b>groß</b>.','Artikelprobe: Passt <b>der, die</b> oder <b>das</b> davor? → Nomen → groß.'],
+ build(){const L=[];
+  [['Im Garten wächst ein großer apfelbaum.',{apfelbaum:'Apfelbaum'}],['Die kinder spielen auf dem Schulhof.',{kinder:'Kinder'}],['Mein Hund hat große freude am Spielen.',{freude:'Freude'}],['Ich habe keine angst vor der Dunkelheit.',{angst:'Angst'}],
+   ['Wir gehen morgen in den zoo.',{zoo:'Zoo'}],['Der Bus hält an der haltestelle.',{haltestelle:'Haltestelle'}],['Die Katze trinkt ihre milch.',{milch:'Milch'}],['Ich packe meine tasche und meine jacke.',{tasche:'Tasche',jacke:'Jacke'}],
+   ['Der mut des Ritters war groß.',{mut:'Mut'}],['Am abend schauen wir einen Film.',{abend:'Abend'}],['Unsere Freundschaft ist mir wichtig, denn sie macht mir freude.',{freude:'Freude'}],['Bu hat sich die federn gekämmt.',{federn:'Federn'}]]
+   .forEach(([q,f])=>L.push(TP(Object.keys(f).length>1?'Welche Wörter muss man großschreiben? Tippe sie an.':'Welches Wort muss man großschreiben? Tippe es an.',q,f,'Mach die Artikelprobe: Passt der, die oder das davor? Dann ist es ein Nomen.')));
+  [[['tisch','schnell','laufen'],'tisch','der Tisch'],[['blau','freude','singen'],'freude','die Freude'],[['hund','bellen','laut'],'hund','der Hund'],[['mut','mutig','tapfer'],'mut','der Mut'],
+   [['spielen','spiel','lustig'],'spiel','das Spiel'],[['schön','schönheit','gern'],'schönheit','die Schönheit'],[['angst','ängstlich','zittern'],'angst','die Angst'],[['wohnen','wohnung','klein'],'wohnung','die Wohnung'],[['schule','lernen','fleißig'],'schule','die Schule']]
+   .forEach(([o,a,ok])=>{L.push(W('Welches Wort ist ein Nomen? Mach die Artikelprobe.','<span class="small">Alle Wörter sind hier klein geschrieben.</span>',shuffle(o),a,'Setze der, die oder das davor. Bei welchem Wort klingt das richtig?',ok+' – Nomen schreibt man groß.'));
+    const art=ok.split(' ')[0],N=ok.split(' ')[1];L.push(S_('Schreibe das Nomen richtig.',`${art} __`,N,'Nomen schreibt man am Anfang groß.',ok));});
+  return L;}});
+
+/* ===== Nominalisierte Verben ===== */
+T({id:'nomverb',g:'no',i:'📚',n:'Verben als Nomen (beim, zum, vom)',ex:'wir lesen – zum Lesen',
+ erkl:[
+  {bild:'<div class="ex">Wir <b class="vb">lesen</b>.</div><div class="ex">Das <b class="hl">L</b>esen macht Spaß.</div>',
+   text:'<p><b>Verben</b> schreibt man <b>klein</b>: Wir lesen.</p><p>Aber ein Verb kann auch ein <b>Nomen</b> werden. Dann schreibt man es <b>groß</b>: das Lesen.</p>'},
+  {bild:'<div class="ex">zum = zu <b class="hl">dem</b></div><div class="ex">beim = bei <b class="hl">dem</b></div><div class="ex">vom = von <b class="hl">dem</b></div>',
+   text:'<p>Achte auf <b>zum, beim, vom</b>. Darin steckt der Artikel <b>dem</b>. Dann schreibst du das Verb <b>groß</b>: beim Spielen, zum Lesen, vom Rennen.</p>'},
+  {bild:'<div class="ex">Beim Betreten → bei <b class="hl">dem</b> Betreten</div>',
+   text:'<p><b>Probe</b>: Kannst du <b>das</b> oder <b>dem</b> davorsetzen? Dann ist das Verb ein Nomen. Dann: <b>groß</b>!</p>'}],
+ merk:['Verb = klein: wir <b>l</b>esen. Verb als Nomen = groß: das <b>L</b>esen.','Nach <b>zum, beim, vom</b> großschreiben: beim <b>S</b>pielen, zum <b>L</b>esen, vom <b>R</b>ennen.','Probe: beim Betreten = bei <b>dem</b> Betreten.'],
+ build(){const L=[];
+  [['Wir __ in der Klasse eine Lektüre.','lesen'],['Zum __ setze ich mich in die Leseecke.','Lesen'],['Wir __ auf dem Schulhof am Klettergerüst.','spielen'],['Beim __ haben wir viel Spaß.','Spielen'],['Wir __ in der Klasse viele Matheaufgaben.','rechnen'],['Beim __ müssen wir uns konzentrieren.','Rechnen'],
+   ['Kari will am Samstag __.','schwimmen'],['Beim __ muss er die Regeln beachten.','Schwimmen'],['Beim __ vom Rand pfeift der Bademeister.','Springen'],['Deshalb will Salome vom Startblock __.','springen'],['Ole wird vom __ im Auto schlecht.','Fahren'],['Zum Glück __ sie nicht so lange.','fahren'],['Zur Ablenkung __ die Kinder ein Hörbuch.','hören'],['Zum __ nutzen sie ihre Kopfhörer.','Hören']]
+   .forEach(([q,a])=>{const lo=a.toLowerCase(),up=lo[0].toUpperCase()+lo.slice(1);L.push(W('Groß oder klein?',q,[lo,up],a,'Steht zum, beim oder vom davor? Dann ist das Verb ein Nomen und wird großgeschrieben.',q.replace('__',a)));});
+  [['Beim betreten der Turnhalle tragen wir Turnschuhe.',{betreten:'Betreten'}],['Vom rennen an der Bushaltestelle wird abgeraten.',{rennen:'Rennen'}],['Wir verabreden uns zum spielen im Park.',{spielen:'Spielen'}],['Vom hüpfen werde ich müde.',{hüpfen:'Hüpfen'}],
+   ['Ole nutzt zum schneiden eine Schere.',{schneiden:'Schneiden'}],['Ole hilft Momo beim basteln.',{basteln:'Basteln'}],['Zum schlafen lege ich mich in die Hängematte.',{schlafen:'Schlafen'}],['Beim träumen habe ich viel Fantasie.',{träumen:'Träumen'}]]
+   .forEach(([q,f])=>L.push(TP('Ein Wort muss großgeschrieben werden. Tippe es an.',q,f,'Such zum, beim oder vom. Das Verb danach ist ein Nomen.')));
+  [['beim','bei __','dem'],['zum','zu __','dem'],['vom','von __','dem']].forEach(([a,q,r])=>L.push(W(`Was steckt in „${a}“?`,`${a} = ${q}`,['dem','der','den'],r,'In zum, beim und vom steckt immer derselbe Artikel.',`${a} = ${q.replace('__',r)}`)));
+  return L;}});
+
+/* ===== Wortbausteine ===== */
+const WBD=[['schön','die','Schönheit','heit'],['gemein','die','Gemeinheit','heit','schaft'],['gesund','die','Gesundheit','heit','ung'],['wahr','die','Wahrheit','heit','ung'],['dunkel','die','Dunkelheit','heit'],['frei','die','Freiheit','heit'],
+ ['einsam','die','Einsamkeit','keit'],['flüssig','die','Flüssigkeit','keit'],['ähnlich','die','Ähnlichkeit','keit'],['schwierig','die','Schwierigkeit','keit'],['gemeinsam','die','Gemeinsamkeit','keit'],['freundlich','die','Freundlichkeit','keit'],
+ ['erklären','die','Erklärung','ung'],['wohnen','die','Wohnung','ung'],['wandern','die','Wanderung','ung'],['hoffen','die','Hoffnung','ung'],['erfahren','die','Erfahrung','ung','nis'],
+ ['hindern','das','Hindernis','nis','ung'],['ärgern','das','Ärgernis','nis'],['erleben','das','Erlebnis','nis'],['geheim','das','Geheimnis','nis'],['wild','die','Wildnis','nis','heit'],
+ ['Land','die','Landschaft','schaft','ung'],['Freund','die','Freundschaft','schaft'],['verwandt','die','Verwandtschaft','schaft','heit'],
+ ['reich','der','Reichtum','tum'],['eigen','das','Eigentum','tum','heit,schaft'],['heilig','das','Heiligtum','tum','keit,ung'],['irren','der','Irrtum','tum','ung'],['alt','das','Altertum','tum']];
+T({id:'bausteine',g:'no',i:'🧱',n:'Nomen mit -heit, -keit, -ung …',ex:'schön – die Schönheit',
+ erkl:[
+  {bild:'<div class="ex">schön → die <b class="hl">S</b>chön<b class="hl">heit</b></div><div class="ex">wandern → die <b class="hl">W</b>ander<b class="hl">ung</b></div>',
+   text:'<p>Mit den <b>Wortbausteinen -heit, -keit, -ung, -nis, -schaft, -tum</b> werden aus anderen Wörtern <b>Nomen</b>.</p><p>Nomen schreibt man <b>groß</b>: schön → die <b>S</b>chönheit.</p>'},
+  {bild:'<div class="ex">flüss<b>ig</b> → die Flüssig<b class="hl">keit</b></div><div class="ex">ähn<b>lich</b> → die Ähnlich<b class="hl">keit</b></div>',
+   text:'<p><b>-keit</b> kommt oft nach <b>-ig, -lich, -sam</b>: flüssig → die Flüssigkeit, ähnlich → die Ähnlichkeit, einsam → die Einsamkeit.</p><p><b>-ung</b> kommt oft an Verben: wohnen → die Wohnung.</p>'},
+  {bild:'<div class="ex"><b>die</b> Gesundheit · <b>die</b> Wohnung · <b>die</b> Freundschaft</div>',
+   text:'<p>Bei <b>-heit, -keit, -ung, -schaft</b> ist der Artikel immer <b>die</b>.</p><p>Bei -nis und -tum musst du hinhören: das Erlebnis, der Reichtum.</p>'}],
+ merk:['-heit, -keit, -ung, -nis, -schaft, -tum → <b>Nomen</b> → <b>groß</b>.','Nach -ig, -lich, -sam kommt <b>-keit</b>: die Flüssig<b>keit</b>, die Einsam<b>keit</b>.','-ung oft bei Verben: wohnen → die Wohn<b>ung</b>.','-heit, -keit, -ung, -schaft → Artikel <b>die</b>.'],
+ build(){const L=[],ALL=['heit','keit','ung','nis','schaft','tum'];
+  WBD.forEach(([b,art,n,suf,ex])=>{const no=(ex||'').split(',').filter(Boolean),stem=n.slice(0,n.length-suf.length);
+   const d=shuffle(ALL.filter(x=>x!==suf&&!no.includes(x))).slice(0,2);
+   L.push(W('Welcher Wortbaustein passt?',`${b} → ${art} ${stem}__`,shuffle([suf].concat(d)).map(x=>'-'+x),'-'+suf,'Sprich die Wörter laut. Welches Wort kennst du? Nach -ig, -lich, -sam kommt -keit.',`${b} → ${art} ${n}`));
+   L.push(S_('Bilde das Nomen. Schreibe es auf.',`${b} → ${art} __`,n,`Hänge -${suf} an. Nomen schreibt man groß!`,`${b} → ${art} ${n}`));});
+  [['Ich wandere. Ich mache eine __.','Wanderung'],['Es ist heilig. Es ist ein __.','Heiligtum'],['Die Katze ist wild. Sie lebt in der __.','Wildnis'],['Wir sind verwandt. Du gehörst zu meiner __.','Verwandtschaft'],['Es ist dunkel. Ich fürchte mich vor der __.','Dunkelheit'],['Mein Bruder ist mir ähnlich. Wir haben große __.','Ähnlichkeit']]
+   .forEach(([q,a])=>L.push(S_('Bilde ein passendes Nomen. Schreibe es auf.',q,a,'Nimm das unterstrichene Wort und hänge -ung, -heit, -keit, -nis, -schaft oder -tum an. Groß schreiben!',q.replace('__',a))));
+  return L;}});
+
+/* ===== Zusammengesetzte Nomen, Fugenlaute ===== */
+const FUD=[['die','Torte','das','Stück','Tortenstück','n'],['der','Löwe','der','Zahn','Löwenzahn','n'],['die','Spinne','das','Netz','Spinnennetz','n'],['das','Kind','das','Zimmer','Kinderzimmer','er'],['das','Licht','der','Glanz','Lichterglanz','er'],['das','Ei','der','Becher','Eierbecher','er'],
+ ['das','Boot','die','Fahrt','Bootsfahrt','s'],['der','König','die','Krone','Königskrone','s'],['die','Geburt','der','Ort','Geburtsort','s'],['das','Leben','die','Freude','Lebensfreude','s'],['die','Decke','die','Lampe','Deckenlampe','n'],['das','Kind','der','Wagen','Kinderwagen','er'],
+ ['die','Maus','das','Loch','Mauseloch','e'],['die','Übung','das','Heft','Übungsheft','s'],['der','Geburtstag','der','Kuchen','Geburtstagskuchen','s'],['die','Straße','das','Schild','Straßenschild','n'],['der','Hund','das','Futter','Hundefutter','e'],['das','Kleid','der','Schrank','Kleiderschrank','er'],
+ ['die','Sonne','der','Schein','Sonnenschein','n'],['das','Schwein','der','Stall','Schweinestall','e'],['das','Haus','die','Tür','Haustür',''],['der','Apfel','der','Baum','Apfelbaum',''],['die','Schule','der','Hof','Schulhof','']];
+T({id:'fugen',g:'no',i:'🧩',n:'Zusammengesetzte Nomen, Fugenlaute',ex:'Torte + Stück = Tortenstück',
+ erkl:[
+  {bild:'<div class="ex">die Torte + das Stück</div><div class="erkl-pfeil">=</div><div class="ex">das Torte<b class="hl">n</b>stück</div>',
+   text:'<p>Aus zwei Nomen kann ein <b>neues Nomen</b> werden: die Torte + das Stück = das Tortenstück.</p>'},
+  {bild:'<div class="ex"><b class="hv">das</b> Stück → <b class="hv">das</b> Tortenstück</div>',
+   text:'<p>Das <b>letzte Wort</b> heißt <b>Grundwort</b>. Es bestimmt den <b>Artikel</b>: das Stück → das Tortenstück.</p><p>Das erste Wort heißt <b>Bestimmungswort</b>. Es sagt, was für ein Stück es ist.</p>'},
+  {bild:'<div class="ex">Geburtstag<b class="hl">s</b>kuchen · Torte<b class="hl">n</b>stück · Hund<b class="hl">e</b>futter · Kind<b class="hl">er</b>zimmer</div>',
+   text:'<p>Manchmal kommt ein <b>Fugenlaut</b> dazwischen: <b>-s-</b>, <b>-n-</b>, <b>-e-</b> oder <b>-er-</b>. Sprich das Wort laut, dann hörst du ihn.</p>'},
+  {bild:'<div class="ex">das <b class="hl">K</b>inderzimmer</div>',
+   text:'<p>Das neue Wort schreibst du <b>zusammen</b>. Nur der Anfang ist groß: Kinderzimmer.</p>'}],
+ merk:['Nomen + Nomen = neues Nomen: Torte + Stück = <b>Tortenstück</b>.','Das <b>letzte Wort</b> bestimmt den Artikel: <b>das</b> Stück → <b>das</b> Tortenstück.','Fugenlaute: <b>-s-, -n-, -e-, -er-</b>: Geburtstag<b>s</b>kuchen, Kind<b>er</b>zimmer, Hund<b>e</b>futter.','Zusammen schreiben, nur der Anfang groß: <b>K</b>inderzimmer.'],
+ build(){const L=[],FG=['s','n','e','er',''],lab=x=>x?'-'+x+'-':'nichts';
+  FUD.forEach(([a1,w1,a2,w2,c,f])=>{const plus=`${a1} ${w1} + ${a2} ${w2} =`;
+   if(f)L.push(W('Welcher Fugenlaut fehlt?',`<div class="small">${plus}</div>${a2} ${w1}__${w2.toLowerCase()}`,shuffle([f].concat(shuffle(FG.filter(x=>x!==f)).slice(0,2))).map(lab),lab(f),'Sprich das Wort laut und langsam. Was hörst du zwischen den beiden Wörtern?',`${a2} ${c}`));
+   L.push(W('Welcher Artikel passt?',`${plus} __ ${c}`,['der','die','das'],a2,'Das letzte Wort bestimmt den Artikel.',`${a2} ${c}`));
+   L.push(S_('Setze die Wörter zusammen. Schreibe das neue Wort.',`${plus} ${a2} __`,c,`Schreibe zusammen. Nur der Anfang ist groß.${f?' Denk an den Fugenlaut.':''}`,`${a2} ${c}`));});
+  return L;}});
+
+/* ===== Lang oder kurz? Offene und geschlossene Silbe ===== */
+const LKD='ra|ten:L Rat|ten:K of|fen:K O|fen:L Krab|be:K Ra|be:L Be|sen:L bes|ser:K Brie|fe:L Schif|fe:K wet|ten:K wei|ter:L tol|len:K to|ben:L Ha|se:L Ja|cke:K Va|se:L Ket|te:K Hüt|te:K Re|gal:L Af|fe:K Mes|ser:K En|te:K Na|se:L O|ma:L Tor|te:K Glo|cke:K Tel|ler:K Wat|te:K Ma|ler:L Pin|sel:K Ru|der:L Stra|ße:L Nüs|se:K Wa|le:L';
+T({id:'langkurz',g:'rs',i:'📏',n:'Lang oder kurz? Offene Silbe',ex:'ra-ten (lang) · Rat-ten (kurz)',
+ erkl:[
+  {bild:syl('ra|ten')+' &nbsp; '+syl('Rat|ten'),
+   text:'<p>Sprich das Wort und <b>schwinge</b> die Silben: ra – ten.</p><p>Vokale sind: <b>a, e, i, o, u</b> (und ä, ö, ü).</p>'},
+  {bild:'<div class="ex">r<span class="lang">a</span> – ten</div>',
+   text:'<p>Endet die 1. Silbe mit einem <b>Vokal</b>, ist sie <b>offen</b>: ra – ten. Der Vokal klingt <b>lang</b>. Das zeigt ein <b>Strich</b> unter dem Vokal.</p>'},
+  {bild:'<div class="ex">R<span class="kurz">a</span>t – ten</div>',
+   text:'<p>Endet die 1. Silbe mit einem <b>Mitlaut</b>, ist sie <b>geschlossen</b>: Rat – ten. Der Vokal klingt <b>kurz</b>. Das zeigt ein <b>Punkt</b> unter dem Vokal.</p>'}],
+ merk:['Offene Silbe (endet mit Vokal): ra-ten → Vokal <b>lang</b> ▬','Geschlossene Silbe (endet mit Mitlaut): Rat-ten → Vokal <b>kurz</b> •','Langer Vokal: Strich drunter. Kurzer Vokal: Punkt drunter.'],
+ build(){const L=[];
+  LKD.split(' ').forEach(e=>{const [s,v]=e.split(':'),w=flat(s),ok=v==='L'?'lang ▬':'kurz •';
+   L.push(W('Klingt der Vokal in der 1. Silbe lang oder kurz?',`<span class="big">${w}</span>`,['lang ▬','kurz •'],ok,'Sprich das Wort langsam und schwinge die Silben. Wie lang ist der Vokal in der 1. Silbe?',`${dash(s)}: ${v==='L'?'lang':'kurz'}`));
+   if(!/ck/.test(s))L.push(W('Ist die 1. Silbe offen oder geschlossen?',`<span class="big">${syl(s)}</span>`,['offen','geschlossen'],v==='L'?'offen':'geschlossen','Schau auf den letzten Buchstaben der 1. Silbe. Ist es ein Vokal? Dann ist sie offen.',`${dash(s)}: ${v==='L'?'offen – der Vokal ist lang':'geschlossen – der Vokal ist kurz'}`));});
+  return L;}});
+
+/* ===== ie oder i ===== */
+const IED=[['das','Sp;ie;l','Spie|le'],['der','St;ie;r','Stie|re'],['das','K;i;nd','Kin|der'],['der','St;ie;l','Stie|le'],['der','F;i;lm','Fil|me'],['das','R;i;nd','Rin|der'],['der','W;i;nd','Win|de'],['das','Z;ie;l','Zie|le'],['der','P;i;lz','Pil|ze'],['das','T;ie;r','Tie|re'],['das','L;ie;d','Lie|der'],['der','Br;ie;f','Brie|fe'],['der','D;ie;b','Die|be'],['der','R;i;ng','Rin|ge'],
+ ['er','f;i;lmt','fil|men'],['sie','kr;ie;cht','krie|chen'],['es','st;i;nkt','stin|ken'],['er','spaz;ie;rt','spa|zie|ren'],['sie','fl;ie;ht','flie|hen'],['es','vers;i;nkt','ver|sin|ken'],['er','zw;i;ngt','zwin|gen'],['sie','b;ie;gt','bie|gen'],['er','sch;ie;bt','schie|ben'],['sie','w;i;nkt','win|ken'],['es','fl;ie;gt','flie|gen'],['er','s;i;ngt','sin|gen']];
+T({id:'iei',g:'rs',i:'🦒',n:'ie oder i?',ex:'Spiel – Spie-le · Kind – Kin-der',
+ erkl:[
+  {bild:'<div class="ex">Sp<b class="hl">ie</b>l → '+syl('Spie|le')+'</div><div class="ex">K<b class="hl">i</b>nd → '+syl('Kin|der')+'</div>',
+   text:'<p>Hörst du ein <b>langes i</b>? Dann schreibst du meistens <b>ie</b>: Spiel.</p><p>Hörst du ein <b>kurzes i</b>? Dann schreibst du <b>i</b>: Kind.</p>'},
+  {bild:'<div class="ex">er f<b class="hl">i</b>lmt → '+syl('fil|men')+'</div>',
+   text:'<p>Du hörst es nicht genau? <b>Schwinge weiter!</b></p><p>Bei Nomen: Bilde die <b>Mehrzahl</b>: das Spiel → die Spie-le.</p><p>Bei Verben: Bilde die <b>Grundform</b>: er filmt → fil-men.</p><p>Offene Silbe → lang → <b>ie</b>. Geschlossene Silbe → kurz → <b>i</b>.</p>'}],
+ merk:['Langes i → meistens <b>ie</b>: Spiel, Tier, tief, viel.','Kurzes i → <b>i</b>: Kind, Film, Pilz.','Weiterschwingen: Spiel → Spie-le (lang), Kind → Kin-der (kurz), er filmt → fil-men (kurz).'],
+ build(){const L=[];
+  IED.forEach(([art,g,sw])=>{const [p,a,po]=g.split(';'),full=p+a+po,isV=!['der','die','das'].includes(art),long=a==='ie';
+   L.push(W('ie oder i? Schwinge weiter.',`${art} ${p}__${po}`,['ie','i'],a,isV?'Bilde die Grundform und schwinge: Ist die Silbe offen und das i lang? Dann ie.':'Bilde die Mehrzahl und schwinge: Ist die Silbe offen und das i lang? Dann ie.',`${art} ${full} – ${dash(sw)} – ${long?'lang':'kurz'}`));
+   L.push(S_(isV?'Schwinge weiter mit der Grundform.':'Schwinge weiter: Schreibe die Mehrzahl.',isV?`${art} ${full} → __`:`${art} ${full} → die __`,flat(sw),isV?'Wie heißt das Verb in der Grundform? Was machst du? Ich …':'Wie heißt es, wenn es viele sind? Nomen schreibt man groß.',isV?`${art} ${full} → ${flat(sw)}`:`die ${flat(sw)}`));});
+  ['tief','schief','viel'].forEach(w=>L.push(W(`Warum schreibt man „${w}“ mit ie?`,`<span class="big">${w}</span>`,['Ich höre ein langes i.','Ich höre ein kurzes i.'],'Ich höre ein langes i.','Sprich das Wort langsam. Wie klingt das i?',`${w}: Ich höre ein langes i. Darum ie.`)));
+  return L;}});
+
+/* ===== Doppelkonsonanten ===== */
+const DKD=['er hat gebru;mm;t;m/mm;brum|men','sie hat gerei;m;t;m/mm;rei|men','er ist gerei;s;t;s/ss;rei|sen','sie hat gefa;ss;t;s/ss;fas|sen','er hat geho;ff;t;f/ff;hof|fen','sie hat gestrei;f;t;f/ff;strei|fen','sie hat gespe;rr;t;r/rr;sper|ren','er hat gesta;rr;t;r/rr;star|ren',
+ 'es hat gespü;r;t;r/rr;spü|ren','er hat gespü;l;t;l/ll;spü|len','sie hat geknü;ll;t;l/ll;knül|len','es ist gero;ll;t;l/ll;rol|len','sie hat gepla;n;t;n/nn;pla|nen','es hat getre;nn;t;n/nn;tren|nen','er hat verdie;n;t;n/nn;ver|die|nen','es hat gekle;mm;t;m/mm;klem|men',
+ 'es hat gepa;ss;t;s/ss;pas|sen','er hat gestau;n;t;n/nn;stau|nen','sie hat geho;l;t;l/ll;ho|len','er ist gera;nn;t;n/nn;ren|nen','es ist verbra;nn;t;n/nn;bren|nen','sie hat gebe;ll;t;l/ll;bel|len','er hat gebrü;ll;t;l/ll;brül|len','es hat geträu;m;t;m/mm;träu|men',
+ 'es hat gekna;ll;t;l/ll;knal|len','sie hat gefü;ll;t;l/ll;fül|len','es hat geho;ff;t;f/ff;hof|fen','es su;mm;t;m/mm;sum|men','er tri;ff;t;f/ff;tref|fen','sie scha;ff;t;f/ff;schaf|fen','er ru;f;t;f/ff;ru|fen','er ke;nn;t;n/nn;ken|nen'];
+T({id:'doppel',g:'rs',i:'👯',n:'Doppelte Mitlaute (mm, ll, ss …)',ex:'er hat gebrummt – brum-men',
+ erkl:[
+  {bild:'<div class="ex">er hat gebru<b class="hl">mm</b>t → '+syl('brum|men')+'</div>',
+   text:'<p>Bei Wörtern wie <b>gebrummt</b> hörst du nicht, ob der Mitlaut doppelt ist.</p><p><b>Schwinge weiter</b> mit der Grundform: brum – men.</p>'},
+  {bild:'<div class="ex">bru<b class="hl">m</b> – <b class="hl">m</b>en</div>',
+   text:'<p>Hörst du den Mitlaut am <b>Ende der 1. Silbe</b> und am <b>Anfang der 2. Silbe</b>? Dann schreibst du ihn <b>doppelt</b>: brum-men → mm.</p><p>Der Vokal davor klingt dann <b>kurz</b>.</p>'},
+  {bild:'<div class="ex">sie hat gerei<b class="hl">m</b>t → '+syl('rei|men')+'</div>',
+   text:'<p>Ist die 1. Silbe <b>offen</b> und der Vokal <b>lang</b>, schreibst du nur <b>einen</b> Mitlaut: rei-men → gereimt.</p>'}],
+ merk:['Weiterschwingen mit der Grundform: gebrummt → brum-men.','Mitlaut an beiden Silben → <b>doppelt</b>: mm, ll, nn, ss, ff, rr, tt.','Vokal kurz → doppelt. Vokal lang → einfach: gereimt → rei-men.'],
+ build(){const L=[];
+  DKD.forEach(e=>{const [p,a,po,o,g]=e.split(';'),full=p+a+po,dbl=a.length===2;
+   L.push(W(`Setze ein: ${o.replace('/',' oder ')}? Schwinge weiter.`,`${p}__${po}`,o.split('/'),a,'Bilde die Grundform und schwinge. Hörst du den Mitlaut am Ende der 1. Silbe und am Anfang der 2. Silbe? Dann doppelt.',`${full} – ${dash(g)}`));
+   L.push(S_('Schwinge weiter mit der Grundform.',`${full} → __`,flat(g),'Wie heißt das Verb in der Grundform? Was macht er oder sie? Ich …',`${full} → ${flat(g)}`));
+   L.push(W(`Klingt der Vokal vor dem ${a[0]} lang oder kurz?`,`<span class="big">${full}</span>`,['lang ▬','kurz •'],dbl?'kurz •':'lang ▬','Schwinge die Grundform. Ist die 1. Silbe offen? Dann ist der Vokal lang.',`${dash(g)}: ${dbl?'kurz – darum doppelt':'lang – darum nur ein Mitlaut'}`));});
+  return L;}});
+
+/* ===== ck und tz ===== */
+const CKD=['sie hat gelo;ck;t;k/ck;lo|cken','er hat gequa;k;t;k/ck;qua|ken','es hat gepa;ck;t;k/ck;pa|cken','sie hat gequie;k;t;k/ck;quie|ken','er hat geni;ck;t;k/ck;ni|cken','es hat gedrü;ck;t;k/ck;drü|cken','er hat gewin;k;t;k/ck;win|ken','er hat geschau;k;elt;k/ck;schau|keln',
+ 'es hat geschme;ck;t;k/ck;schme|cken','er hat ein Buch verpa;ck;t;k/ck;ver|pa|cken','Er hat Himbeeren gepflü;ck;t;k/ck;pflü|cken','Er hat seine Finger abgele;ck;t;k/ck;ab|le|cken','Wer ba;ck;t den Kuchen?;k/ck;ba|cken','sie hat gestär;k;t;k/ck;stär|ken',
+ 'sie hat gestü;tz;t;z/tz;stüt|zen','er hat geschma;tz;t;z/tz;schmat|zen','es ist gerei;z;t;z/tz;rei|zen','sie hat gehei;z;t;z/tz;hei|zen','er hat beschü;tz;t;z/tz;be|schüt|zen','es hat gekra;tz;t;z/tz;krat|zen','Er hat eine Schale benu;tz;t;z/tz;be|nut|zen',
+ 'Er hat viele Beeren verpu;tz;t;z/tz;ver|put|zen','er hat getan;z;t;z/tz;tan|zen','es hat geschmer;z;t;z/tz;schmer|zen','sie hat geschwi;tz;t;z/tz;schwit|zen','er hat abgespri;tz;t;z/tz;ab|sprit|zen','es hat gebli;tz;t;z/tz;blit|zen'];
+T({id:'cktz',g:'rs',i:'🐊',n:'ck und tz',ex:'lecken, kratzen – aber: quaken, heizen',
+ erkl:[
+  {bild:'<div class="ex">le<b class="hl">ck</b>en · kra<b class="hl">tz</b>en</div>',
+   text:'<p>Nach einem <b>kurzen</b> Vokal schreibst du <b>ck</b> statt kk und <b>tz</b> statt zz: lecken, kratzen.</p>'},
+  {bild:'<div class="ex">qua<b class="hl">k</b>en · hei<b class="hl">z</b>en · win<b class="hl">k</b>en · tan<b class="hl">z</b>en</div>',
+   text:'<p>Nach einem <b>langen</b> Vokal, nach <b>ei, au, eu</b> und nach <b>l, n, r</b> schreibst du nur <b>k</b> oder <b>z</b>.</p><div class="erkl-merk">Nach l, n, r – das merke ja – steht nie tz und nie ck!</div>'},
+  {bild:'<div class="ex">gepa<b class="hl">ck</b>t → '+syl('pa|cken')+'</div>',
+   text:'<p>Bei Wörtern wie <b>gepackt</b> hilft wieder: <b>Weiterschwingen</b> mit der Grundform: pa-cken → Vokal kurz → <b>ck</b>.</p>'}],
+ merk:['Kurzer Vokal → <b>ck</b> und <b>tz</b>: lecken, kratzen.','Langer Vokal, ei, au, eu → <b>k</b> und <b>z</b>: quaken, heizen, schaukeln.','Nach l, n, r steht nie tz und nie ck: winken, tanzen, stärken.'],
+ build(){const L=[];
+  CKD.forEach(e=>{const f=e.split(';');if(f.length<5)return;const [p,a,po,o,g]=f,full=p+a+po;
+   L.push(W(`Setze ein: ${o.replace('/',' oder ')}? Schwinge weiter.`,`${p}__${po}`,o.split('/'),a,'Schwinge die Grundform. Klingt der Vokal davor kurz? Dann ck oder tz. Lang, oder steht ei, au, l, n, r davor? Dann k oder z.',`${full} – ${dash(g)}`));
+   if(!/[A-Z]|\?/.test(p+po))L.push(S_('Schwinge weiter mit der Grundform.',`${full} → __`,flat(g),'Wie heißt das Verb in der Grundform? Ich …',`${full} → ${flat(g)}`));});
+  return L;}});
+
+/* ===== Präteritum weiterschwingen (b/p, d/t, g/k) ===== */
+const AVD=['sie beu;g;te;k/g;beu|gen','er fol;g;te;k/g;fol|gen','sie gei;g;te;k/g;gei|gen','es kla;g;te;k/g;kla|gen','er mer;k;te;k/g;mer|ken','Kari sa;g;te;k/g;sa|gen','er le;g;te;k/g;le|gen','sie bewe;g;te;k/g;be|we|gen','es zei;g;te;k/g;zei|gen','sie sie;g;te;k/g;sie|gen','er len;k;te;k/g;len|ken','sie par;k;te;k/g;par|ken',
+ 'es to;b;te;p/b;to|ben','sie we;b;te;p/b;we|ben','es be;b;te;p/b;be|ben','sie tra;b;te;p/b;tra|ben','er pie;p;te;p/b;pie|pen','es hu;p;te;p/b;hu|pen','sie lo;b;te;p/b;lo|ben','er pro;b;te;p/b;pro|ben','es erle;b;te;p/b;er|le|ben','er le;b;te;p/b;le|ben','Bu erlau;b;te;p/b;er|lau|ben','er schrau;b;te;p/b;schrau|ben','sie kle;b;te;p/b;kle|ben','er lie;b;te;p/b;lie|ben',
+ 'sie la;g;;k/g;wir la|gen','er schlu;g;;k/g;wir schlu|gen','sie erschra;k;;k/g;wir er|schra|ken','er ertru;g;;k/g;wir er|tru|gen','sie stie;g;;k/g;wir stie|gen','er tru;g;;k/g;wir tru|gen','es schwie;g;;k/g;wir schwie|gen','er bo;g;;k/g;wir bo|gen','er flo;g;;k/g;wir flo|gen','er zo;g;;k/g;wir zo|gen',
+ 'es gestan;d;;t/d;wir ge|stan|den','sie ba;t;;t/d;wir ba|ten','er verban;d;;t/d;wir ver|ban|den','es tra;t;;t/d;wir tra|ten','sie ban;d;;t/d;wir ban|den','er stan;d;;t/d;wir stan|den','er verschwan;d;;t/d;wir ver|schwan|den','er fan;d;;t/d;wir fan|den',
+ 'sie scho;b;;p/b;wir scho|ben','er blie;b;;p/b;wir blie|ben','sie ga;b;;p/b;wir ga|ben','er ho;b;;p/b;wir ho|ben','er schrie;b;;p/b;wir schrie|ben','er lu;d; ein;t/d;wir lu|den ein'];
+T({id:'auslaut',g:'rs',i:'🎵',n:'Präteritum weiterschwingen (b/p, d/t, g/k)',ex:'sie sagte – sa-gen · er trug – wir tru-gen',
+ erkl:[
+  {bild:'<div class="ex">sie sa<b class="hl">g</b>te – klingt wie „sakte“?</div>',
+   text:'<p>Vor <b>t</b> oder am <b>Wortende</b> klingen <b>b, d, g</b> oft wie <b>p, t, k</b>. Hören allein hilft hier nicht!</p>'},
+  {bild:'<div class="ex">sie sa<b class="hl">g</b>te → '+syl('sa|gen')+'</div><div class="ex">es to<b class="hl">b</b>te → '+syl('to|ben')+'</div>',
+   text:'<p>Bei Verben mit <b>-te</b>: Schwinge weiter mit der <b>Grundform</b>: sie sagte → sa-gen → <b>g</b>.</p>'},
+  {bild:'<div class="ex">er tru<b class="hl">g</b> → wir '+syl('tru|gen')+'</div><div class="ex">er stan<b class="hl">d</b> → wir '+syl('stan|den')+'</div>',
+   text:'<p>Bei Verben wie <b>er trug</b>: Schwinge weiter mit der <b>wir-Form</b>: er trug → wir tru-gen → <b>g</b>.</p>'}],
+ merk:['b, d, g klingen am Ende oder vor t wie p, t, k → <b>weiterschwingen</b>!','-te-Verben → Grundform: sie sagte → sa-<b>g</b>en, es tobte → to-<b>b</b>en.','er trug → wir-Form: wir tru-<b>g</b>en · er stand → wir stan-<b>d</b>en.'],
+ build(){const L=[];
+  AVD.forEach(e=>{const [p,a,po,o,g]=e.split(';'),full=p+a+po,wir=g.startsWith('wir ');
+   L.push(W(`Setze ein: ${o.replace('/',' oder ')}? Schwinge weiter.`,`${p}__${po}`,o.split('/'),a,wir?'Schwinge weiter mit der wir-Form: wir …':'Schwinge weiter mit der Grundform. Hörst du jetzt b, d, g oder p, t, k?',`${full} – ${dash(g)}`));
+   if(wir){const gw=flat(g).slice(4).split(' ');L.push(S_('Schwinge weiter mit der wir-Form.',`${full} → wir __${gw.length>1?' '+gw.slice(1).join(' '):''}`,gw[0],'Wie heißt es bei wir? Gestern …',`${full} → wir ${gw.join(' ')}`));}
+   else L.push(S_('Schwinge weiter mit der Grundform.',`${full} → __`,flat(g),'Wie heißt das Verb in der Grundform? Ich …',`${full} → ${flat(g)}`));});
+  [['Steffen befrakte gestern seine Großeltern.',{befrakte:'befragte'},'befragte → fra-gen → g'],['Opa schluk ihm vor, das Gespräch aufzunehmen.',{schluk:'schlug'},'schlug → wir schlu-gen → g'],['Steffen fant die Idee sehr gut.',{fant:'fand'},'fand → wir fan-den → d'],['Später schriep Steffen Stichworte auf.',{schriep:'schrieb'},'schrieb → wir schrie-ben → b'],
+   ['Kari vertratt sich die Füße.',{vertratt:'vertrat'},'vertrat → wir ver-tra-ten → Vokal lang → nur ein t'],['Nun konte er wieder besser denken.',{konte:'konnte'},'konnte → kön-nen → nn']]
+   .forEach(([q,f,ok])=>L.push(TP(FEHLER_INS,q,f,'Schwinge die Verben weiter: mit der Grundform oder mit der wir-Form.',ok)));
+  return L;}});
+
+/* ===== Nomen weiterschwingen ===== */
+const NWD=['das Lan;d;;t/d;die Län|der','das Fahrra;d;;t/d;die Fahr|rä|der','das Fel;d;;t/d;die Fel|der','der Urlau;b;;p/b;die Ur|lau|be','das Kal;b;;p/b;die Käl|ber','der Geburtsta;g;;k/g;die Ge|burts|ta|ge','das Schi;ff;;f/ff;die Schif|fe','der Sto;ff;;f/ff;die Stof|fe','das Be;tt;;t/tt;die Bet|ten','der Pa;ss;;s/ss;die Päs|se',
+ 'der Zwer;g;;k/g;die Zwer|ge','der Kor;b;;p/b;die Kör|be','der Hun;d;;t/d;die Hun|de','der Ber;g;;k/g;die Ber|ge','der Wal;d;;t/d;die Wäl|der','das Klei;d;;t/d;die Klei|der','der Die;b;;p/b;die Die|be','der Ta;g;;k/g;die Ta|ge','der Zu;g;;k/g;die Zü|ge','das Bro;t;;t/d;die Bro|te','das Kin;d;;t/d;die Kin|der','der Ba;ll;;l/ll;die Bäl|le',
+ 'der Stau;b;sauger;p/b;stau|big','der Fel;d;hamster;t/d;die Fel|der','das Schwi;mm;bad;m/mm;schwim|men','das Schlo;ss;tor;s/ss;die Schlös|ser','der Par;k;platz;k/g;par|ken','der Bla;tt;salat;t/tt;die Blät|ter','das Flu;ss;ufer;s/ss;die Flüs|se','die San;d;uhr;t/d;san|dig','die Ansich;t;skarte;t/d;die An|sich|ten',
+ 'die Boo;t;stour;t/d;die Boo|te','das Ausflu;g;sziel;k/g;die Aus|flü|ge','die Urlau;b;szeit;p/b;die Ur|lau|be','das Rau;b;tier;p/b;rau|ben','der We;g;weiser;k/g;die We|ge','der Wal;d;weg;t/d;die Wäl|der','die Re;nn;bahn;n/nn;ren|nen','der Schne;ll;zug;l/ll;schnel|ler','das Dreie;ck;stuch;k/ck;die Drei|e|cke',
+ 'der Schi;ff;sanker;f/ff;die Schif|fe','das Arbei;t;sblatt;t/d;ar|bei|ten','die Auftri;tt;szeit;t/tt;die Auf|trit|te','der Sonnta;g;sausflug;k/g;die Sonn|ta|ge','die Eintri;tt;skarte;t/tt;die Ein|trit|te','die Zu;g;brücke;k/g;die Zü|ge','der Schlo;ss;eingang;s/ss;die Schlös|ser','die Sto;ck;ente;k/ck;die Stö|cke','der Bur;g;graben;k/g;die Bur|gen','die Schwi;mm;pflanze;m/mm;schwim|men','der Geschma;ck;stest;k/ck;die Ge|schmä|cker'];
+T({id:'nomschwing',g:'rs',i:'🏰',n:'Nomen weiterschwingen',ex:'das Land – die Län-der · Staubsauger – stau-big',
+ erkl:[
+  {bild:'<div class="ex">das Lan<b class="hl">d</b> → die '+syl('Län|der')+'</div><div class="ex">das Be<b class="hl">tt</b> → die '+syl('Bet|ten')+'</div>',
+   text:'<p>Auch bei <b>Nomen</b> hilft Weiterschwingen. Bilde die <b>Mehrzahl</b>: das Land → die Län-der → <b>d</b>.</p><p>Das hilft auch bei doppelten Mitlauten: das Bett → die Bet-ten → <b>tt</b>.</p>'},
+  {bild:'<div class="ex">Stau<b class="hl">b</b>|sauger → Staub → '+syl('stau|big')+'</div>',
+   text:'<p>Bei <b>zusammengesetzten Wörtern</b>: Zerlege das Wort zuerst: Staubsauger = Staub + Sauger.</p><p>Dann schwinge das <b>erste Wort</b> weiter: stau-big → <b>b</b>.</p>'}],
+ merk:['Nomen: Mehrzahl bilden: das Land → die Län-<b>d</b>er, das Bett → die Be<b>tt</b>en.','Zusammengesetzte Wörter: erst zerlegen, dann weiterschwingen: Staub|sauger → stau-<b>b</b>ig.'],
+ build(){const L=[];
+  NWD.forEach(e=>{const [p,a,po,o,g]=e.split(';'),full=p+a+po,comp=!!po;
+   L.push(W(`Setze ein: ${o.replace('/',' oder ')}? Schwinge weiter.`,`${p}__${po}`,o.split('/'),a,comp?'Zerlege das Wort. Schwinge das erste Wort weiter, zum Beispiel mit der Mehrzahl.':'Bilde die Mehrzahl und schwinge: die …',`${full} – ${dash(g)}`));
+   if(!comp){const pl=flat(g).slice(4);L.push(S_('Schwinge weiter: Schreibe die Mehrzahl.',`${full} → die __`,pl,'Wie heißt es, wenn es viele sind? Nomen schreibt man groß.',`${full} → die ${pl}`));}});
+  [['Bu steikt in den aufzuk.',{steikt:'steigt',aufzuk:'Aufzug'},'steigt → stei-gen · Aufzug → Auf-zü-ge, Nomen groß'],['Im letzten Stokwerk hat er eine tole aussicht.',{Stokwerk:'Stockwerk',tole:'tolle',aussicht:'Aussicht'},'Stockwerk → Stö-cke · tolle → tol-le · Aussicht ist ein Nomen'],
+   ['Bu hat sich die federn gekemt.',{federn:'Federn',gekemt:'gekämmt'},'Federn ist ein Nomen · gekämmt → käm-men'],['Kari hat etwas Neidisch gegukt.',{Neidisch:'neidisch',gegukt:'geguckt'},'neidisch ist kein Nomen · geguckt → gu-cken']]
+   .forEach(([q,f,ok])=>L.push(TP(FEHLER2_INS,q,f,'Prüfe jedes Wort: Groß oder klein? Weiterschwingen hilft bei den Buchstaben.',ok)));
+  return L;}});
+
+/* ===== Merkwörter ===== */
+const MWD=['die S;ä;ge;ä/e','die Tr;ä;ne;ä/e','der Sch;ä;del;ä/e','der M;ä;rz;ä/e','der K;ä;se;ä/e','das M;ä;dchen;ä/e','n;ä;mlich;ä/e','der ;V;ogel;V/F','die ;V;ase;V/W','der ;V;ater;V/F','das Pul;v;er;v/w','o;v;al;v/w','der Pullo;v;er;v/w',';v;iele;v/f',';v;orn;v/f',
+ 'der H;ai;;ai/ei','der M;ai;;ai/ei','der M;ai;s;ai/ei','der L;ai;b;ai/ei','die W;ai;se;ai/ei','der ;I;gel;I/Ie','die F;i;bel;i/ie','die K;i;wi;i/ie','der L;i;ter;i/ie','die L;i;nie;i/ie','der T;i;ger;i/ie','f;eh;len;eh/e','f;üh;len;üh/ü','das H;uh;n;uh/u','der St;uh;l;uh/u','die Z;ah;l;ah/a','w;oh;nen;oh/o','der F;eh;ler;eh/e','die ;Uh;r;Uh/U',
+ 'das B;oo;t;oo/o','der Kl;ee;;ee/e','der S;ee;;ee/e','die H;aa;re;aa/a','das M;oo;s;oo/o','der T;ee;;ee/e','das M;ee;r;ee/e','der Z;oo;;oo/o'];
+T({id:'merkw',g:'rs',i:'🔍',n:'Merkwörter',ex:'Säge, Vogel, Mai, Igel, Huhn, Boot',
+ erkl:[
+  {bild:'<div class="ex">S<b class="hl">ä</b>ge · <b class="hl">V</b>ogel · M<b class="hl">ai</b> · <b class="hl">I</b>gel · H<b class="hl">uh</b>n · B<b class="hl">oo</b>t</div>',
+   text:'<p>Manche Wörter kannst du <b>nicht</b> schwingen und nicht ableiten. Sie haben eine <b>Aufpass-Stelle</b>.</p><p>Diese Wörter heißen <b>Merkwörter</b>. Du musst sie dir merken.</p>'},
+  {bild:'<table class="tab"><tr><td>ä</td><td>Säge, Käse, März</td></tr><tr><td>v</td><td>Vogel, viel, vor</td></tr><tr><td>ai</td><td>Mai, Hai, Mais</td></tr><tr><td>i (lang)</td><td>Igel, Kiwi, Tiger</td></tr><tr><td>h</td><td>fehlen, Huhn, Zahl</td></tr><tr><td>aa, ee, oo</td><td>Haare, See, Boot</td></tr></table>',
+   text:'<p>Das sind die Aufpass-Stellen: <b>ä</b>, <b>v</b>, <b>ai</b>, <b>i</b> (langes i ohne e), <b>Dehnungs-h</b> und <b>aa, ee, oo</b>.</p>'},
+  {bild:'<div class="ex">👀 anschauen → 🧠 merken → 🙈 zudecken → ✏️ schreiben → ✅ vergleichen</div>',
+   text:'<p>So übst du Merkwörter: <b>Anschauen – merken – zudecken – aufschreiben – vergleichen.</b></p>'}],
+ merk:['<b>ä</b>: Säge, Träne, Käse, März, Mädchen, nämlich','<b>v</b>: Vogel, Vater, viel, vor, vorn, Vase, Pullover','<b>ai</b>: Mai, Hai, Mais, Laib, Waise','<b>langes i ohne e</b>: Igel, Kiwi, Tiger, Liter, Fibel','<b>Dehnungs-h</b>: fehlen, fühlen, Huhn, Stuhl, Zahl, wohnen, Uhr','<b>aa, ee, oo</b>: Haare, See, Tee, Meer, Boot, Zoo, Moos'],
+ build(){const L=[];
+  MWD.forEach(e=>{const [p,a,po,o]=e.split(';'),full=p+a+po,word=full.replace(/^(der|die|das) /,'');
+   L.push(W('Welche Schreibweise ist richtig?',`${p}__${po}`,o.split('/'),a,'Das ist ein Merkwort. Schau im Merken nach.',full));
+   L.push(S_('Merkwort: Anschauen, merken – dann aufschreiben.',`<span class="big">${full}</span>`,word,'Schau dir die Aufpass-Stelle genau an.',full,{blitz:true,pre:full.slice(0,full.length-word.length)}));});
+  return L;}});
+
+/* ===== Fehler finden (alle Themen) ===== */
+T({id:'fehler',g:'al',i:'🕵️',n:'Fehler finden und verbessern',ex:'Sätze aus allen Themen',mix:t=>t.k==='t',
+ merk:null,erkl:null,build(){return[];}});
+T({id:'mix',g:'al',i:'🎲',n:'Alles gemischt',ex:'Aufgaben aus allen Themen',mix:()=>true,merk:null,erkl:null,build(){return[];}});
+
+/* =====================================================================
+   App-Rahmen
+   ===================================================================== */
+TH.forEach(t=>{t.tasks=t.build();t.tasks.forEach((x,i)=>{x.th=t.id;x.key=t.id+':'+x.k+':'+(typeof x.q==='string'?x.q:'')+':'+[].concat(x.a).join(',')+':'+i;});});
+const THM={};TH.forEach(t=>THM[t.id]=t);
+const KEY='deutschprofi.v1';
+let S={goal:10,done:0,stars:0,shots:10,wr:{},sc:{},wf:1};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+const NW=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn','zwanzig'];
+function plain(h){const d=document.createElement('div');d.innerHTML=h;return (d.textContent||'').replace(/\s+/g,' ').trim();}
+function say(t){try{speechSynthesis.cancel();
+  t=plain(String(t)).replace(/__+/g,' Lücke ').replace(/▬/g,'').replace(/•/g,'').replace(/\b([Ll])ies\b/g,'$1iehs')
+   .replace(/(?<![\d.,])(\d+)\.(?!\d)/g,(x,n)=>(+n<=20?NW[+n]:n)+' ').replace(/\b4b\b/g,'vier b').replace(/\b4a\b/g,'vier a')
+   .replace(/[\p{Extended_Pictographic}️✓✗➜▶◀→]/gu,', ').replace(/–/g,',').replace(/…/g,',').replace(/„|“/g,'').replace(/ - /g,', ');
+  const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=0.85;
+  const v=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().indexOf('de')===0)[0];if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+function hush(){try{speechSynthesis.cancel();}catch(e){}}
+let AC=null;
+function tone(f,t0,d,type){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(0.22,AC.currentTime+t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+t0+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+0.05);}catch(e){}}
+function boing(){tone(320,0,.15,'triangle');}
+function sound(k){if(k==='ok'){tone(660,0,.18);tone(880,.15,.25);tone(1100,.3,.35);}else if(k==='step'){tone(700,0,.12);tone(950,.1,.18);}else if(k==='no')tone(220,0,.35,'triangle');}
+const COLORS=['#E63946','#1D7FD8','#2A9D4B','#F28C28','#8E44AD','#D6338A','#0FA3A3'];
+function confetti(){for(let i=0;i<45;i++){const c=document.createElement('div');c.className='confetti';c.style.left=rnd(0,100)+'vw';c.style.background=pick(COLORS);c.style.animationDuration=rnd(1.8,3.2)+'s';c.style.animationDelay=rnd(0,.6)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4200);}}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);}
+function shakeEl(e){if(!e)return;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),450);}
+const gcol=g=>GROUPS.find(x=>x.id===g).c;
+
+/* ---------- Startseite ---------- */
+(function(){const box=$('#groups');
+  GROUPS.forEach(g=>{const d=document.createElement('div');d.className='grp';d.style.setProperty('--c',g.c);d.innerHTML=`<h2><i></i>${g.n}</h2><div class="tgrid"></div>`;
+   TH.filter(t=>t.g===g.id).forEach(t=>{const b=document.createElement('button');b.className='tcard';b.dataset.t=t.id;b.style.setProperty('--c',g.c);
+    b.innerHTML=`<span class="ic">${t.i}</span><span class="tx"><span>${t.n}</span><small>${t.ex}</small><span class="st" data-st="${t.id}"></span></span>`;
+    b.onclick=()=>openTheme(t.id);d.querySelector('.tgrid').appendChild(b);});
+   box.appendChild(d);});})();
+function refreshStart(){const rest=Math.max(0,S.goal-S.done);const g=$('#gameBtn');g.classList.toggle('locked',rest>0);g.textContent=(rest>0?'🔒':'🎯')+' Gummi-Schleuder';
+  $('#startProgress').textContent=rest>0?`Noch ${rest} Stern${rest===1?'':'e'} bis zur Gummi-Schleuder ⭐`:'Die Gummi-Schleuder ist frei! 🎉';
+  document.querySelectorAll('[data-st]').forEach(e=>{const n=S.sc[e.dataset.st]||0;e.textContent=n?'⭐ '+n:'';});}
+$('#gameBtn').onclick=()=>{if(S.done>=S.goal)openSling(true);else{say(`Sammle noch ${S.goal-S.done} Sterne. Dann darfst du schießen.`);shakeEl($('#gameBtn'));}};
+function enabled(t){const c=document.querySelector(`.tcard[data-t="${t.id}"]`);return !(c&&c.classList.contains('uw-aus'));}
+
+/* ---------- Merken ---------- */
+function openMerk(ids){const L=$('#merkList');L.innerHTML='';
+  ids.forEach(id=>{const t=THM[id];if(!t.merk)return;const c=gcol(t.g);
+   if(ids.length>1){const h=document.createElement('div');h.className='merkh';h.style.setProperty('--c',c);h.innerHTML=`<b>${t.i} ${t.n}</b>`;L.appendChild(h);}
+   t.merk.forEach(m=>{const d=document.createElement('div');d.className='merk';d.style.setProperty('--c',c);d.innerHTML=m;d.onclick=()=>say(m);L.appendChild(d);});});
+  $('#merkOv').classList.add('on');$('#merkOv .card').scrollTop=0;}
+$('#merkAll').onclick=()=>openMerk(TH.filter(t=>t.merk&&enabled(t)).map(t=>t.id));
+$('#merkClose').onclick=()=>{$('#merkOv').classList.remove('on');hush();};
+
+/* ---------- Einstellungen ---------- */
+function segSet(id,get,set){const upd=()=>document.querySelectorAll(id+' button').forEach(b=>b.classList.toggle('sel',b.dataset.v===String(get())));document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{set(b.dataset.v);save();upd();});return upd;}
+const upds=[segSet('#goalSeg',()=>S.goal,v=>S.goal=+v),segSet('#shotSeg',()=>S.shots,v=>S.shots=+v),segSet('#wrSeg',()=>S.wf,v=>S.wf=+v)];
+$('#setBtn').onclick=()=>{upds.forEach(u=>u());$('#setOv').classList.add('on');};
+$('#setClose').onclick=()=>{$('#setOv').classList.remove('on');refreshStart();};
+$('#unlockBtn').onclick=()=>{S.done=Math.max(S.done,S.goal);save();$('#setOv').classList.remove('on');refreshStart();};
+$('#resetDone').onclick=()=>{S.done=0;S.stars=0;S.sc={};S.wr={};save();refreshStart();};
+
+/* ---------- Aufgaben ---------- */
+let THEME=null,M=null,locked=false,recent=[];
+function erklOpts(t,fertig){return{titel:t.i+' '+t.n,seiten:t.erkl,fertig};}
+function openTheme(id){THEME=THM[id];recent=[];show('task');
+  if(THEME.erkl&&window.Erklaerung)Erklaerung.auto('Deutsch-Profi',id,erklOpts(THEME,()=>{newTask();}));else newTask();
+}
+function pool(){if(!THEME.mix)return THEME.tasks;let p=[];TH.forEach(t=>{if(!t.mix&&enabled(t))p=p.concat(t.tasks.filter(THEME.mix));});return p.length?p:TH.filter(t=>!t.mix).flatMap(t=>t.tasks.filter(THEME.mix));}
+function pickTask(){const P=pool();const cand=P.length>8?P.filter(x=>!recent.includes(x.key)):P;
+  const wt=x=>(x.k==='s'?S.wf:1)*(1+2*Math.min(3,S.wr[x.key]||0));
+  let sum=0;cand.forEach(x=>sum+=wt(x));let r=Math.random()*sum;for(const x of cand){r-=wt(x);if(r<=0)return x;}return cand[cand.length-1];}
+function setInstr(t){$('#instr').textContent=t;}
+function feedback(t,cls){const f=$('#feedback');f.innerHTML=t;f.className='feedback '+(cls||'');}
+function hideFb(){$('#feedback').className='feedback';}
+function updStars(){const r=Math.max(0,S.goal-S.done);$('#stars').textContent='⭐ '+S.stars+'   🎯 '+(r?'noch '+r:'frei!');}
+function setCtrl(btns){const c=$('#ctrl');c.innerHTML='';btns.forEach(b=>{const e=document.createElement('button');e.className=b.cls||'tool';e.textContent=b.t;e.onclick=b.fn;c.appendChild(e);});}
+function stdCtrl(){setCtrl([{t:'💡 Hilfe',fn:help},{t:'📖 Merken',fn:()=>openMerk([M.th])}]);}
+function help(){if(locked||!M)return;if(window.LernLog)LernLog.hilfe();feedback('💡 '+M.tip,'sol');}
+function gapHtml(q,inner,cls){return q.replace('__',`<span class="gap ${cls||''}" id="gap">${inner||'&nbsp;'}</span>`);}
+
+function newTask(){locked=false;hideFb();M=Object.assign({},pickTask(),{tries:0,copy:false});
+  recent.push(M.key);if(recent.length>6)recent.shift();
+  const t=THM[M.th];const st=$('#strip');st.innerHTML='';
+  const ch=document.createElement('span');ch.className='chip';ch.style.setProperty('--c',gcol(t.g));ch.textContent=t.i+' '+t.n;st.appendChild(ch);
+  if(THEME.mix){const c2=document.createElement('span');c2.className='chip';c2.textContent=THEME.i+' '+THEME.n;st.insertBefore(c2,ch);}
+  if((S.wr[M.key]||0)>0){const c3=document.createElement('span');c3.className='chip rep';c3.textContent='🔁 Nochmal üben';st.appendChild(c3);}
+  setInstr(M.ins);updStars();stdCtrl();
+  ({w:renderW,s:renderS,t:renderT,b:renderB})[M.k]();
+  if(window.LernLog)LernLog.start(t.n,plain(String(M.q).replace('__','['+[].concat(M.a).join(' ')+']'))+(M.k==='t'?' → '+Object.values(M.fix).join(', '):''));
+  $('.tmain').scrollTop=0;}
+
+/* Gemeinsame Rückmeldungen */
+function wrongStep(tip,given){M.tries++;sound('no');S.wr[M.key]=Math.min(4,(S.wr[M.key]||0)+1);save();
+  if(window.LernLog)LernLog.fehler(given,tip);
+  feedback('🤔 '+tip,'try');
+  if(window.Denkpause)Denkpause.falsch(tip,M.tries);}
+function solved(okText){locked=true;
+  if(M.copy||M.tries>=2&&M.k==='w'){ // nicht selbst gelöst
+    if(window.LernLog)LernLog.fertig(false);sound('step');feedback('👍 '+(okText||''),'sol');nextBtn();return;}
+  if(M.tries>0&&window.Denkpause&&Denkpause.ersterVersuch()){if(window.LernLog)LernLog.fertig(true);sound('ok');
+    feedback('✓ '+okText+'<br><small>Beim nächsten Mal gleich beim 1. Versuch – dann gibt es einen Stern ⭐</small>','ok');nextBtn();return;}
+  if(window.LernLog)LernLog.fertig(true);
+  if(M.tries===0)S.wr[M.key]=Math.max(0,(S.wr[M.key]||0)-1);
+  S.done++;S.stars++;S.sc[THEME.id]=(S.sc[THEME.id]||0)+1;if(THEME.id!==M.th)S.sc[M.th]=(S.sc[M.th]||0)+1;save();updStars();
+  sound('ok');confetti();feedback('⭐ '+okText,'ok');nextBtn();}
+function nextBtn(){setCtrl([{t:'Weiter ➜',cls:'next',fn:next},{t:'📖 Merken',fn:()=>openMerk([M.th])}]);}
+function next(){if(S.done>=S.goal)showReward();else newTask();}
+
+/* --- w: auswählen --- */
+function renderW(){$('#qcard').innerHTML=gapHtml(M.q);const A=$('#answer');A.innerHTML='';
+  const wide=M.o.some(o=>o.length>8);
+  M.o.forEach(o=>{const b=document.createElement('button');b.className='opt'+(wide?' wide':'');b.textContent=o;b.onclick=()=>chooseW(o,b);A.appendChild(b);});}
+function chooseW(o,b){if(locked||b.classList.contains('no'))return;
+  if(o===M.a){b.classList.add('ok');const g=$('#gap');if(g){g.textContent=o.replace(/ [▬•]$/,'').replace(/^-(.*)-$/,'$1').replace(/^nichts$/,'');g.classList.add('ok');}solved(M.ok);return;}
+  b.classList.add('no');shakeEl(b);
+  if(M.tries>=1){M.tries++;if(window.LernLog)LernLog.fehler(o,M.tip);S.wr[M.key]=Math.min(4,(S.wr[M.key]||0)+1);save();sound('no');
+    [...$('#answer').children].forEach(x=>{if(x.textContent===M.a)x.classList.add('sol');});
+    const g=$('#gap');if(g){g.textContent=M.a.replace(/ [▬•]$/,'').replace(/^-(.*)-$/,'$1').replace(/^nichts$/,'');g.classList.add('sol');}
+    const t=M.tip+' Richtig ist: '+M.a+'.';
+    if(window.Denkpause)Denkpause.falsch(t,M.tries,{loesung:true});
+    locked=true;if(window.LernLog)LernLog.fertig(false);feedback('Richtig ist: <b>'+M.a+'</b>. '+M.ok,'sol');nextBtn();return;}
+  wrongStep(M.tip,o);}
+
+/* --- s: schreiben --- */
+function inputEl(ans){return `<input id="inp" class="inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:${Math.max(3,ans.length*0.75+1.2)}em">`;}
+function renderS(){const A=$('#answer');A.innerHTML='';
+  if(M.blitz&&!M.shown){$('#qcard').innerHTML=M.q;M.shown=true;
+    const b=document.createElement('button');b.className='check';b.textContent='🙈 Gemerkt! Jetzt zudecken';b.onclick=()=>renderS();A.appendChild(b);setInstr('Schau dir das Wort genau an. Merke dir die Aufpass-Stelle.');return;}
+  if(M.blitz)setInstr('Schreibe das Merkwort auf.');
+  $('#qcard').innerHTML=M.blitz?(M.pre||'')+inputEl(M.a):M.q.replace('__',inputEl(M.a));
+  const c=document.createElement('button');c.className='check';c.textContent='✓ Prüfen';c.onclick=checkS;A.appendChild(c);
+  const i=$('#inp');i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkS();}});setTimeout(()=>{try{i.focus();}catch(e){}},150);}
+function norm(x){return x.replace(/\s+/g,' ').trim();}
+function checkS(){if(locked)return;const i=$('#inp'),v=norm(i.value);if(!v){shakeEl(i);return;}
+  if(v===M.a){i.classList.remove('no');i.classList.add('ok');i.readOnly=true;solved(M.copy?'Gut abgeschrieben! '+M.ok:M.ok);return;}
+  i.classList.add('no');shakeEl(i);
+  let tip=M.tip;
+  if(v.toLowerCase()===M.a.toLowerCase())tip=M.a[0]===M.a[0].toUpperCase()&&M.a[0]!==M.a[0].toLowerCase()?'Fast! Groß oder klein? Nomen schreibt man groß.':'Fast! Groß oder klein? Verben und Adjektive schreibt man klein.';
+  if(M.tries>=1||M.copy){M.copy=true;M.tries++;S.wr[M.key]=Math.min(4,(S.wr[M.key]||0)+1);save();sound('no');if(window.LernLog)LernLog.fehler(v,tip);
+    feedback(`So schreibt man es: <b style="font-size:34px">${M.a}</b><br>Schreibe es richtig ab.`,'sol');
+    if(window.Denkpause)Denkpause.falsch(tip+' So schreibt man es: '+M.a+'. Schreibe es ab.',M.tries,{loesung:true});
+    i.value='';i.classList.remove('no');return;}
+  wrongStep(tip,v);i.select();}
+
+/* --- t: Fehler finden --- */
+function wordsOf(q){return q.split(' ').map(w=>{const m=w.match(/^(.*?)([.,!?:;“"]*)$/);return{w:m[1],p:m[2]};});}
+function renderT(){M.ws=wordsOf(M.q);M.found={};M.cur=null;
+  $('#qcard').innerHTML=M.ws.map((x,i)=>`<span class="wd" data-i="${i}">${x.w}</span>${x.p}`).join(' ');
+  $('#qcard').querySelectorAll('.wd').forEach(e=>e.onclick=()=>tapWord(+e.dataset.i,e));
+  $('#answer').innerHTML='';updT();}
+function nWrong(){return Object.keys(M.fix).length;}
+function updT(){const n=nWrong(),f=Object.keys(M.found).length;if(n>1)setInstr(M.ins+`  (${f} von ${n})`);}
+function tapWord(i,e){if(locked||M.cur!=null)return;const w=M.ws[i].w;
+  if(e.classList.contains('fixed')||e.classList.contains('found'))return;
+  if(M.fix[w]!==undefined&&!M.found[w]){e.classList.add('found');M.cur={i,w};sound('step');
+    $('#answer').innerHTML=`<div class="fixbox">Schreibe richtig: <s style="color:#E63946">${w}</s> → ${inputEl(M.fix[w])}</div>`;
+    const c=document.createElement('button');c.className='check';c.textContent='✓ Prüfen';c.onclick=checkT;$('#answer').appendChild(c);
+    const inp=$('#inp');inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();checkT();}});setTimeout(()=>{try{inp.focus();}catch(_){}},150);hideFb();return;}
+  e.classList.add('no');setTimeout(()=>e.classList.remove('no'),900);wrongStep('Dieses Wort ist richtig geschrieben. '+M.tip,w);}
+function checkT(){if(locked||!M.cur)return;const i=$('#inp'),v=norm(i.value),want=M.fix[M.cur.w];if(!v){shakeEl(i);return;}
+  if(v===want){const e=$('#qcard').querySelector(`.wd[data-i="${M.cur.i}"]`);e.textContent=want;e.classList.remove('found');e.classList.add('fixed');M.found[M.cur.w]=1;M.cur=null;$('#answer').innerHTML='';sound('step');updT();
+    if(Object.keys(M.found).length>=nWrong())solved(M.ok?'Richtig: '+M.ok:'Alles verbessert!');else feedback('👍 Gut! Finde noch '+(nWrong()-Object.keys(M.found).length)+'.','ok');return;}
+  i.classList.add('no');shakeEl(i);
+  let tip=M.tip;if(v.toLowerCase()===want.toLowerCase())tip='Fast! Groß oder klein? Mach die Artikelprobe.';
+  M.wt=(M.wt||0)+1;
+  if(M.wt>=2){M.copy=true;M.tries++;sound('no');if(window.LernLog)LernLog.fehler(v,tip);feedback(`So schreibt man es: <b style="font-size:34px">${want}</b><br>Schreibe es richtig ab.`,'sol');
+    if(window.Denkpause)Denkpause.falsch(tip+' So schreibt man es: '+want+'.',M.tries,{loesung:true});i.value='';i.classList.remove('no');return;}
+  wrongStep(tip,v);}
+
+/* --- b: Satz bauen --- */
+function renderB(){M.built=[];M.tl=M.tiles.map((t,i)=>({t,i}));drawB();}
+function drawB(st){const txt=M.built.map(i=>`<span class="btile${M.tl[i].t===','?' comma':''}" data-i="${i}">${M.tl[i].t}</span>`).join(' ');
+  $('#qcard').innerHTML=`<div class="small">${M.q}</div><div class="slots ${st||''}" id="slots">${M.pre}${M.built.length&&M.tl[M.built[0]].t===','?'':' '}${txt}${M.built.length?'':' <span class="gap">&nbsp;&nbsp;&nbsp;</span>'}.</div>`;
+  $('#qcard').querySelectorAll('.btile').forEach(e=>e.onclick=()=>{if(locked)return;M.built=M.built.filter(x=>x!==+e.dataset.i);drawB();});
+  const A=$('#answer');A.innerHTML='';
+  M.tl.forEach(x=>{const b=document.createElement('button');b.className='tile'+(M.built.includes(x.i)?' used':'');b.textContent=x.t;b.onclick=()=>{if(locked||M.built.includes(x.i))return;M.built.push(x.i);drawB();if(M.built.length===M.a.length)checkB();};A.appendChild(b);});}
+function checkB(){const seq=M.built.map(i=>M.tl[i].t),eq=a=>a.length===seq.length&&a.every((x,i)=>x===seq[i]);
+  const okAll=[M.a].concat(M.alt||[]);const hit=okAll.find(eq);
+  if(hit){drawB('ok');const s=(M.pre+' '+seq.join(' ')).replace(/ ,/g,',')+'.';solved(M.copy?'Gut gebaut! '+s:s);return;}
+  drawB('no');shakeEl($('#slots'));
+  if(M.tries>=1||M.copy){M.copy=true;M.tries++;sound('no');S.wr[M.key]=Math.min(4,(S.wr[M.key]||0)+1);save();if(window.LernLog)LernLog.fehler(seq.join(' '),M.tip);
+    const sol=(M.pre+' '+M.a.join(' ')).replace(/ ,/g,',')+'.';
+    feedback(`So ist es richtig: <b>${sol}</b><br>Baue den Satz so nach.`,'sol');
+    if(window.Denkpause)Denkpause.falsch(M.tip+' So ist es richtig: '+sol,M.tries,{loesung:true});
+    setTimeout(()=>{M.built=[];drawB();},600);return;}
+  wrongStep(M.tip,seq.join(' '));setTimeout(()=>{M.built=[];drawB();},900);}
+
+$('#homeBtn').onclick=()=>{if(window.LernLog)LernLog.abbruch();show('start');refreshStart();hush();};
+$('#speakBtn').onclick=()=>{if(!M)return;let t=$('#instr').textContent+' ';
+  if(M.k==='b')t+=plain(M.q);else if(M.k==='t')t+=M.q;else if(!(M.k==='s'&&M.blitz&&M.shown))t+=plain(String(M.q));
+  if(M.k==='w')t+='. '+M.o.join(', oder ');say(t);};
+$('#helpBtn').onclick=()=>{const t=THM[M?M.th:THEME.id];if(t.erkl&&window.Erklaerung)Erklaerung.zeige(erklOpts(t,()=>{}));else openMerk([M.th]);};
+
+/* ---------- Belohnung: Gummi-Schleuder (3 Runden) ---------- */
+const SLING_LAB=['ie','ck','tz','mm','ß','ä','ai','oo','-ung','-keit'];
+function showReward(){$('#rewardTxt').textContent=`Du hast ${S.done} Sterne gesammelt. Jetzt darfst du mit der Gummi-Schleuder schießen!`;$('#rewardOv').classList.add('on');sound('ok');confetti();}
+$('#rewardGo').onclick=()=>{$('#rewardOv').classList.remove('on');openSling(true);};
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in (attrs||{}))if(attrs[k]!=null)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function stxt(parent,x,y,t,attrs){const e=el('text',Object.assign({x,y,'text-anchor':'middle','dominant-baseline':'central','font-family':'Trebuchet MS, sans-serif','font-weight':700},attrs||{}),parent);e.textContent=t;return e;}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+const ssvg=$('#ssvg');const SANC={x:160,y:430},SPL={x:126,y:400},SPR={x:194,y:400},SBR=17,SGRAV=900,MAXR=3;
+let GSL=null,sraf=null,slast=0,slingRounds=0;
+function openSling(reward){if(reward){S.done=0;save();}slingRounds=0;show('sling');startSling();}
+function stopSling(){if(sraf)cancelAnimationFrame(sraf);sraf=null;}
+$('#sHome').onclick=()=>{stopSling();show('start');refreshStart();};
+$('#sSpeak').onclick=()=>say('Zieh den Gummi zurück und lass los. Triff die Ziele!');
+$('#slingBack').onclick=()=>{$('#slingEndOv').classList.remove('on');show('start');refreshStart();};
+$('#slingAgain').onclick=()=>{if(slingRounds>=MAXR)return;$('#slingEndOv').classList.remove('on');startSling();};
+function newTgt(){return{shape:pick(['num','num','bal']),c:pick(COLORS),x:rnd(560,920),y0:rnd(130,430),amp:rnd(20,60),sp:rnd(.6,1.4),ph:rnd(0,6.28),sz:rnd(48,60),hit:0,y:0,lab:pick(SLING_LAB)};}
+function startSling(){GSL={shots:S.shots,hits:0,ball:{x:SANC.x,y:SANC.y,vx:0,vy:0},state:'ready',targets:[newTgt(),newTgt(),newTgt()],pops:[],t:0,aim:null};stopSling();slast=performance.now();sraf=requestAnimationFrame(sloop);}
+ssvg.addEventListener('pointerdown',e=>{if(GSL&&GSL.state==='aim'&&e.isPrimary)GSL.state='ready';if(!GSL||GSL.state!=='ready')return;const p=svgPt(ssvg,e);if(p.x>480)return;e.preventDefault();GSL.state='aim';GSL.aim=e.pointerId;try{ssvg.setPointerCapture(e.pointerId);}catch(_){}saim(p);boing();});
+window.addEventListener('pointermove',e=>{if(!GSL||GSL.state!=='aim'||e.pointerId!==GSL.aim)return;saim(svgPt(ssvg,e));});
+function saim(p){let dx=p.x-SANC.x,dy=p.y-SANC.y;const d=Math.hypot(dx,dy),mx=150;if(d>mx){dx*=mx/d;dy*=mx/d;}GSL.ball.x=SANC.x+dx;GSL.ball.y=SANC.y+dy;}
+function srelease(e){if(!GSL||GSL.state!=='aim'||e.pointerId!==GSL.aim)return;const dx=SANC.x-GSL.ball.x,dy=SANC.y-GSL.ball.y;
+  if(Math.hypot(dx,dy)<20){GSL.ball.x=SANC.x;GSL.ball.y=SANC.y;GSL.state='ready';return;}
+  GSL.ball.vx=dx*7.2;GSL.ball.vy=dy*7.2;GSL.state='fly';tone(500,0,.08);tone(300,.05,.12);}
+window.addEventListener('pointerup',srelease);window.addEventListener('pointercancel',srelease);
+function sshape(g,t){const s=t.sz,c=t.c;
+  if(t.shape==='bal'){el('line',{x1:0,y1:s*.55,x2:4,y2:s*1.3,stroke:'#666','stroke-width':2},g);el('ellipse',{cx:0,cy:0,rx:s*.45,ry:s*.56,fill:c},g);el('ellipse',{cx:-s*.15,cy:-s*.2,rx:s*.1,ry:s*.16,fill:'#fff',opacity:.5},g);return;}
+  const r=s*.62;el('circle',{cx:0,cy:0,r:r+5,fill:c},g);el('circle',{cx:0,cy:0,r,fill:'#fff'},g);stxt(g,0,2,t.lab,{'font-size':r*(t.lab.length>3?.5:t.lab.length>2?.62:t.lab.length>1?.8:1.1),fill:c});}
+function sloop(now){const dt=Math.min(.033,(now-slast)/1000);slast=now;GSL.t+=dt;
+  GSL.targets.forEach(t=>{t.y=t.y0+Math.sin(GSL.t*t.sp+t.ph)*t.amp;});const b=GSL.ball;
+  if(GSL.state==='fly'){b.vy+=SGRAV*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    GSL.targets.forEach((t,i)=>{if(!t.hit&&Math.hypot(b.x-t.x,b.y-t.y)<t.sz*.62+SBR){t.hit=1;GSL.hits++;sound('ok');for(let k=0;k<14;k++)GSL.pops.push({x:t.x,y:t.y,vx:rnd(-260,260),vy:rnd(-300,120),c:t.c,life:.8});setTimeout(()=>{GSL.targets[i]=newTgt();},500);}});
+    if(b.x>1040||b.y>660||b.x<-40){GSL.shots--;if(GSL.shots<=0){GSL.state='over';setTimeout(endSling,500);}else{b.x=SANC.x;b.y=SANC.y;b.vx=b.vy=0;GSL.state='ready';}}}
+  GSL.pops.forEach(p=>{p.vy+=SGRAV*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;});GSL.pops=GSL.pops.filter(p=>p.life>0);
+  drawSling();if(GSL.state!=='over'||GSL.pops.length)sraf=requestAnimationFrame(sloop);}
+function drawSling(){const g=ssvg;g.innerHTML='';
+  const d=el('defs',{},g);const sky=el('linearGradient',{id:'ssky',x1:0,y1:0,x2:0,y2:1},d);el('stop',{offset:0,'stop-color':'#BFE3FF'},sky);el('stop',{offset:1,'stop-color':'#EAF6FF'},sky);
+  el('rect',{x:0,y:0,width:1000,height:620,fill:'url(#ssky)'},g);
+  [[220,90],[640,60],[850,150]].forEach(([x,y])=>{const c=el('g',{opacity:.9},g);[[0,0,34],[30,-12,40],[64,0,30]].forEach(([a,bb,r])=>el('circle',{cx:x+a,cy:y+bb,r,fill:'#fff'},c));});
+  el('rect',{x:0,y:540,width:1000,height:80,fill:'#7BC96F'},g);el('rect',{x:0,y:540,width:1000,height:10,fill:'#5DAE52'},g);
+  GSL.targets.forEach(t=>{if(t.hit)return;const tg=el('g',{transform:`translate(${t.x},${t.y}) rotate(${Math.sin(GSL.t*t.sp)*8})`},g);sshape(tg,t);});
+  GSL.pops.forEach(p=>el('circle',{cx:p.x,cy:p.y,r:7*p.life+2,fill:p.c},g));
+  el('path',{d:`M${SANC.x},560 L${SANC.x},470 L${SPL.x},${SPL.y} M${SANC.x},470 L${SPR.x},${SPR.y}`,stroke:'#8B5A2B','stroke-width':16,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},g);
+  const b=GSL.ball,pulled=GSL.state==='aim'||GSL.state==='ready';
+  if(GSL.state==='aim'){const vx=(SANC.x-b.x)*7.2,vy=(SANC.y-b.y)*7.2;for(let k=1;k<=14;k++){const tt=k*.06;el('circle',{cx:b.x+vx*tt,cy:b.y+vy*tt+SGRAV*tt*tt/2,r:9-k*.25,fill:'#F28C28',stroke:'#7A2E00','stroke-width':3,opacity:1-k*.02},g);}}
+  if(pulled)el('line',{x1:SPL.x,y1:SPL.y,x2:b.x,y2:b.y,stroke:'#E63946','stroke-width':8,'stroke-linecap':'round'},g);
+  else el('line',{x1:SPL.x,y1:SPL.y,x2:SPR.x,y2:SPR.y,stroke:'#E63946','stroke-width':8,'stroke-linecap':'round'},g);
+  if(GSL.state!=='over'){el('circle',{cx:b.x,cy:b.y,r:SBR,fill:'#444'},g);el('circle',{cx:b.x-5,cy:b.y-5,r:5,fill:'#999'},g);}
+  if(pulled)el('line',{x1:SPR.x,y1:SPR.y,x2:b.x,y2:b.y,stroke:'#C1121F','stroke-width':8,'stroke-linecap':'round'},g);
+  [SPL,SPR].forEach(p=>el('circle',{cx:p.x,cy:p.y,r:10,fill:'#eef0f3',stroke:'#7a5a30','stroke-width':2},g));
+  for(let i=0;i<GSL.shots;i++)el('circle',{cx:30+i*30,cy:30,r:11,fill:'#444'},g);
+  el('rect',{x:600,y:10,width:185,height:46,rx:14,fill:'#fff',opacity:.9},g);stxt(g,692,34,`Runde ${Math.min(slingRounds+1,MAXR)} von ${MAXR}`,{'font-size':22,fill:'#1F2A37'});
+  el('rect',{x:800,y:10,width:185,height:46,rx:14,fill:'#fff',opacity:.9},g);stxt(g,892,34,'🎯 Treffer: '+GSL.hits,{'font-size':24,fill:'#1F2A37'});
+  if(GSL.state==='ready'&&GSL.shots===S.shots&&GSL.t<6)stxt(g,330,520,'👆 Ball festhalten, zurückziehen, loslassen!',{'font-size':22,fill:'#1F2A37'});}
+function endSling(){slingRounds++;const last=slingRounds>=MAXR;
+  $('#slingEndTxt').textContent=`Du hast ${GSL.hits} Mal getroffen!`+(last?' Das waren 3 Runden.':'');
+  $('#slingAgain').style.display=last?'none':'';$('#slingAgain').textContent=`Nochmal schießen (Runde ${slingRounds+1} von ${MAXR})`;
+  $('#slingBack').textContent=last?'Weiter üben ➜':'Zurück';$('#slingBack').style.background=last?'var(--green)':'';$('#slingBack').style.color=last?'#fff':'';
+  $('#slingEndOv').classList.add('on');confetti();sound('ok');}
+
+/* ---------- Neueste Version laden (nur auf GitHub Pages) ---------- */
+(function(){const b=document.getElementById('updBtn'),r=document.getElementById('updRow');if(!b)return;
+  if(!/github\.io$/.test(location.hostname)){r.style.display='none';return;}
+  b.onclick=()=>{const u=location.origin+location.pathname;b.textContent='⏳ Lädt …';
+    fetch(u,{cache:'reload'}).catch(()=>{}).finally(()=>location.replace(u+'?v='+Date.now()));};})();
+refreshStart();
+</script>
+<!-- Lernstand-Aufzeichnung (Auswertung: lernstand.html), Denkpause, Erklärung, Übungswahl -->
+<script src="https://bellie161.github.io/Leseapp/lernlog.js"></script>
+<script>if(window.LernLog)LernLog.init('Deutsch-Profi');</script>
+<script src="https://bellie161.github.io/Leseapp/denkpause.js"></script>
+<script src="https://bellie161.github.io/Leseapp/erklaerung.js"></script>
+<script src="https://bellie161.github.io/Leseapp/uebungswahl.js" data-app="Deutsch-Profi" data-items="Themen=.tcard" data-erklaer="1"></script>
+</body>
+</html>
