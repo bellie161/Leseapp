@@ -60,6 +60,7 @@ h1{font-size:46px;margin:56px 0 0;color:var(--teal);text-align:center}
 .slot.sol{border-style:solid;border-color:var(--blue);background:#E3F0FF}
 .slot small{font-size:15px;font-weight:700;line-height:1}
 .slot.syl{width:auto;min-width:104px;padding:0 14px;font-size:38px;font-weight:700}
+.cards.big2{grid-template-columns:repeat(auto-fit,minmax(200px,260px));justify-content:center}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;width:100%;max-width:1000px}
 .card{background:#fff;color:var(--ink);border:4px solid #cbd5e1;border-radius:22px;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .card .em{font-size:66px;line-height:1.05}
@@ -138,6 +139,8 @@ h1{font-size:46px;margin:56px 0 0;color:var(--teal);text-align:center}
   <div class="srow"><span>Sprechtempo<small>langsamer = leichter</small></span><span class="seg" data-set="rate"><button data-v="0.95">normal</button><button data-v="0.85">etwas langsamer</button><button data-v="0.75">langsam</button></span></div>
   <div class="srow"><span>Pause zwischen den Wörtern</span><span class="seg" data-set="gap"><button data-v="500">kurz</button><button data-v="900">mittel</button><button data-v="1400">lang</button></span></div>
   <div class="srow"><span>Flüster-Zeit nach dem Hören<small>Zeit zum leisen Nachsprechen, bevor die Karten kommen</small></span><span class="seg" data-set="wh"><button data-v="0">aus</button><button data-v="3">3 s</button><button data-v="5">5 s</button></span></div>
+  <div class="srow"><span>Störgeräusch beim Hören<small>Klassenraum-Gemurmel. Erst üben, wenn es in Ruhe sicher klappt; dann langsam steigern.</small></span><span class="seg" data-set="noise"><button data-v="0">aus</button><button data-v="1">leise</button><button data-v="2">mittel</button><button data-v="3">laut</button></span></div>
+  <div class="srow"><span>Laut-Detektiv: Lautpaare<small>sicher beherrschte Paare ausschalten</small></span><span class="seg" id="lauteSeg"></span></div>
   <div class="srow"><span>„Nochmal hören“ erlaubt<small>zählt als Hilfe; dann gibt es keinen Aufstieg</small></span><span class="seg" data-set="rep"><button data-v="1">ja</button><button data-v="0">nein</button></span></div>
   <div class="srow"><span>Belohnungsspiel nach</span><span class="seg" data-set="rew"><button data-v="6">6 ⭐</button><button data-v="8">8 ⭐</button><button data-v="10">10 ⭐</button></span></div>
   <h3>Stufen (Merkspanne)</h3>
@@ -152,7 +155,8 @@ h1{font-size:46px;margin:56px 0 0;color:var(--teal);text-align:center}
 <script>
 /* =====================================================================
    Hör-Papagei – Training für das Hör-Gedächtnis (verbales Kurzzeitgedächtnis)
-   Übungen: Wörter-Papagei · Zahlen-Telefon · Farben-Auftrag · Silben-Puzzle · Koffer packen
+   Übungen: Wörter-Papagei · Zahlen-Telefon · Farben-Auftrag · Silben-Puzzle · Rhythmus-Papagei · Laut-Detektiv · Koffer packen
+   Einstellbar: Störgeräusch (Hören im Lärm), Sprechtempo, Pausen, Flüster-Zeit
    Prinzip: Hören ohne Bild → leise nachsprechen (Rehearsal) → aus dem Kopf antippen.
    Die Merkspanne (Stufe) passt sich an, damit ca. 4 von 5 Aufgaben gelingen.
    ===================================================================== */
@@ -170,6 +174,11 @@ const SYL={
  4:['Scho|ko|la|de','Ta|schen|lam|pe','Mar|me|la|de','Kin|der|gar|ten','Re|gen|bo|gen','Fern|seh|pro|gramm','Fuß|ball|mann|schaft','Win|ter|land|schaft','Spiel|zeug|kis|te','Ze|bra|strei|fen','Ba|de|wan|ne','Kran|ken|wa|gen'],
  5:['Feu|er|wehr|au|to','Ge|burts|tags|tor|te','Kar|tof|fel|sa|lat','Schmet|ter|lings|flü|gel','Haus|auf|ga|ben|heft','Ü|ber|ra|schungs|ei','Was|ser|me|lo|ne','Te|le|fon|num|mer','Fe|ri|en|aus|flug','Feu|er|wehr|lei|ter'],
  6:['Haus|auf|ga|ben|hef|te','Re|gen|bo|gen|far|be','Scho|ko|la|den|ku|chen','Was|ser|me|lo|nen|eis','Feu|er|wehr|au|to|tür','Ge|burts|tags|ein|la|dung']};
+const INSTR=[{k:'tief',em:'🥁',w:'Trommel'},{k:'hoch',em:'🔔',w:'Glocke'},{k:'rassel',em:'🪇',w:'Rassel'}];
+const PAARE={'B oder P':[['backen','packen'],['Bass','Pass'],['Blatt','platt'],['Bar','Paar']],
+ 'D oder T':[['Dorf','Torf'],['Dank','Tank'],['Deich','Teich'],['dir','Tier']],
+ 'G oder K':[['Gasse','Kasse'],['Garten','Karten'],['Gabel','Kabel'],['Grippe','Krippe'],['gern','Kern'],['Greis','Kreis']],
+ 'F oder W':[['fein','Wein'],['Fall','Wall'],['fand','Wand']]};
 const DIG=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun'];
 const COL=[{id:'rot',c:'#E63946',m:'roten',n:'rote'},{id:'blau',c:'#1D7FD8',m:'blauen',n:'blaue'},{id:'gelb',c:'#F2C200',m:'gelben',n:'gelbe'},{id:'gruen',c:'#2A9D4B',m:'grünen',n:'grüne'}];
 const SHP=[{id:'kreis',w:'Kreis',art:'den',g:'m',svg:c=>`<circle cx="50" cy="50" r="42" fill="${c}"/>`},
@@ -188,6 +197,10 @@ const MODES=[
   ins:'Hör den Auftrag. Tippe danach die Formen in der richtigen Reihenfolge an.',tip:'Sag leise mit: Farbe und Form, zum Beispiel „roter Kreis, blaues Herz“.'},
  {id:'silben',ic:'👏',n:'Silben-Puzzle',d:'Langes Wort hören und aus Silben bauen',c:'#8E44AD',min:2,max:6,start:3,
   ins:'Hör das lange Wort. Baue es danach aus den Silben.',tip:'Klatsch oder tipp die Silben leise mit. Wie viele Silben hörst du?'},
+ {id:'rhythmus',ic:'🥁',n:'Rhythmus-Papagei',d:'Trommel, Glocke, Rassel nachspielen',c:'#2A9D4B',min:2,max:8,start:3,
+  ins:'Hör gut zu! Spiel die Klänge danach in der richtigen Reihenfolge nach.',tip:'Sag die Klänge leise mit: „bumm – bimm – bumm“.'},
+ {id:'laute',ic:'🔎',n:'Laut-Detektiv',d:'B oder P? D oder T? Genau hinhören',c:'#B7791F',min:1,max:4,start:1,
+  ins:'Hör genau hin! Welches Wort hast du gehört? Tippe es an.',tip:'Schau auf den ersten Laut: B oder P, D oder T, G oder K, F oder W? Sprich beide Wörter leise und fühle mit der Hand vor dem Mund: Bei P, T und K kommt mehr Luft.'},
  {id:'koffer',ic:'🧳',n:'Koffer packen',d:'Jedes Mal kommt etwas dazu',c:'#F28C28',min:2,max:8,start:3,
   ins:'Ich packe meinen Koffer! Tippe alle Sachen der Reihe nach an.',tip:'Sag die ganze Liste leise auf, bevor du tippst: „Zahnbürste, Hose, Ball …“'}];
 const MODE=Object.fromEntries(MODES.map(m=>[m.id,m]));
@@ -196,7 +209,7 @@ const MODE=Object.fromEntries(MODES.map(m=>[m.id,m]));
 const SKEY='hoerpapagei.v1';
 let S=(()=>{try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}})()||{};
 S.lv=S.lv||{};S.st=S.st||{};S.best=S.best||{};S.hist=S.hist||[];S.done=S.done||0;S.stars=S.stars||0;
-S.set=Object.assign({rate:'0.85',gap:'900',wh:'3',rep:'1',rew:'8'},S.set||{});
+S.set=Object.assign({rate:'0.85',gap:'900',wh:'3',rep:'1',rew:'8',noise:'0'},S.set||{});S.lauteAus=S.lauteAus||{};
 MODES.forEach(m=>{if(S.lv[m.id]==null)S.lv[m.id]=m.start;S.st[m.id]=S.st[m.id]||{ok:0,bad:0};});
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
 const testmodus=()=>!!(window.LernLog&&LernLog.testmodus&&LernLog.testmodus());
@@ -246,6 +259,8 @@ function erkl(id){const m=MODE[id];const base=[
   zahlen:{bild:'<span style="font-size:60px">☎️</span><span class="erkl-eq">3 – 5 – 8</span>',text:'<p>Du hörst eine Telefonnummer.</p><p>Tippe sie danach auf der Tastatur ein. Tipp: Merk dir immer <b>zwei Zahlen zusammen</b>.</p>'},
   auftrag:{bild:shapeSvgBig(COL[0],SHP[0])+shapeSvgBig(COL[1],SHP[2]),text:'<p>Du hörst einen Auftrag, zum Beispiel: <b>„den roten Kreis, dann das blaue Herz“</b>.</p><p>Danach tippst du die Formen der Reihe nach an.</p>'},
   silben:{bild:'<span class="erkl-eq">Scho – ko – la – de</span><span style="font-size:60px">👏</span>',text:'<p>Du hörst ein langes Wort.</p><p>Klatsch leise die Silben mit. Dann baust du das Wort aus den Silben-Karten.</p>'},
+  rhythmus:{bild:'<span style="font-size:60px">🥁 🔔 🥁</span>',text:'<p>Du hörst Klänge: <b>Trommel</b> (bumm) und <b>Glocke</b> (bimm). Später kommt die <b>Rassel</b> dazu.</p><p>Danach spielst du sie in der gleichen Reihenfolge nach. Tipp auf die Bilder – sie klingen!</p>'},
+  laute:{bild:'<span class="erkl-eq">Kasse</span><span class="erkl-pfeil">oder</span><span class="erkl-eq">Gasse</span>',text:'<p>Manche Wörter klingen fast gleich. Nur der <b>erste Laut</b> ist anders.</p><p>Hör genau hin und tippe das Wort an, das du gehört hast. Halte die Hand vor den Mund: Bei <b>P, T, K</b> spürst du mehr Luft als bei B, D, G.</p>'},
   koffer:{bild:'<span style="font-size:60px">🧳</span><span class="erkl-eq">🪥 👖 ⚽ …</span>',text:'<p>Ich packe meinen Koffer! Jedes Mal kommt <b>eine neue Sache</b> dazu.</p><p>Du tippst immer <b>alle Sachen</b> der Reihe nach an – auch die von vorher.</p>'}}[id];
  return {titel:m.ic+' '+m.n,seiten:[...base,own]};}
 function shapeSvgBig(c,s){return `<span style="display:inline-block;width:80px;height:80px">${shapeSvg(s,c)}</span>`;}
@@ -257,12 +272,17 @@ function openMode(id){
   if(window.Erklaerung)Erklaerung.auto('Hör-Papagei',id,Object.assign(erkl(id),{fertig:go}));else go();
 }
 function newTask(id){
-  hush();const m=MODE[id],L=S.lv[id];
+  hush();noiseStop();const m=MODE[id],L=S.lv[id];
   M={id,m,L,tries:0,err:false,help:0,pos:0,round:1,locked:true};
   document.documentElement.style.setProperty('--c',m.c);
   $('#instr').textContent=m.ins;
   if(id==='papagei'){const w=shuffle(WORDS);M.seq=w.slice(0,L);M.pool=shuffle(w.slice(0,Math.max(6,L+3)));M.speak=M.seq.map(x=>x[1]);}
   if(id==='koffer'){const w=shuffle(KOFFER);M.seq=w.slice(0,L);M.pool=shuffle(w.slice(0,Math.min(w.length,L+4)));}
+  if(id==='rhythmus'){const ins=INSTR.slice(0,L>=5?3:2);const q=[];while(q.length<L){const x=pick(ins);if(q.length>=2&&q[q.length-1]===x&&q[q.length-2]===x)continue;q.push(x);}
+    if(q.every(x=>x===q[0]))q[q.length-1]=ins.find(x=>x!==q[0]);M.seq=q;M.pool=ins;M.reuse=true;}
+  if(id==='laute'){const cats=Object.keys(PAARE).filter(c=>!(S.lauteAus||{})[c]);const cat=pick(cats.length?cats:Object.keys(PAARE));const pr=pick(PAARE[cat]);
+    M.cat=cat;M.pool=shuffle(pr.map(w=>({k:w,w})));M.reuse=true;const q=[];for(let i=0;i<L;i++)q.push(pick(M.pool));
+    if(L>=2&&q.every(x=>x===q[0]))q[q.length-1]=M.pool.find(x=>x!==q[0]);M.seq=q;M.speak=q.map(x=>x.w);}
   if(id==='zahlen'){const d=[];while(d.length<L){const x=rint(0,9);if(d.length&&d[d.length-1]===x)continue;d.push(x);}M.seq=d;M.speak=d.map(x=>DIG[x]);M.inp='';}
   if(id==='auftrag'){const big=L>=4,cols=COL.slice(0,big?4:3),shps=SHP.slice(0,big?4:3),all=[];
     cols.forEach(c=>shps.forEach(s=>all.push({c,s,k:c.id+'-'+s.id})));
@@ -271,13 +291,15 @@ function newTask(id){
   if(id==='silben'){const n=Math.min(6,Math.max(2,L));const w=pick(SYL[n]);M.word=w;M.seq=w.split('|');
     const others=shuffle(SYL[n].filter(x=>x!==w)).slice(0,3).join('|').split('|').filter(s=>!M.seq.includes(s));
     M.pool=shuffle(M.seq.concat(shuffle(others).slice(0,2)).map((s,i)=>({s,i})));M.speak=[w.replace(/\|/g,'')];}
-  if(window.LernLog)LernLog.start(m.n,`Stufe ${L}: `+auText());
+  if(window.LernLog)LernLog.start(m.n,`Stufe ${L}: `+auText()+(+S.set.noise?` [Störgeräusch ${NOISE_N[S.set.noise]}]`:''));
   listenScreen();
 }
 function auText(){const id=M.id;
   if(id==='papagei'||id==='koffer')return M.seq.map(x=>x[1]).join(' · ');
   if(id==='zahlen')return M.seq.join(' ');
   if(id==='auftrag')return M.seq.map(x=>x.c.id+' '+x.s.w).join(' · ');
+  if(id==='rhythmus')return M.seq.map(x=>x.w).join(' · ');
+  if(id==='laute')return M.cat+': '+M.seq.map(x=>x.w).join(' · ');
   return M.seq.join('-');}
 function lvChip(){const extra=M.id==='koffer'?` · Sache ${M.round} von ${M.L}`:'';return `<div class="lvchip" style="--c:${M.m.c}">${M.m.ic} ${M.m.n} · Stufe ${M.L}${extra}</div>`;}
 
@@ -295,11 +317,13 @@ function curSpeak(){
   return ['Neu dazu:',M.seq[M.round-1][2]];
 }
 function playStimulus(){
-  const items=curSpeak(),count=M.id==='koffer'?0:M.id==='silben'?0:items.length;
+  const rh=M.id==='rhythmus',items=rh?M.seq:curSpeak(),count=M.id==='koffer'||M.id==='silben'||M.id==='laute'&&M.L===1?0:items.length;
   $('#earBtn').style.display='none';$('#state').textContent='Gut zuhören …';$('#parrot').classList.add('talk');
   $('#dots').innerHTML='<i></i>'.repeat(count);
-  speakSeq(items,+S.set.gap,i=>{const d=$('#dots').children[i];if(d)d.classList.add('on');},()=>{
-    const p=$('#parrot');if(p)p.classList.remove('talk');M.replayAll=false;whisper();});
+  const tick=i=>{const d=$('#dots').children[i];if(d)d.classList.add('on');};
+  const fin=()=>{noiseStop();const p=$('#parrot');if(p)p.classList.remove('talk');M.replayAll=false;whisper();};
+  noiseStart();
+  setTimeout(()=>{if(rh)playInstr(items,tick,fin);else speakSeq(items,+S.set.gap,tick,fin);},+S.set.noise?900:0);
 }
 function whisper(){
   const sec=+S.set.wh;if(!sec){answerScreen();return;}
@@ -316,14 +340,16 @@ function answerScreen(){
   if(id==='zahlen'){M.inp='';
     h+=`<div class="display" id="disp">&nbsp;</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-d="${n}">${n}</button>`).join('')}<button class="del" data-d="x">⌫</button><button data-d="0">0</button><button class="go" data-d="ok">✔</button></div>`;
   }else{
-    h+=`<div class="slots" id="slots">${Array.from({length:need},(_,i)=>`<div class="slot${id==='silben'?' syl':''}"><span class="n">${i+1}</span></div>`).join('')}</div>`;
+    h+=`<div class="slots" id="slots">${Array.from({length:need},(_,i)=>`<div class="slot${id==='silben'||id==='laute'?' syl':''}"><span class="n">${i+1}</span></div>`).join('')}</div>`;
     if(id==='auftrag')h+=`<div class="shapes" id="pool" style="grid-template-columns:repeat(${M.grid},1fr);max-width:${M.grid===4?500:420}px">${M.pool.map((x,i)=>`<button class="shape light" data-i="${i}">${shapeSvg(x.s,x.c)}</button>`).join('')}</div>`;
     else if(id==='silben')h+=`<div class="cards" id="pool">${M.pool.map((x,i)=>`<button class="card syl light" data-i="${i}">${esc(x.s)}</button>`).join('')}</div>`;
+    else if(id==='rhythmus')h+=`<div class="cards big2" id="pool">${M.pool.map((x,i)=>`<button class="card light" data-i="${i}"><span class="em" style="font-size:90px">${x.em}</span><span class="wd">${x.w}</span></button>`).join('')}</div>`;
+    else if(id==='laute')h+=`<div class="cards big2" id="pool">${M.pool.map((x,i)=>`<button class="card light" data-i="${i}"><span class="wd" style="font-size:48px">${esc(x.w)}</span></button>`).join('')}</div><div class="koffer">${M.cat}</div>`;
     else h+=`<div class="cards" id="pool">${M.pool.map((x,i)=>`<button class="card light" data-i="${i}"><span class="em">${x[0]}</span><span class="wd">${x[1]}</span></button>`).join('')}</div>`;
   }
   h+=`<div class="fb" id="fb"></div><div class="row" id="acts"></div>`;
   $('#main').innerHTML=h;
-  if(+S.set.rep&&M.tries===0){const b=document.createElement('button');b.className='again light';b.textContent='🔁 Nochmal hören';b.onclick=()=>{if(M.locked)return;M.help++;if(window.LernLog)LernLog.hilfe();if(M.id==='koffer')M.replayAll=true;listenScreen('Nochmal hören');playStimulus();};$('#acts').appendChild(b);}
+  if((+S.set.rep||id==='laute')&&M.tries===0){const b=document.createElement('button');b.className='again light';b.textContent='🔁 Nochmal hören';b.onclick=()=>{if(M.locked)return;M.help++;if(window.LernLog)LernLog.hilfe();if(M.id==='koffer')M.replayAll=true;listenScreen('Nochmal hören');playStimulus();};$('#acts').appendChild(b);}
   if(id==='zahlen')document.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>key(b.dataset.d));
   else document.querySelectorAll('#pool button').forEach(b=>b.onclick=()=>tap(b));
 }
@@ -334,18 +360,27 @@ function key(d){if(M.locked)return;const disp=$('#disp');
   disp.innerHTML=M.inp?esc(M.inp):'&nbsp;';disp.className='display';}
 function tap(b){if(M.locked)return;const x=M.pool[+b.dataset.i],id=M.id,p=M.pos;
   let ok;
-  if(id==='silben')ok=x.s===M.seq[p];
+  if(id==='rhythmus'){instr(x.k);ok=x.k===M.seq[p].k;}
+  else if(id==='laute')ok=x.k===M.seq[p].k;
+  else if(id==='silben')ok=x.s===M.seq[p];
   else if(id==='auftrag')ok=x.k===M.seq[p].k;
   else ok=x[1]===M.seq[p][1];
-  if(!ok){b.classList.add('no');setTimeout(()=>b.classList.remove('no'),900);check(false,id==='silben'?x.s:id==='auftrag'?x.c.id+' '+x.s.w:x[1]);return;}
+  if(!ok){b.classList.add('no');setTimeout(()=>b.classList.remove('no'),900);check(false,M.reuse?x.w:id==='silben'?x.s:id==='auftrag'?x.c.id+' '+x.s.w:x[1]);return;}
   const slot=$('#slots').children[p];slot.classList.add('full');
-  slot.innerHTML=`<span class="n">${p+1}</span>`+(id==='silben'?esc(x.s):id==='auftrag'?shapeSvg(x.s,x.c):`${x[0]}<small>${x[1]}</small>`);
-  b.classList.add('used');b.disabled=true;
-  M.pos++;sound('tick');
+  slot.innerHTML=`<span class="n">${p+1}</span>`+slotHtml(x);
+  if(!M.reuse){b.classList.add('used');b.disabled=true;}
+  M.pos++;if(id!=='rhythmus')sound('tick');
   const need=id==='koffer'?M.round:M.seq.length;
   if(M.pos>=need)check(true);
 }
+function slotHtml(x){const id=M.id;
+  if(id==='silben')return esc(x.s);
+  if(id==='auftrag')return shapeSvg(x.s,x.c);
+  if(id==='rhythmus')return `${x.em}<small>${x.w}</small>`;
+  if(id==='laute')return `<span style="font-size:26px;font-weight:700">${esc(x.w)}</span>`;
+  return `${x[0]}<small>${x[1]}</small>`;}
 function solHtml(){const id=M.id;
+  if(id==='rhythmus'||id==='laute')return M.seq.map(x=>x.w).join(', ');
   if(id==='zahlen')return M.seq.join(' ');
   if(id==='silben')return M.seq.join(' – ');
   if(id==='auftrag')return M.seq.map(x=>(x.s.g==='m'?x.c.m.replace(/en$/,'er'):x.c.n.replace(/e$/,'es'))+' '+x.s.w).join(', ');
@@ -353,8 +388,8 @@ function solHtml(){const id=M.id;
 function showSolution(){const id=M.id;
   if(id==='zahlen'){$('#disp').classList.add('no');const s=document.createElement('div');s.className='solline';s.textContent='Richtig war: '+M.seq.join(' ');$('#disp').after(s);return;}
   const n=id==='koffer'?M.round:M.seq.length;
-  [...$('#slots').children].forEach((sl,i)=>{if(i>=n)return;const x=M.seq[i];sl.className='slot sol'+(id==='silben'?' syl':'');
-    sl.innerHTML=`<span class="n">${i+1}</span>`+(id==='silben'?esc(x):id==='auftrag'?shapeSvg(x.s,x.c):`${x[0]}<small>${x[1]}</small>`);});
+  [...$('#slots').children].forEach((sl,i)=>{if(i>=n)return;const x=M.seq[i];sl.className='slot sol'+(id==='silben'||id==='laute'?' syl':'');
+    sl.innerHTML=`<span class="n">${i+1}</span>`+(id==='silben'?esc(x):slotHtml(x));});
 }
 function check(ok,given){
   M.locked=true;const acts=$('#acts');acts.innerHTML='';
@@ -367,7 +402,7 @@ function check(ok,given){
     if(window.LernLog)LernLog.fertig(true);
     const star=!M.err||!(window.Denkpause&&Denkpause.ersterVersuch());
     sound('ok');
-    fb(pick(first?['🎉 Super gemerkt!','🌟 Klasse – alles im Kopf behalten!','💪 Stark! Dein Merk-Speicher wird größer.']:['👍 Geschafft!','👍 Richtig – gut, dass du nochmal zugehört hast.']),'ok');
+    fb(pick(first?(M.id==='laute'?['🔎 Genau hingehört!','🎉 Super – du hörst den Unterschied!','👂 Klasse, echte Detektiv-Ohren!']:['🎉 Super gemerkt!','🌟 Klasse – alles im Kopf behalten!','💪 Stark! Dein Merk-Speicher wird größer.']):['👍 Geschafft!','👍 Richtig – gut, dass du nochmal zugehört hast.']),'ok');
     if(star&&!testmodus()){S.stars++;S.done++;popStar();}
     // Stufe anpassen
     const st=S.st[M.id];
@@ -411,13 +446,44 @@ function sound(k){try{AC=AC||new (window.AudioContext||window.webkitAudioContext
   const seq=k==='ok'?[[660,0],[880,.12],[1100,.24]]:k==='no'?[[300,0],[220,.15]]:[[900,0]];
   seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(k==='tick'?.08:.18,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.18);});}catch(e){}}
 
+/* ---------- Instrumente ---------- */
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}
+function instr(k){try{const a=ac(),t=a.currentTime,g=a.createGain();g.connect(a.destination);
+  if(k==='tief'){const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(55,t+.35);
+    g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);o.start(t);o.stop(t+.5);}
+  else if(k==='hoch'){[1320,2640,3960].forEach((f,i)=>{const o=a.createOscillator(),gg=a.createGain();o.type='sine';o.frequency.value=f;
+    gg.gain.setValueAtTime(.25/(i+1),t);gg.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(gg).connect(g);o.start(t);o.stop(t+1);});g.gain.value=1;}
+  else{const len=a.sampleRate*.28,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const s=a.createBufferSource(),f=a.createBiquadFilter();f.type='highpass';f.frequency.value=3500;s.buffer=b;
+    g.gain.setValueAtTime(.7,t);s.connect(f).connect(g);s.start(t);}
+}catch(e){}}
+function playInstr(seq,onItem,done){hush();const tok=++speakTok;let i=0;const gap=Math.max(450,+S.set.gap)+250;
+  (function next(){if(tok!==speakTok)return;if(i>=seq.length){setTimeout(done,500);return;}const k=i++;onItem&&onItem(k);instr(seq[k].k);setTimeout(next,gap);})();}
+
+/* ---------- Störgeräusch (Klassenraum-Gemurmel) ---------- */
+const NOISE_N={'1':'leise','2':'mittel','3':'laut'};
+let NZ=null;
+function noiseStart(){const lv=+S.set.noise;if(!lv)return;try{const a=ac();noiseStop();
+  const len=a.sampleRate*3,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);let last=0;
+  for(let i=0;i<len;i++){last=.97*last+.03*(Math.random()*2-1);d[i]=last*6;}
+  const src=a.createBufferSource();src.buffer=b;src.loop=true;
+  const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=600;bp.Q.value=.6;
+  const mod=a.createGain();mod.gain.value=.6;const lfo=a.createOscillator();lfo.frequency.value=4.2;const lg=a.createGain();lg.gain.value=.4;lfo.connect(lg).connect(mod.gain);
+  const lfo2=a.createOscillator();lfo2.frequency.value=2.7;const lg2=a.createGain();lg2.gain.value=.25;lfo2.connect(lg2).connect(mod.gain);
+  const out=a.createGain();const vol=[0,.06,.13,.22][lv];out.gain.setValueAtTime(.0001,a.currentTime);out.gain.exponentialRampToValueAtTime(vol,a.currentTime+.6);
+  src.connect(bp).connect(mod).connect(out).connect(a.destination);src.start();lfo.start();lfo2.start();NZ={src,lfo,lfo2,out};}catch(e){}}
+function noiseStop(){if(!NZ)return;const z=NZ;NZ=null;try{const t=AC.currentTime;z.out.gain.cancelScheduledValues(t);z.out.gain.setValueAtTime(z.out.gain.value,t);z.out.gain.exponentialRampToValueAtTime(.0001,t+.4);
+  setTimeout(()=>{try{z.src.stop();z.lfo.stop();z.lfo2.stop();}catch(e){}},500);}catch(e){}}
+
 /* ---------- Knöpfe ---------- */
-$('#homeBtn').onclick=()=>{hush();if(M)clearTimeout(M.wt);if(window.LernLog)LernLog.abbruch();show('start');drawStart();};
+$('#homeBtn').onclick=()=>{hush();noiseStop();if(M)clearTimeout(M.wt);if(window.LernLog)LernLog.abbruch();show('start');drawStart();};
 $('#sayBtn').onclick=()=>say($('#instr').textContent);
 
 /* ---------- Einstellungen ---------- */
 function drawSettings(){
   document.querySelectorAll('.seg[data-set]').forEach(g=>{const k=g.dataset.set;g.querySelectorAll('button').forEach(b=>{b.classList.toggle('sel',b.dataset.v===String(S.set[k]));b.onclick=()=>{S.set[k]=b.dataset.v;save();drawSettings();drawStart();};});});
+  $('#lauteSeg').innerHTML=Object.keys(PAARE).map(c=>`<button data-c="${c}" class="${S.lauteAus[c]?'':'sel'}">${c}</button>`).join('');
+  $('#lauteSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(S.lauteAus[c])delete S.lauteAus[c];else if(Object.keys(PAARE).filter(k=>!S.lauteAus[k]).length>1)S.lauteAus[c]=1;save();drawSettings();});
   $('#lvRows').innerHTML=MODES.map(m=>`<div class="srow"><span>${m.ic} ${m.n}<small>Rekord: ${S.best[m.id]||'–'} · Bereich ${m.min}–${m.max}</small></span><span class="lvctl"><button data-m="${m.id}" data-d="-1">−</button><b>${S.lv[m.id]}</b><button data-m="${m.id}" data-d="1">+</button></span></div>`).join('');
   document.querySelectorAll('.lvctl button').forEach(b=>b.onclick=()=>{setLevel(b.dataset.m,S.lv[b.dataset.m]+(+b.dataset.d),'Hand');drawSettings();drawStart();});
   const h=S.hist.slice().reverse();
