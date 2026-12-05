@@ -220,6 +220,9 @@ function setLevel(id,l,why){const m=MODE[id];l=Math.max(m.min,Math.min(m.max,l))
   if(!testmodus()&&(S.best[id]||0)<l)S.best[id]=l;save();}
 
 /* ---------- Sprechen ---------- */
+/* Die Hör-Aufgaben selbst müssen immer zu hören sein. uebungswahl.js lässt sonst nur nach 🔊 vorlesen –
+   darum wird hier die ursprüngliche Sprachausgabe gemerkt, bevor uebungswahl.js sie einhüllt. */
+const RAWSPEAK=(()=>{try{return speechSynthesis.speak.bind(speechSynthesis)}catch(e){return null}})();
 let speakTok=0;
 function voice(){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().indexOf('de')===0)[0]}catch(e){return null}}
 function utter(t,rate){const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=rate||+S.set.rate;const v=voice();if(v)u.voice=v;return u;}
@@ -234,7 +237,7 @@ function speakSeq(items,gap,onItem,done){
     const go=()=>{if(fin||tok!==speakTok)return;fin=true;clearTimeout(fb);setTimeout(next,gap);};
     const fb=setTimeout(go,900+txt.length*110/(+S.set.rate)); // falls onend auf dem iPad nicht kommt
     onItem&&onItem(k);
-    try{const u=utter(txt);u.onend=go;u.onerror=go;speechSynthesis.speak(u);}catch(e){go();}
+    try{const u=utter(txt);u.onend=go;u.onerror=go;(RAWSPEAK||speechSynthesis.speak.bind(speechSynthesis))(u);}catch(e){go();}
   }
   next();
 }

@@ -99,7 +99,7 @@ svg.stage{width:100%;height:100%;display:block;touch-action:none}
   <div class="sub">Die Uhr lesen – Schritt für Schritt</div>
   <div class="lbl">Wähle deine Stufe:</div>
   <div class="stages" id="stages"></div>
-  <div class="row" style="margin-top:10px"><button id="filmBtn" style="background:var(--purple)">🎬 Erklärfilm zu dieser Stufe</button></div>
+  <div class="row" style="margin-top:10px"><button id="filmBtn" class="speak" style="background:var(--purple)">🎬 Erklärfilm zu dieser Stufe</button></div>
   <div class="modes">
     <button class="mode" data-m="1"><svg viewBox="0 0 170 105" id="mi1"></svg>
       <span><span class="num" style="background:#1D7FD8">1</span> Wie spät ist es?</span><small>Die Uhr ablesen</small></button>
@@ -110,7 +110,7 @@ svg.stage{width:100%;height:100%;display:block;touch-action:none}
     <button class="mode" data-m="4"><svg viewBox="0 0 170 105" id="mi4"></svg>
       <span><span class="num" style="background:#2A9D4B">4</span> Welche Uhr passt?</span><small>Die richtige Uhr finden</small></button>
   </div>
-  <div class="row"><button id="merkBtn" style="background:#E63946">📖 Merken</button><button id="dayBtn" style="background:#0F8B8D">🌙🌞 Ein Tag – 2 Runden</button><button id="gameBtn" class="gamebtn">🎯 Gummi-Schleuder</button></div>
+  <div class="row"><button id="merkBtn" style="background:#E63946">📖 Merken</button><button id="dayBtn" class="speak" style="background:#0F8B8D">🌙🌞 Ein Tag – 2 Runden</button><button id="gameBtn" class="gamebtn">🎯 Gummi-Schleuder</button></div>
   <div class="progress" id="startProgress"></div>
   <div style="margin-top:14px;font-size:14px;color:#9aa5b1">Version vom 18.11.2026 · 2</div>
 </section>
@@ -153,7 +153,7 @@ svg.stage{width:100%;height:100%;display:block;touch-action:none}
   <h2 id="inTitle"></h2>
   <svg id="inSvg" viewBox="0 0 640 400"></svg>
   <div class="intxt" id="inTxt"></div>
-  <div class="row" style="margin-top:6px"><button id="inBack" class="light">◀ Zurück</button><button id="inSpeak" class="light">🔊</button><button id="inAgain" class="light">↺ Nochmal</button><button id="inNext" style="background:var(--green)">Weiter ▶</button></div>
+  <div class="row" style="margin-top:6px"><button id="inBack" class="light speak">◀ Zurück</button><button id="inSpeak" class="light">🔊</button><button id="inAgain" class="light speak">↺ Nochmal</button><button id="inNext" class="speak" style="background:var(--green)">Weiter ▶</button></div>
   <div class="dots" id="inDots"></div>
 </div></div>
 <div class="overlay" id="merkOv"><div class="card">
@@ -289,7 +289,7 @@ function miniClock(svg,cx,cy,r,T,o){drawClock(svg,cx,cy,r,T,o);}
 /* ---------- Startseite ---------- */
 function stageEx(s){return STAGES[s].ex;}
 function renderStages(){const box=$('#stages');box.innerHTML='';
-  for(let s=1;s<=5;s++){const b=document.createElement('button');const lock=s>S.maxStage;b.className='stg'+(s===S.cur?' sel':'')+(lock?' lock':'');
+  for(let s=1;s<=5;s++){const b=document.createElement('button');const lock=s>S.maxStage;b.className='stg speak'+(s===S.cur?' sel':'')+(lock?' lock':'');
     const sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 100 100');drawClock(sv,50,50,46,stageEx(s),clockO(s,{ring:false}));b.appendChild(sv);
     const n=document.createElement('span');n.innerHTML=`<span class="num" style="background:${lock?'#9aa5b1':'#8E44AD'};width:28px;height:28px;font-size:16px">${s}</span> ${STAGES[s].n}`;b.appendChild(n);
     const sm=document.createElement('small');const c=Math.min(S.sc[s]||0,S.stg);
@@ -530,7 +530,7 @@ function newTask2(){const s=taskStage(),T=newT(s);let T0,g=0;do{T0=genTime(s);}w
 function render2(){taskL.innerHTML='';const s=M.s;drawClock(taskL,C2.cx,C2.cy,C2.r,M.cur,clockO(s,{id:'ck',knobs:true,noMin:s===1,ghost:M.ghost?M.T:null}));
   if(!uiL.childNodes.length){const x=650,w=325;el('rect',{x,y:30,width:w,height:250,rx:22,fill:'#F5EDFB',stroke:'#8E44AD','stroke-width':4},uiL);
     txt(uiL,x+w/2,70,'Stelle ein:',{'font-size':24,fill:'#6b7280'});const mt=mainTxt(M.T,s);txt(uiL,x+w/2,140,mt,{'font-size':mt.length>13?38:50,fill:'#1F2A37'});txt(uiL,x+w/2,205,subTxt(M.T,s),{'font-size':28,fill:'#6b7280','font-weight':400});
-    const sp=el('g',{style:'cursor:pointer'},uiL);el('circle',{cx:x+w-34,cy:64,r:22,fill:'#fff',stroke:'#cbd5e1','stroke-width':2},sp);txt(sp,x+w-34,65,'🔊',{'font-size':22});
+    const sp=el('g',{style:'cursor:pointer',role:'button','aria-label':'Vorlesen'},uiL);el('circle',{cx:x+w-34,cy:64,r:22,fill:'#fff',stroke:'#cbd5e1','stroke-width':2},sp);txt(sp,x+w-34,65,'🔊',{'font-size':22});
     sp.addEventListener('pointerdown',e=>{e.preventDefault();say('Stelle ein: '+(s<=3?spoken(M.T):dig(M.T)));});
     const ly=320;el('rect',{x,y:ly,width:w,height:s>1?150:90,rx:18,fill:'#FAFBFE',stroke:'#e5e7eb','stroke-width':3},uiL);
     el('line',{x1:x+25,y1:ly+45,x2:x+80,y2:ly+45,stroke:'#1D7FD8','stroke-width':12,'stroke-linecap':'round'},uiL);txt(uiL,x+95,ly+45,'kleiner Zeiger: Stunde',{'font-size':20,fill:'#1F2A37','text-anchor':'start'});
