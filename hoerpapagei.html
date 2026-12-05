@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Hör-Papagei – Hören und Merken</title>
+<style>
+:root{--blue:#1D7FD8;--red:#E63946;--green:#2A9D4B;--orange:#F28C28;--purple:#8E44AD;--teal:#0F8B8D;--yellow:#F2C200;--bg:#F4F7FB;--ink:#1F2A37}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.screen{display:none;min-height:100vh;min-height:100dvh;flex-direction:column}
+.screen.on{display:flex}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:16px;font-size:20px;font-weight:700;padding:12px 18px;color:#fff;background:var(--blue);box-shadow:0 4px 0 rgba(0,0,0,.2);touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+button.light{background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+button:disabled{opacity:.45}
+/* Start */
+#start{align-items:center;padding:18px 14px 90px}
+h1{font-size:46px;margin:56px 0 0;color:var(--teal);text-align:center}
+.sub{font-size:22px;margin:4px 0 10px;color:#4b5563;text-align:center}
+.trick{background:#FFF6D6;border-left:8px solid #F2A900;border-radius:16px;padding:10px 16px;font-size:21px;max-width:760px;width:100%;display:flex;gap:12px;align-items:center}
+.trick b{color:#7a5a00}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;width:100%;max-width:1040px;margin-top:16px}
+.tcard{background:#fff;color:var(--ink);border-radius:22px;padding:14px 16px;display:flex;gap:14px;align-items:center;text-align:left;border-left:12px solid var(--c);font-size:23px}
+.tcard .ic{font-size:46px;flex:none;width:60px;text-align:center}
+.tcard .tx{display:flex;flex-direction:column;gap:3px}
+.tcard small{font-weight:400;color:#4b5563;font-size:17px}
+.tcard .lv{font-size:17px;color:var(--c);font-weight:700}
+.progress{font-size:21px;color:#4b5563;margin-top:16px;text-align:center}
+#setBtn{position:fixed;top:12px;right:12px;background:#fff;color:#333;padding:8px 12px;font-size:24px;z-index:5}
+/* Aufgabe */
+#task{height:100vh;height:100dvh}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08);min-height:72px}
+.bar button{padding:8px 14px;font-size:24px}
+.instr{flex:1;font-size:25px;font-weight:700;line-height:1.2}
+.starcount{font-size:23px;font-weight:700;color:#b7791f;white-space:nowrap}
+.tmain{flex:1;overflow-y:auto;padding:14px 14px 90px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.lvchip{font-size:19px;font-weight:700;color:#fff;background:var(--c);border-radius:14px;padding:5px 14px}
+/* Hören */
+.listen{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:4vh}
+.bigear{font-size:34px;padding:26px 40px;border-radius:30px;background:var(--teal);box-shadow:0 6px 0 #0a5f60;display:flex;gap:14px;align-items:center}
+.bigear span{font-size:64px;line-height:1}
+.parrot{font-size:130px;line-height:1;transition:transform .2s}
+.parrot.talk{animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{from{transform:rotate(-6deg) scale(1)}to{transform:rotate(6deg) scale(1.08)}}
+.state{font-size:30px;font-weight:700;color:var(--teal);text-align:center;min-height:40px}
+.dots{display:flex;gap:12px;justify-content:center;min-height:34px}
+.dots i{width:30px;height:30px;border-radius:50%;background:#d6e4ea;transition:background .2s}
+.dots i.on{background:var(--teal)}
+.whisper{font-size:34px;font-weight:700;color:#7a4fb0;text-align:center}
+.whisper .big{font-size:90px;display:block}
+.wbar{width:min(520px,80vw);height:22px;background:#eadff7;border-radius:12px;overflow:hidden}
+.wbar i{display:block;height:100%;width:100%;background:#8E44AD;transform-origin:left;}
+/* Antwort */
+.slots{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:1000px}
+.slot{width:104px;height:104px;border-radius:20px;border:4px dashed #b8c4d0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:50px;position:relative}
+.slot .n{position:absolute;top:2px;left:8px;font-size:17px;font-weight:700;color:#8a97a5}
+.slot.full{border-style:solid;border-color:var(--green);background:#E7F6EC}
+.slot.sol{border-style:solid;border-color:var(--blue);background:#E3F0FF}
+.slot small{font-size:15px;font-weight:700;line-height:1}
+.slot.syl{width:auto;min-width:104px;padding:0 14px;font-size:38px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;width:100%;max-width:1000px}
+.card{background:#fff;color:var(--ink);border:4px solid #cbd5e1;border-radius:22px;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.card .em{font-size:66px;line-height:1.05}
+.card .wd{font-size:23px;font-weight:700}
+.card.used{opacity:.35}
+.card.no{border-color:var(--red);background:#FDECEC}
+.card.syl{min-height:100px;font-size:40px}
+.shapes{display:grid;gap:14px;width:100%;max-width:720px}
+.shape{background:#fff;border:4px solid #cbd5e1;border-radius:22px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:10px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.shape svg{width:80%;height:80%}
+.shape.used{opacity:.35}
+.shape.no{border-color:var(--red);background:#FDECEC}
+.slot svg{width:70%;height:70%}
+/* Tastatur */
+.display{font-size:60px;font-weight:700;letter-spacing:12px;background:#fff;border:4px solid var(--blue);border-radius:20px;min-width:300px;min-height:94px;padding:6px 20px;text-align:center}
+.display.ok{border-color:var(--green);background:#E7F6EC}
+.display.no{border-color:var(--red);background:#FDECEC}
+.solline{font-size:34px;font-weight:700;color:var(--blue)}
+.keys{display:grid;grid-template-columns:repeat(3,110px);gap:12px}
+.keys button{font-size:46px;height:96px;background:#fff;color:var(--ink);border:3px solid #cbd5e1}
+.keys button.del{font-size:30px;background:#FFF4E5}
+.keys button.go{background:var(--green);color:#fff;font-size:30px}
+.fb{font-size:26px;font-weight:700;text-align:center;min-height:34px;max-width:900px}
+.fb.ok{color:var(--green)}.fb.try{color:var(--orange)}.fb.sol{color:var(--blue)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.next{background:var(--green);font-size:26px;padding:16px 30px}
+.again{background:var(--teal);font-size:24px;padding:14px 24px}
+.koffer{font-size:22px;font-weight:700;color:#6b4f1d;background:#FFF1D6;border-radius:14px;padding:6px 16px}
+/* Stern-Animation */
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:120px;z-index:50;animation:pop 1s ease-out forwards;pointer-events:none}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+/* Einstellungen */
+#setOv{position:fixed;inset:0;z-index:60;background:rgba(15,30,55,.5);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
+#setOv.on{display:flex}
+.sbox{background:#fff;border-radius:22px;max-width:760px;width:100%;padding:18px 20px;font-size:19px}
+.sbox h2{margin:0 0 8px;color:var(--teal)}
+.sbox h3{margin:16px 0 6px;font-size:20px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #eef1f4}
+.srow small{color:#6b7280;font-size:15px;display:block}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg button{font-size:17px;padding:6px 12px;background:#fff;color:var(--ink);border:2px solid #cbd5e1;box-shadow:none;border-radius:12px}
+.seg button.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.lvctl{display:inline-flex;align-items:center;gap:8px}
+.lvctl button{padding:4px 14px;font-size:22px;background:#eef3f6;color:var(--ink);box-shadow:none}
+.lvctl b{min-width:30px;text-align:center;font-size:22px}
+.hist{font-size:16px;color:#374151;max-height:220px;overflow:auto;background:#f7f9fb;border-radius:12px;padding:8px 12px}
+.note{font-size:16px;color:#4b5563;margin-top:10px}
+</style>
+</head>
+<body>
+
+<!-- ========== Start ========== -->
+<section id="start" class="screen on">
+  <button id="setBtn" aria-label="Einstellungen">⚙️</button>
+  <h1>🦜 Hör-Papagei</h1>
+  <div class="sub">Gut zuhören – im Kopf behalten – antippen</div>
+  <div class="trick"><span style="font-size:40px">🤫</span><div><b>Profi-Trick:</b> Sprich beim Zuhören ganz leise mit. Dann bleibt alles besser im Kopf.</div></div>
+  <div class="tgrid" id="cards"></div>
+  <div class="progress" id="prog"></div>
+</section>
+
+<!-- ========== Aufgabe ========== -->
+<section id="task" class="screen">
+  <div class="bar">
+    <button class="light" id="homeBtn" aria-label="Zurück">🏠</button>
+    <div class="instr" id="instr"></div>
+    <button class="light" id="sayBtn" aria-label="Auftrag vorlesen">🔊</button>
+    <div class="starcount" id="stars">⭐ 0</div>
+  </div>
+  <div class="tmain" id="main"></div>
+</section>
+
+<!-- ========== Einstellungen (nur Erwachsene, PIN über Übungswahl) ========== -->
+<div id="setOv"><div class="sbox">
+  <h2>⚙️ Einstellungen für Erwachsene</h2>
+  <div class="srow"><span>Sprechtempo<small>langsamer = leichter</small></span><span class="seg" data-set="rate"><button data-v="0.95">normal</button><button data-v="0.85">etwas langsamer</button><button data-v="0.75">langsam</button></span></div>
+  <div class="srow"><span>Pause zwischen den Wörtern</span><span class="seg" data-set="gap"><button data-v="500">kurz</button><button data-v="900">mittel</button><button data-v="1400">lang</button></span></div>
+  <div class="srow"><span>Flüster-Zeit nach dem Hören<small>Zeit zum leisen Nachsprechen, bevor die Karten kommen</small></span><span class="seg" data-set="wh"><button data-v="0">aus</button><button data-v="3">3 s</button><button data-v="5">5 s</button></span></div>
+  <div class="srow"><span>„Nochmal hören“ erlaubt<small>zählt als Hilfe; dann gibt es keinen Aufstieg</small></span><span class="seg" data-set="rep"><button data-v="1">ja</button><button data-v="0">nein</button></span></div>
+  <div class="srow"><span>Belohnungsspiel nach</span><span class="seg" data-set="rew"><button data-v="6">6 ⭐</button><button data-v="8">8 ⭐</button><button data-v="10">10 ⭐</button></span></div>
+  <h3>Stufen (Merkspanne)</h3>
+  <div class="note" style="margin-top:0">Die Stufe passt sich selbst an: 2× hintereinander richtig beim 1. Versuch → eine Stufe höher. 2× nicht geschafft → eine Stufe tiefer. Hier kann man sie auch von Hand setzen.</div>
+  <div id="lvRows"></div>
+  <h3>Verlauf</h3>
+  <div class="hist" id="hist"></div>
+  <div class="note">Alle Aufgaben stehen auch im <b>Lernstand</b> unter „Hör-Papagei“ (mit Stufe und den gehörten Wörtern). Testmodus und Denkpause aus dem Lernstand gelten auch hier.</div>
+  <div class="row" style="margin-top:14px"><button id="setClose">Fertig</button></div>
+</div></div>
+
+<script>
+/* =====================================================================
+   Hör-Papagei – Training für das Hör-Gedächtnis (verbales Kurzzeitgedächtnis)
+   Übungen: Wörter-Papagei · Zahlen-Telefon · Farben-Auftrag · Silben-Puzzle · Koffer packen
+   Prinzip: Hören ohne Bild → leise nachsprechen (Rehearsal) → aus dem Kopf antippen.
+   Die Merkspanne (Stufe) passt sich an, damit ca. 4 von 5 Aufgaben gelingen.
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Daten ---------- */
+const WORDS=[['🐕','Hund'],['🐈','Katze'],['⚽','Ball'],['🏠','Haus'],['🚗','Auto'],['🌳','Baum'],['🍎','Apfel'],['🍌','Banane'],['🐟','Fisch'],['☀️','Sonne'],['🌙','Mond'],['⭐','Stern'],['📕','Buch'],['✏️','Stift'],['👟','Schuh'],['🎩','Hut'],['⏰','Wecker'],['🍞','Brot'],['🧀','Käse'],['🍕','Pizza'],['🍦','Eis'],['🎂','Torte'],['🚌','Bus'],['🚂','Zug'],['🚢','Schiff'],['🚀','Rakete'],['🌸','Blume'],['🍄','Pilz'],['🔑','Schlüssel'],['👓','Brille'],['✂️','Schere'],['🔔','Glocke'],['🥁','Trommel'],['🎸','Gitarre'],['🐭','Maus'],['🐴','Pferd'],['🐮','Kuh'],['🐷','Schwein'],['🦆','Ente'],['🐸','Frosch'],['🐌','Schnecke'],['🐝','Biene'],['🍅','Tomate'],['🥕','Möhre'],['🚒','Feuerwehr'],['🚲','Fahrrad'],['☂️','Schirm'],['🎁','Geschenk'],['🎈','Ballon'],['💡','Lampe'],['🕯️','Kerze'],['🧦','Socke'],['🥄','Löffel'],['🦁','Löwe'],['🐘','Elefant'],['🍓','Erdbeere'],['🧸','Teddy'],['🪁','Drachen']];
+const KOFFER=[['🪥','Zahnbürste','eine Zahnbürste'],['👖','Hose','eine Hose'],['🧢','Mütze','eine Mütze'],['🧥','Jacke','eine Jacke'],['🧦','Socken','Socken'],['📕','Buch','ein Buch'],['⚽','Ball','einen Ball'],['👓','Brille','eine Brille'],['📱','Handy','ein Handy'],['🧸','Teddy','einen Teddy'],['🍎','Apfel','einen Apfel'],['🕶️','Sonnenbrille','eine Sonnenbrille'],['🩳','Badehose','eine Badehose'],['👟','Schuhe','Schuhe'],['📷','Kamera','eine Kamera'],['🔑','Schlüssel','einen Schlüssel'],['🎁','Geschenk','ein Geschenk'],['🔦','Taschenlampe','eine Taschenlampe'],['🍌','Banane','eine Banane'],['☂️','Schirm','einen Schirm'],['🧴','Sonnencreme','Sonnencreme'],['🎮','Spiel','ein Spiel']];
+const SYL={
+ 2:['Ta|fel','Pin|sel','Kis|sen','Zwie|bel','Tel|ler','Fens|ter','Win|ter','Ham|mer','Gar|ten','Lö|we','Kat|ze','Bril|le'],
+ 3:['Ba|na|ne','To|ma|te','Ka|rot|te','Ra|ke|te','Pa|pa|gei','Kro|ko|dil','Fe|der|ball','Re|gen|schirm','Ge|schen|ke','Te|le|fon','Schmet|ter|ling','Schul|ran|zen','Ver|kehrs|schild','Ha|sel|nuss'],
+ 4:['Scho|ko|la|de','Ta|schen|lam|pe','Mar|me|la|de','Kin|der|gar|ten','Re|gen|bo|gen','Fern|seh|pro|gramm','Fuß|ball|mann|schaft','Win|ter|land|schaft','Spiel|zeug|kis|te','Ze|bra|strei|fen','Ba|de|wan|ne','Kran|ken|wa|gen'],
+ 5:['Feu|er|wehr|au|to','Ge|burts|tags|tor|te','Kar|tof|fel|sa|lat','Schmet|ter|lings|flü|gel','Haus|auf|ga|ben|heft','Ü|ber|ra|schungs|ei','Was|ser|me|lo|ne','Te|le|fon|num|mer','Fe|ri|en|aus|flug','Feu|er|wehr|lei|ter'],
+ 6:['Haus|auf|ga|ben|hef|te','Re|gen|bo|gen|far|be','Scho|ko|la|den|ku|chen','Was|ser|me|lo|nen|eis','Feu|er|wehr|au|to|tür','Ge|burts|tags|ein|la|dung']};
+const DIG=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun'];
+const COL=[{id:'rot',c:'#E63946',m:'roten',n:'rote'},{id:'blau',c:'#1D7FD8',m:'blauen',n:'blaue'},{id:'gelb',c:'#F2C200',m:'gelben',n:'gelbe'},{id:'gruen',c:'#2A9D4B',m:'grünen',n:'grüne'}];
+const SHP=[{id:'kreis',w:'Kreis',art:'den',g:'m',svg:c=>`<circle cx="50" cy="50" r="42" fill="${c}"/>`},
+ {id:'stern',w:'Stern',art:'den',g:'m',svg:c=>`<polygon points="50,5 61,38 96,38 68,59 78,93 50,72 22,93 32,59 4,38 39,38" fill="${c}"/>`},
+ {id:'herz',w:'Herz',art:'das',g:'n',svg:c=>`<path d="M50 90 C10 60 2 38 14 22 C26 6 46 12 50 28 C54 12 74 6 86 22 C98 38 90 60 50 90Z" fill="${c}"/>`},
+ {id:'quadrat',w:'Quadrat',art:'das',g:'n',svg:c=>`<rect x="10" y="10" width="80" height="80" rx="6" fill="${c}"/>`}];
+const shapeSvg=(s,c)=>`<svg viewBox="0 0 100 100">${s.svg(c.c)}</svg>`;
+
+/* ---------- Übungen ---------- */
+const MODES=[
+ {id:'papagei',ic:'🦜',n:'Wörter-Papagei',d:'Wörter hören und der Reihe nach antippen',c:'#0F8B8D',min:2,max:7,start:2,
+  ins:'Hör gut zu! Tippe die Wörter danach in der richtigen Reihenfolge an.',tip:'Sag die Wörter beim Zuhören leise mit – immer wieder von vorn.'},
+ {id:'zahlen',ic:'☎️',n:'Zahlen-Telefon',d:'Telefonnummer hören und eintippen',c:'#1D7FD8',min:2,max:8,start:3,
+  ins:'Hör die Telefonnummer und tippe sie danach ein.',tip:'Sprich die Zahlen leise nach. Zwei Zahlen zusammen merken hilft: „drei-fünf, acht-eins“.'},
+ {id:'auftrag',ic:'🎨',n:'Farben-Auftrag',d:'Farbe und Form hören, dann antippen',c:'#E63946',min:1,max:5,start:2,
+  ins:'Hör den Auftrag. Tippe danach die Formen in der richtigen Reihenfolge an.',tip:'Sag leise mit: Farbe und Form, zum Beispiel „roter Kreis, blaues Herz“.'},
+ {id:'silben',ic:'👏',n:'Silben-Puzzle',d:'Langes Wort hören und aus Silben bauen',c:'#8E44AD',min:2,max:6,start:3,
+  ins:'Hör das lange Wort. Baue es danach aus den Silben.',tip:'Klatsch oder tipp die Silben leise mit. Wie viele Silben hörst du?'},
+ {id:'koffer',ic:'🧳',n:'Koffer packen',d:'Jedes Mal kommt etwas dazu',c:'#F28C28',min:2,max:8,start:3,
+  ins:'Ich packe meinen Koffer! Tippe alle Sachen der Reihe nach an.',tip:'Sag die ganze Liste leise auf, bevor du tippst: „Zahnbürste, Hose, Ball …“'}];
+const MODE=Object.fromEntries(MODES.map(m=>[m.id,m]));
+
+/* ---------- Speicher ---------- */
+const SKEY='hoerpapagei.v1';
+let S=(()=>{try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}})()||{};
+S.lv=S.lv||{};S.st=S.st||{};S.best=S.best||{};S.hist=S.hist||[];S.done=S.done||0;S.stars=S.stars||0;
+S.set=Object.assign({rate:'0.85',gap:'900',wh:'3',rep:'1',rew:'8'},S.set||{});
+MODES.forEach(m=>{if(S.lv[m.id]==null)S.lv[m.id]=m.start;S.st[m.id]=S.st[m.id]||{ok:0,bad:0};});
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+const testmodus=()=>!!(window.LernLog&&LernLog.testmodus&&LernLog.testmodus());
+function today(){const d=new Date();return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function setLevel(id,l,why){const m=MODE[id];l=Math.max(m.min,Math.min(m.max,l));if(l===S.lv[id])return;
+  const up=l>S.lv[id];S.lv[id]=l;S.st[id]={ok:0,bad:0};
+  if(!testmodus()||why==='Hand'){S.hist.push({d:today(),m:id,l,w:why||(up?'auf':'ab')});if(S.hist.length>300)S.hist=S.hist.slice(-300);}
+  if(!testmodus()&&(S.best[id]||0)<l)S.best[id]=l;save();}
+
+/* ---------- Sprechen ---------- */
+let speakTok=0;
+function voice(){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().indexOf('de')===0)[0]}catch(e){return null}}
+function utter(t,rate){const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=rate||+S.set.rate;const v=voice();if(v)u.voice=v;return u;}
+function hush(){speakTok++;try{speechSynthesis.cancel()}catch(e){}}
+/* Vorlesen von Aufträgen/Tipps (nur auf Tippen 🔊; wird auch von Denkpause/Erklärung benutzt) */
+window.say=function(t){hush();try{speechSynthesis.speak(utter(String(t).replace(/<[^>]+>/g,' '),.9))}catch(e){}};
+/* Folge sprechen: jedes Stück einzeln, mit Pause dazwischen. onItem(i) beim Start jedes Stücks */
+function speakSeq(items,gap,onItem,done){
+  hush();const tok=++speakTok;let i=0;
+  function next(){if(tok!==speakTok)return;if(i>=items.length){done&&done();return;}
+    const k=i++,txt=items[k];let fin=false;
+    const go=()=>{if(fin||tok!==speakTok)return;fin=true;clearTimeout(fb);setTimeout(next,gap);};
+    const fb=setTimeout(go,900+txt.length*110/(+S.set.rate)); // falls onend auf dem iPad nicht kommt
+    onItem&&onItem(k);
+    try{const u=utter(txt);u.onend=go;u.onerror=go;speechSynthesis.speak(u);}catch(e){go();}
+  }
+  next();
+}
+
+/* ---------- Bildschirme ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);}
+function drawStart(){
+  $('#cards').innerHTML=MODES.map(m=>`<button class="tcard" data-k="${m.id}" style="--c:${m.c}"><span class="ic">${m.ic}</span><span class="tx">${m.n}<small>${m.d}</small><span class="lv">Stufe ${S.lv[m.id]}${S.best[m.id]?' · Rekord '+S.best[m.id]:''}</span></span></button>`).join('');
+  document.querySelectorAll('.tcard').forEach(b=>b.onclick=()=>openMode(b.dataset.k));
+  const n=+S.set.rew;$('#prog').textContent=`⭐ ${S.done} von ${n} Sternen bis zum Spiel`;
+  if(window.Uebungswahl&&Uebungswahl.apply)try{Uebungswahl.apply()}catch(e){}
+}
+function starBar(){$('#stars').textContent='⭐ '+S.stars;}
+
+/* ---------- Erklärungen ---------- */
+const OHR='<span style="font-size:70px">👂</span>',FL='<span style="font-size:70px">🤫</span>';
+function erkl(id){const m=MODE[id];const base=[
+  {bild:OHR+'<span class="erkl-pfeil">→</span><span style="font-size:70px">🧠</span>',text:'<p>Dein Kopf hat einen <b>Merk-Speicher</b> für Sachen, die du hörst.</p><p>Den kann man trainieren – wie einen Muskel beim Sport! 💪</p>'},
+  {bild:FL,text:'<p>Der <b>Profi-Trick</b>: Sprich beim Zuhören <b>ganz leise mit</b>.</p><p>Und dann sag es im Kopf immer wieder, bis du dran bist.</p>'}];
+ const own={
+  papagei:{bild:'<span style="font-size:60px">🦜</span><span class="erkl-eq">Hund – Ball – Haus</span>',text:'<p>Der Papagei sagt dir Wörter. Du siehst sie nicht – du hörst sie nur.</p><p>Danach kommen Bilder. Tippe die Wörter <b>in der richtigen Reihenfolge</b> an.</p>'},
+  zahlen:{bild:'<span style="font-size:60px">☎️</span><span class="erkl-eq">3 – 5 – 8</span>',text:'<p>Du hörst eine Telefonnummer.</p><p>Tippe sie danach auf der Tastatur ein. Tipp: Merk dir immer <b>zwei Zahlen zusammen</b>.</p>'},
+  auftrag:{bild:shapeSvgBig(COL[0],SHP[0])+shapeSvgBig(COL[1],SHP[2]),text:'<p>Du hörst einen Auftrag, zum Beispiel: <b>„den roten Kreis, dann das blaue Herz“</b>.</p><p>Danach tippst du die Formen der Reihe nach an.</p>'},
+  silben:{bild:'<span class="erkl-eq">Scho – ko – la – de</span><span style="font-size:60px">👏</span>',text:'<p>Du hörst ein langes Wort.</p><p>Klatsch leise die Silben mit. Dann baust du das Wort aus den Silben-Karten.</p>'},
+  koffer:{bild:'<span style="font-size:60px">🧳</span><span class="erkl-eq">🪥 👖 ⚽ …</span>',text:'<p>Ich packe meinen Koffer! Jedes Mal kommt <b>eine neue Sache</b> dazu.</p><p>Du tippst immer <b>alle Sachen</b> der Reihe nach an – auch die von vorher.</p>'}}[id];
+ return {titel:m.ic+' '+m.n,seiten:[...base,own]};}
+function shapeSvgBig(c,s){return `<span style="display:inline-block;width:80px;height:80px">${shapeSvg(s,c)}</span>`;}
+
+/* ---------- Ablauf einer Aufgabe ---------- */
+let M=null; // aktuelle Aufgabe
+function openMode(id){
+  const go=()=>{show('task');starBar();newTask(id);};
+  if(window.Erklaerung)Erklaerung.auto('Hör-Papagei',id,Object.assign(erkl(id),{fertig:go}));else go();
+}
+function newTask(id){
+  hush();const m=MODE[id],L=S.lv[id];
+  M={id,m,L,tries:0,err:false,help:0,pos:0,round:1,locked:true};
+  document.documentElement.style.setProperty('--c',m.c);
+  $('#instr').textContent=m.ins;
+  if(id==='papagei'){const w=shuffle(WORDS);M.seq=w.slice(0,L);M.pool=shuffle(w.slice(0,Math.max(6,L+3)));M.speak=M.seq.map(x=>x[1]);}
+  if(id==='koffer'){const w=shuffle(KOFFER);M.seq=w.slice(0,L);M.pool=shuffle(w.slice(0,Math.min(w.length,L+4)));}
+  if(id==='zahlen'){const d=[];while(d.length<L){const x=rint(0,9);if(d.length&&d[d.length-1]===x)continue;d.push(x);}M.seq=d;M.speak=d.map(x=>DIG[x]);M.inp='';}
+  if(id==='auftrag'){const big=L>=4,cols=COL.slice(0,big?4:3),shps=SHP.slice(0,big?4:3),all=[];
+    cols.forEach(c=>shps.forEach(s=>all.push({c,s,k:c.id+'-'+s.id})));
+    M.seq=shuffle(all).slice(0,L);M.pool=shuffle(all);M.grid=big?4:3;
+    M.speak=M.seq.map((x,i)=>(i?'dann ':'')+x.s.art+' '+(x.s.g==='m'?x.c.m:x.c.n)+' '+x.s.w);}
+  if(id==='silben'){const n=Math.min(6,Math.max(2,L));const w=pick(SYL[n]);M.word=w;M.seq=w.split('|');
+    const others=shuffle(SYL[n].filter(x=>x!==w)).slice(0,3).join('|').split('|').filter(s=>!M.seq.includes(s));
+    M.pool=shuffle(M.seq.concat(shuffle(others).slice(0,2)).map((s,i)=>({s,i})));M.speak=[w.replace(/\|/g,'')];}
+  if(window.LernLog)LernLog.start(m.n,`Stufe ${L}: `+auText());
+  listenScreen();
+}
+function auText(){const id=M.id;
+  if(id==='papagei'||id==='koffer')return M.seq.map(x=>x[1]).join(' · ');
+  if(id==='zahlen')return M.seq.join(' ');
+  if(id==='auftrag')return M.seq.map(x=>x.c.id+' '+x.s.w).join(' · ');
+  return M.seq.join('-');}
+function lvChip(){const extra=M.id==='koffer'?` · Sache ${M.round} von ${M.L}`:'';return `<div class="lvchip" style="--c:${M.m.c}">${M.m.ic} ${M.m.n} · Stufe ${M.L}${extra}</div>`;}
+
+/* Hör-Bildschirm: großer Knopf, Papagei spricht, Punkte zählen mit, dann Flüster-Zeit */
+function listenScreen(label){
+  M.locked=true;
+  $('#main').innerHTML=lvChip()+`<div class="listen"><div class="parrot" id="parrot">🦜</div>
+   <button class="bigear" id="earBtn"><span>👂</span>${label||'Hören'}</button>
+   <div class="state" id="state">Bist du bereit? Dann tipp auf „Hören“.</div><div class="dots" id="dots"></div></div>`;
+  $('#earBtn').onclick=()=>playStimulus();
+}
+function curSpeak(){
+  if(M.id!=='koffer')return M.speak;
+  if(M.replayAll||M.round===1)return ['Ich packe in meinen Koffer:'].concat(M.seq.slice(0,M.round).map(x=>x[2]));
+  return ['Neu dazu:',M.seq[M.round-1][2]];
+}
+function playStimulus(){
+  const items=curSpeak(),count=M.id==='koffer'?0:M.id==='silben'?0:items.length;
+  $('#earBtn').style.display='none';$('#state').textContent='Gut zuhören …';$('#parrot').classList.add('talk');
+  $('#dots').innerHTML='<i></i>'.repeat(count);
+  speakSeq(items,+S.set.gap,i=>{const d=$('#dots').children[i];if(d)d.classList.add('on');},()=>{
+    const p=$('#parrot');if(p)p.classList.remove('talk');M.replayAll=false;whisper();});
+}
+function whisper(){
+  const sec=+S.set.wh;if(!sec){answerScreen();return;}
+  $('#main').innerHTML=lvChip()+`<div class="listen"><div class="whisper"><span class="big">🤫</span>Sag es jetzt leise nach!</div><div class="wbar"><i id="wfill"></i></div></div>`;
+  const f=$('#wfill');f.style.transition='transform '+sec+'s linear';requestAnimationFrame(()=>requestAnimationFrame(()=>f.style.transform='scaleX(0)'));
+  M.wt=setTimeout(answerScreen,sec*1000);
+}
+
+/* Antwort-Bildschirm */
+function answerScreen(){
+  clearTimeout(M.wt);M.locked=false;M.pos=0;const id=M.id;
+  const need=id==='koffer'?M.round:M.seq.length;
+  let h=lvChip();
+  if(id==='zahlen'){M.inp='';
+    h+=`<div class="display" id="disp">&nbsp;</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-d="${n}">${n}</button>`).join('')}<button class="del" data-d="x">⌫</button><button data-d="0">0</button><button class="go" data-d="ok">✔</button></div>`;
+  }else{
+    h+=`<div class="slots" id="slots">${Array.from({length:need},(_,i)=>`<div class="slot${id==='silben'?' syl':''}"><span class="n">${i+1}</span></div>`).join('')}</div>`;
+    if(id==='auftrag')h+=`<div class="shapes" id="pool" style="grid-template-columns:repeat(${M.grid},1fr);max-width:${M.grid===4?500:420}px">${M.pool.map((x,i)=>`<button class="shape light" data-i="${i}">${shapeSvg(x.s,x.c)}</button>`).join('')}</div>`;
+    else if(id==='silben')h+=`<div class="cards" id="pool">${M.pool.map((x,i)=>`<button class="card syl light" data-i="${i}">${esc(x.s)}</button>`).join('')}</div>`;
+    else h+=`<div class="cards" id="pool">${M.pool.map((x,i)=>`<button class="card light" data-i="${i}"><span class="em">${x[0]}</span><span class="wd">${x[1]}</span></button>`).join('')}</div>`;
+  }
+  h+=`<div class="fb" id="fb"></div><div class="row" id="acts"></div>`;
+  $('#main').innerHTML=h;
+  if(+S.set.rep&&M.tries===0){const b=document.createElement('button');b.className='again light';b.textContent='🔁 Nochmal hören';b.onclick=()=>{if(M.locked)return;M.help++;if(window.LernLog)LernLog.hilfe();if(M.id==='koffer')M.replayAll=true;listenScreen('Nochmal hören');playStimulus();};$('#acts').appendChild(b);}
+  if(id==='zahlen')document.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>key(b.dataset.d));
+  else document.querySelectorAll('#pool button').forEach(b=>b.onclick=()=>tap(b));
+}
+function key(d){if(M.locked)return;const disp=$('#disp');
+  if(d==='x'){M.inp=M.inp.slice(0,-1);}
+  else if(d==='ok'){if(!M.inp.length)return;check(M.inp===M.seq.join(''),M.inp);return;}
+  else if(M.inp.length<M.seq.length+2)M.inp+=d;
+  disp.innerHTML=M.inp?esc(M.inp):'&nbsp;';disp.className='display';}
+function tap(b){if(M.locked)return;const x=M.pool[+b.dataset.i],id=M.id,p=M.pos;
+  let ok;
+  if(id==='silben')ok=x.s===M.seq[p];
+  else if(id==='auftrag')ok=x.k===M.seq[p].k;
+  else ok=x[1]===M.seq[p][1];
+  if(!ok){b.classList.add('no');setTimeout(()=>b.classList.remove('no'),900);check(false,id==='silben'?x.s:id==='auftrag'?x.c.id+' '+x.s.w:x[1]);return;}
+  const slot=$('#slots').children[p];slot.classList.add('full');
+  slot.innerHTML=`<span class="n">${p+1}</span>`+(id==='silben'?esc(x.s):id==='auftrag'?shapeSvg(x.s,x.c):`${x[0]}<small>${x[1]}</small>`);
+  b.classList.add('used');b.disabled=true;
+  M.pos++;sound('tick');
+  const need=id==='koffer'?M.round:M.seq.length;
+  if(M.pos>=need)check(true);
+}
+function solHtml(){const id=M.id;
+  if(id==='zahlen')return M.seq.join(' ');
+  if(id==='silben')return M.seq.join(' – ');
+  if(id==='auftrag')return M.seq.map(x=>(x.s.g==='m'?x.c.m.replace(/en$/,'er'):x.c.n.replace(/e$/,'es'))+' '+x.s.w).join(', ');
+  const n=id==='koffer'?M.round:M.seq.length;return M.seq.slice(0,n).map(x=>x[1]).join(', ');}
+function showSolution(){const id=M.id;
+  if(id==='zahlen'){$('#disp').classList.add('no');const s=document.createElement('div');s.className='solline';s.textContent='Richtig war: '+M.seq.join(' ');$('#disp').after(s);return;}
+  const n=id==='koffer'?M.round:M.seq.length;
+  [...$('#slots').children].forEach((sl,i)=>{if(i>=n)return;const x=M.seq[i];sl.className='slot sol'+(id==='silben'?' syl':'');
+    sl.innerHTML=`<span class="n">${i+1}</span>`+(id==='silben'?esc(x):id==='auftrag'?shapeSvg(x.s,x.c):`${x[0]}<small>${x[1]}</small>`);});
+}
+function check(ok,given){
+  M.locked=true;const acts=$('#acts');acts.innerHTML='';
+  if(ok){
+    if(M.id==='zahlen')$('#disp').classList.add('ok');
+    if(M.id==='koffer'&&M.round<M.L){ // nächste Runde im Koffer
+      sound('ok');fb('👍 Super! Jetzt kommt noch etwas dazu.','ok');
+      setTimeout(()=>{M.round++;M.tries=0;listenScreen('Weiter hören');},1300);return;}
+    const first=!M.err&&M.help===0;
+    if(window.LernLog)LernLog.fertig(true);
+    const star=!M.err||!(window.Denkpause&&Denkpause.ersterVersuch());
+    sound('ok');
+    fb(pick(first?['🎉 Super gemerkt!','🌟 Klasse – alles im Kopf behalten!','💪 Stark! Dein Merk-Speicher wird größer.']:['👍 Geschafft!','👍 Richtig – gut, dass du nochmal zugehört hast.']),'ok');
+    if(star&&!testmodus()){S.stars++;S.done++;popStar();}
+    // Stufe anpassen
+    const st=S.st[M.id];
+    if(first){st.ok++;st.bad=0;if(st.ok>=2&&S.lv[M.id]<M.m.max){setLevel(M.id,S.lv[M.id]+1);fb('🚀 Toll! Du schaffst jetzt eine Stufe mehr: Stufe '+S.lv[M.id]+'!','ok');}}
+    else st.ok=0;
+    if(!testmodus())save();starBar();
+    nextBtn();return;
+  }
+  // falsch
+  M.tries++;M.err=true;
+  if(window.LernLog)LernLog.fehler(given||'',M.m.tip);
+  sound('no');
+  if(M.tries===1){
+    fb('🤔 Nicht ganz. Hör es dir nochmal an. '+M.m.tip,'try');
+    if(window.Denkpause)Denkpause.falsch(M.m.tip,1);
+    const b=document.createElement('button');b.className='again';b.textContent='👂 Nochmal hören und neu tippen';
+    b.onclick=()=>{if(M.id==='koffer')M.replayAll=true;listenScreen('Nochmal hören');playStimulus();};acts.appendChild(b);return;
+  }
+  showSolution();
+  fb('So war es richtig: <b>'+esc(solHtml())+'</b>','sol');
+  if(window.Denkpause)Denkpause.falsch(M.m.tip+' So war es richtig: '+solHtml()+'.',M.tries,{loesung:true});
+  if(window.LernLog)LernLog.fertig(false);
+  const st=S.st[M.id];st.ok=0;st.bad++;
+  if(st.bad>=2&&S.lv[M.id]>M.m.min){setLevel(M.id,S.lv[M.id]-1);}
+  if(!testmodus())save();
+  nextBtn();
+}
+function fb(t,c){const e=$('#fb');if(e){e.innerHTML=t;e.className='fb '+c;}}
+function nextBtn(){const acts=$('#acts');acts.innerHTML='';
+  const done=S.done>=+S.set.rew;
+  const b=document.createElement('button');b.className='next';b.textContent=done?'🎮 Zum Spiel!':'Weiter ➜';
+  b.onclick=()=>{if(done){reward();}else newTask(M.id);};acts.appendChild(b);}
+function reward(){hush();S.done=0;save();
+  if(window.Belohnung&&Belohnung.spiel)Belohnung.spiel(()=>{show('start');drawStart();});
+  else{show('start');drawStart();}}
+function popStar(){const e=document.createElement('div');e.className='pop';e.textContent='⭐';document.body.appendChild(e);setTimeout(()=>e.remove(),1100);}
+
+/* ---------- Töne ---------- */
+let AC=null;
+function sound(k){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+  const seq=k==='ok'?[[660,0],[880,.12],[1100,.24]]:k==='no'?[[300,0],[220,.15]]:[[900,0]];
+  seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(k==='tick'?.08:.18,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.18);});}catch(e){}}
+
+/* ---------- Knöpfe ---------- */
+$('#homeBtn').onclick=()=>{hush();if(M)clearTimeout(M.wt);if(window.LernLog)LernLog.abbruch();show('start');drawStart();};
+$('#sayBtn').onclick=()=>say($('#instr').textContent);
+
+/* ---------- Einstellungen ---------- */
+function drawSettings(){
+  document.querySelectorAll('.seg[data-set]').forEach(g=>{const k=g.dataset.set;g.querySelectorAll('button').forEach(b=>{b.classList.toggle('sel',b.dataset.v===String(S.set[k]));b.onclick=()=>{S.set[k]=b.dataset.v;save();drawSettings();drawStart();};});});
+  $('#lvRows').innerHTML=MODES.map(m=>`<div class="srow"><span>${m.ic} ${m.n}<small>Rekord: ${S.best[m.id]||'–'} · Bereich ${m.min}–${m.max}</small></span><span class="lvctl"><button data-m="${m.id}" data-d="-1">−</button><b>${S.lv[m.id]}</b><button data-m="${m.id}" data-d="1">+</button></span></div>`).join('');
+  document.querySelectorAll('.lvctl button').forEach(b=>b.onclick=()=>{setLevel(b.dataset.m,S.lv[b.dataset.m]+(+b.dataset.d),'Hand');drawSettings();drawStart();});
+  const h=S.hist.slice().reverse();
+  $('#hist').innerHTML=h.length?h.map(e=>`${e.d}: ${MODE[e.m]?MODE[e.m].n:e.m} → Stufe ${e.l}${e.w==='Hand'?' (von Hand)':e.w==='auf'?' ⬆':' ⬇'}`).join('<br>'):'Noch keine Stufenwechsel.';
+}
+$('#setBtn').onclick=()=>{drawSettings();$('#setOv').classList.add('on');};
+$('#setClose').onclick=()=>$('#setOv').classList.remove('on');
+
+drawStart();
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{};}catch(e){}
+</script>
+<script src="https://bellie161.github.io/Leseapp/lernlog.js"></script>
+<script>if(window.LernLog)LernLog.init('Hör-Papagei');</script>
+<script src="https://bellie161.github.io/Leseapp/denkpause.js"></script>
+<script src="https://bellie161.github.io/Leseapp/erklaerung.js"></script>
+<script src="https://bellie161.github.io/Leseapp/uebungswahl.js" data-app="Hör-Papagei" data-items="Übungen=.tcard" data-erklaer="1"></script>
+<script src="https://bellie161.github.io/Leseapp/belohnung.js?v=20261204c"></script>
+<script src="https://bellie161.github.io/Leseapp/appsnav.js" defer></script>
+</body>
+</html>
