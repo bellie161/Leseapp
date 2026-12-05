@@ -201,7 +201,7 @@
   .listen { display: grid; gap: 14px; justify-items: center; padding: 18px 0 8px; }
   .listen-btn { font-family: var(--font-display); font-weight: 600; font-size: 30px; min-height: 110px; width: min(100%, 360px); border: 0; border-radius: 24px; background: var(--accent); color: var(--accent-ink); cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
   .listen-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
-  .listen-btn.pulse { animation: lpulse .9s ease-out; }
+  .listen-btn.pulse, .listen-slow.pulse { animation: lpulse .9s ease-out; }
   @keyframes lpulse { 0% { box-shadow: 0 5px 0 rgba(0,0,0,.25), 0 0 0 0 rgba(44,79,163,.55); } 100% { box-shadow: 0 5px 0 rgba(0,0,0,.25), 0 0 0 26px rgba(44,79,163,0); } }
   .listen-slow { font-family: var(--font-display); font-weight: 500; font-size: 22px; min-height: 62px; width: min(100%, 360px); border-radius: 18px; border: 2px solid var(--accent); background: var(--card); color: var(--accent); cursor: pointer; }
   .listen-note { color: var(--muted); font-size: 15px; }
@@ -792,15 +792,33 @@
     try { var v = speechSynthesis.getVoices().filter(function (x) { return /^de/i.test(x.lang); }); deVoice = v.filter(function (x) { return /de-DE/i.test(x.lang); })[0] || v[0] || null; } catch (e) {}
   }
   try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+  // Langsam: die Zahl in Teilen mit Pause sprechen (siebentausend … achtundzwanzig).
+  function slowParts(n) {
+    var th = Math.floor(n / 1000), h = Math.floor((n % 1000) / 100), r = n % 100, p = [];
+    if (th) p.push(numWord(th * 1000));
+    if (h) p.push(numWord(h * 100));
+    if (r) p.push(numWord(r));
+    return p.length ? p : ['null'];
+  }
+  var speakTimer = null;
   function speakNum(n, slow) {
     try {
-      speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(n));
-      u.lang = 'de-DE'; if (deVoice) u.voice = deVoice;
-      u.rate = slow ? 0.55 : 0.8;
-      speechSynthesis.speak(u);
+      var synth = window.speechSynthesis, busy = synth.speaking || synth.pending;
+      synth.cancel();
+      clearTimeout(speakTimer);
+      var go = function () {
+        var parts = slow ? slowParts(n) : [String(n)];
+        parts.forEach(function (t, i) {
+          var u = new SpeechSynthesisUtterance(t + (slow && i < parts.length - 1 ? ' …' : ''));
+          u.lang = 'de-DE'; if (deVoice) u.voice = deVoice;
+          u.rate = slow ? 0.6 : 0.8;
+          synth.speak(u);
+        });
+      };
+      // Safari verschluckt manchmal einen Satz direkt nach cancel(): dann kurz warten
+      if (busy) speakTimer = setTimeout(go, 150); else go();
     } catch (e) {}
-    var b = document.querySelector('.listen-btn');
+    var b = document.querySelector(slow ? '.listen-slow' : '.listen-btn');
     if (b) { b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
   }
   function listenHTML() {
