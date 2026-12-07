@@ -70,6 +70,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .knopf{font:inherit;font-size:1.15rem;font-weight:700;border:none;border-radius:18px;padding:14px 18px;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px}
 .knopf svg{width:30px;height:30px;flex:none}
+[hidden]{display:none!important}
 .sek{background:var(--accent-soft);color:var(--fg)}
 .sek:disabled{opacity:.45;cursor:default}
 .rec{width:130px;height:130px;border-radius:50%;background:var(--rec);color:#fff;flex-direction:column;gap:4px;font-size:1.05rem;
@@ -512,6 +513,7 @@ $("btnMeine").addEventListener("click",()=>{
   if("speechSynthesis" in window) speechSynthesis.cancel();
   try{ if(abspieler){ abspieler.pause(); } }catch(e){}
   abspieler=new Audio(); abspieler.src=aufnahmeURL; abspieler.volume=1;
+  abspieler.onerror=()=>{ const c=abspieler.error?abspieler.error.code:"?"; hinweis("Die Aufnahme lässt sich auf diesem Gerät nicht abspielen (Fehler "+c+"). Bitte schick Claude diesen Hinweis."); };
   abspieler.play().then(()=>hinweis("")).catch(e=>hinweis("Die Aufnahme lässt sich nicht abspielen ("+e.name+"). Ist das iPad leise gestellt oder der Stumm-Schalter an? Lauter stellen und noch einmal tippen."));
 });
 $("btnNochmal").addEventListener("click",()=>{ zuruecksetzenErgebnis(); });
