@@ -282,7 +282,7 @@ function startT(){const s=MODE===3?S.cur:taskStage();M={s,st:{},tries:0,help:fal
 function newT1(){startT();}function newT2(){startT();}
 function answerT(v){if(locked)return;const T=M.T;
   if(String(v)===String(T.ans)){M.st[v]='ok';M.sol=true;renderT();win('Richtig! '+T.solTxt);return;}
-  if(M.st[v])return;M.st[v]='no';M.tries++;M.help=true;if(M.tries>=2){M.st[T.ans]='sol';}renderT();nope(T.hint);}
+  if(M.st[v])return;M.st[v]='no';M.tries++;M.lastWrong=T.fmt(v);M.help=true;if(M.tries>=2){M.st[T.ans]='sol';}renderT();nope(T.hint);}
 function helpT(){if(locked)return;M.help=true;renderT();feedback(M.T.hint,'sol');say(M.T.hint);}
 /* ---------- Was kann ich schon? (Check ohne Hilfe) ---------- */
 function newT3(){if(!CK||CK.fin||CK.stage!==S.cur)CK={n:8,i:0,ok:0,stage:S.cur,t0:Date.now(),fin:false};startT();}
@@ -555,9 +555,9 @@ refreshStart();
 
 </script>
 <!-- Lernstand-Aufzeichnung (Auswertung: lernstand.html) -->
-<script src="lernlog.js"></script>
+<script src="lernlog.js?v=20261207"></script>
 <script src="denkpause.js"></script>
-<script>if(window.LernLog)LernLog.geo({app:'Zahlen-Check',done:['win','checkWin'],uebung:()=>MODE+' '+C.modes[MODE-1].t+' · Stufe '+M.s+' '+C.stages[M.s].n,aufgabe:()=>instrText+' | '+(M&&M.T?M.T.prompt+' ('+M.T.fmt(M.T.ans)+')':''),gesperrt:()=>locked});</script>
+<script>if(window.LernLog)LernLog.geo({app:'Zahlen-Check',done:['win','checkWin'],uebung:()=>MODE+' '+C.modes[MODE-1].t+' · Stufe '+M.s+' '+C.stages[M.s].n,aufgabe:()=>instrText+' | '+(M&&M.T?M.T.prompt+' ('+M.T.fmt(M.T.ans)+')':''),gesperrt:()=>locked,antwort:()=>M&&M.lastWrong?'gewählt: '+M.lastWrong:''});</script>
 <script src="uebungswahl.js" data-app="Zahlen-Check" data-items="Stufen=.stg;Übungen=.mode"></script>
 <script src="belohnung.js?v=20261204c"></script>
 </body>

@@ -172,7 +172,7 @@
       });
       (o.done || ['win']).forEach(function (d) { wrap(d, function () { L.fertig(true); }); });
       wrap('sound', function (k) { // Fehlerton = falscher Versuch (nicht bei Animationen nach richtiger Antwort)
-        if (k === 'no' && !(o.gesperrt && o.gesperrt())) L.fehler('', '');
+        if (k === 'no' && !(o.gesperrt && o.gesperrt())) { var aw = ''; try { aw = o.antwort ? String(o.antwort() || '') : ''; } catch (e) {} L.fehler(aw, ''); }
         if (k === 'ok' && o.okSound) L.fertig(true);
       });
       wrap('feedback', function (t, cls) { if (cls === 'try') L.notiz(t); });
