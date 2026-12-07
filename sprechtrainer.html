@@ -393,7 +393,8 @@ function start(){
   clearTimeout(wachhund);
   wachhund=setTimeout(()=>{ // Startet das Mikrofon nach 5 s nicht, auf die Tastatur-Diktierfunktion umschalten
     if(laeuft && !erkGestartet && !transkript){
-      erkenner=null; laeuft=false; clearTimeout(timer);
+      const alt=erkenner; erkenner=null; laeuft=false; clearTimeout(timer);
+      try{ alt && (alt.abort ? alt.abort() : alt.stop()); }catch(e){}
       const b=$("btnRec"); b.classList.remove("an"); $("recText").textContent="Aufnehmen";
       hinweis("Die automatische Spracherkennung startet auf diesem Gerät nicht"+(letzterFehler?" (Fehler: "+letzterFehler+")":"")+". Ich habe auf die Diktierfunktion der Tastatur umgeschaltet – drücke noch einmal auf den roten Knopf.");
       aufDiktat();
