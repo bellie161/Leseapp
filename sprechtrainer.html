@@ -224,7 +224,7 @@ let streng = laden("streng",false);
 let ohneAufnahme = laden("ohneAufnahme",false);
 const IST_IPAD = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 const HAT_SR = !!(window.SpeechRecognition||window.webkitSpeechRecognition);
-let modus = laden("modus2", HAT_SR ? "safari" : "diktat"); // neu: auch auf dem iPad zuerst die automatische Erkennung
+let modus = laden("modus3", (HAT_SR && !IST_IPAD) ? "safari" : "diktat"); // iPad: sichere Tastatur-Diktierfunktion als Standard (07.12.: automatische Erkennung hat das iPad blockiert)
 if(!(window.SpeechRecognition||window.webkitSpeechRecognition)) modus="diktat";
 let eigene = laden("eigene",[]);
 let sterne = laden("sterne",0);
@@ -355,7 +355,8 @@ function erkennerStarten(){
   };
   r.onend = ()=>{
     if(aktuellerText){ fertigText=(fertigText+" "+aktuellerText).trim(); aktuellerText=""; }
-    if(laeuft && erkenner===r && neustarts<15){ neustarts++; setTimeout(()=>{ if(laeuft && erkenner===r){ try{ erkennerStarten(); }catch(e){} } },150); }
+    if(laeuft && erkenner===r && !IST_IPAD && !letzterFehler && neustarts<3){ neustarts++; setTimeout(()=>{ if(laeuft && erkenner===r){ try{ erkennerStarten(); }catch(e){} } },600); }
+    else if(laeuft && erkenner===r && IST_IPAD){ stopp(); }
     else if(erkennerAus){ erkennerAus(); erkennerAus=null; }
   };
   r.start();
@@ -399,7 +400,7 @@ function start(){
     }
   }, 5000);
 }
-function aufDiktat(){ modus="diktat"; speichern("modus2",modus); zuruecksetzenErgebnis(); }
+function aufDiktat(){ modus="diktat"; speichern("modus3",modus); zuruecksetzenErgebnis(); }
 
 async function stopp(){
   if(!laeuft) return; laeuft=false; clearTimeout(timer); clearTimeout(wachhund);
@@ -537,7 +538,7 @@ $("groesse").addEventListener("input",e=>{ $("groesseWert").textContent=(+e.targ
 $("formLehrer").addEventListener("submit",()=>{
   eigene=$("eigeneSaetze").value.split("\n").map(s=>s.trim()).filter(Boolean);
   tempo=+$("tempo").value; groesse=+$("groesse").value; streng=$("streng").checked; ohneAufnahme=$("ohneAuf").checked; speichern("ohneAufnahme",ohneAufnahme);
-  modus=$("modus").value; speichern("modus2",modus); hinweisModus();
+  modus=$("modus").value; speichern("modus3",modus); hinweisModus();
   if(ohneAufnahme && stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
   speichern("eigene",eigene); speichern("tempo",tempo); speichern("groesse",groesse); speichern("streng",streng);
   anwendenGroesse(); setzeStufe(eigene.length && stufe==="eigen" ? "eigen" : stufe);
