@@ -152,7 +152,7 @@ dialog small{color:var(--muted);display:block}
     <p class="label">Das hat der Computer gehört</p>
     <p class="erkannt leer" id="erkannt">Drücke auf den roten Knopf und lies den Satz laut vor.</p>
     <div id="diktatBox" hidden>
-      <p class="diktathilfe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg>Tippe unten auf der Tastatur auf das Mikrofon und lies den Satz vor. Dann tippe auf „Fertig“.</p>
+      <p class="diktathilfe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg>Tippe unten auf der Bildschirm-Tastatur auf das <b>Mikrofon</b> und lies den Satz vor. Dann tippe auf „Fertig“.<br><small>Kein Mikrofon zu sehen? Ist eine Tastatur am iPad angesteckt, kommt die Bildschirm-Tastatur nicht – dann die Tastatur kurz abnehmen. Und: Einstellungen → Allgemein → Tastatur → „Diktierfunktion“ muss an sein.</small></p>
       <textarea class="diktat" id="diktat" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" aria-label="Hier erscheint, was du sprichst"></textarea>
     </div>
     <p class="lob" id="lob" hidden></p>
@@ -190,10 +190,10 @@ dialog small{color:var(--muted);display:block}
     <label for="streng"><input type="checkbox" id="streng"> Strenger vergleichen (nur genau gleiche Wörter zählen)</label>
     <label for="modus">Spracherkennung</label>
     <select id="modus" style="font:inherit;font-size:1rem;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);width:100%">
-      <option value="diktat">iPad-Diktierfunktion über die Tastatur (zuverlässig, empfohlen fürs iPad)</option>
-      <option value="safari">Automatisch mit dem roten Knopf (Safari-Spracherkennung)</option>
+      <option value="safari">Automatisch mit dem roten Knopf (empfohlen)</option>
+      <option value="diktat">iPad-Diktierfunktion über die Bildschirm-Tastatur (Ersatz)</option>
     </select>
-    <label for="ohneAuf"><input type="checkbox" id="ohneAuf"> Ohne Stimm-Aufnahme (nur Spracherkennung) – hilft, wenn die Erkennung auf dem iPad nichts hört</label>
+    <label for="ohneAuf"><input type="checkbox" id="ohneAuf"> Ohne gleichzeitige Stimm-Aufnahme (auf dem iPad immer so; die Stimme lässt sich danach mit „Stimme aufnehmen“ aufnehmen)</label>
     <div class="reihe" style="margin-top:18px">
       <button class="knopf sek" value="ok" id="btnSpeichern">Speichern</button>
       <button class="knopf sek" type="button" id="btnSterneReset">Sterne auf 0</button>
@@ -202,7 +202,7 @@ dialog small{color:var(--muted);display:block}
 </dialog>
 
 <!-- Lernstand-Aufzeichnung (Auswertung: lernstand.html) -->
-<script src="lernlog.js"></script>
+<script src="lernlog.js?v=20261207"></script>
 <script src="belohnung.js?v=20261204c" data-auto="10"></script>
 <script>
 const LL = window.LernLog || null; if (LL) LL.init('Sprechtrainer');
@@ -223,7 +223,8 @@ let groesse = laden("groesse",2.6);
 let streng = laden("streng",false);
 let ohneAufnahme = laden("ohneAufnahme",false);
 const IST_IPAD = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
-let modus = laden("modus", IST_IPAD ? "diktat" : "safari");
+const HAT_SR = !!(window.SpeechRecognition||window.webkitSpeechRecognition);
+let modus = laden("modus2", HAT_SR ? "safari" : "diktat"); // neu: auch auf dem iPad zuerst die automatische Erkennung
 if(!(window.SpeechRecognition||window.webkitSpeechRecognition)) modus="diktat";
 let eigene = laden("eigene",[]);
 let sterne = laden("sterne",0);
@@ -285,7 +286,7 @@ function zeigeSatz(){
 }
 function zuruecksetzenErgebnis(){
   const e=$("erkannt"); e.textContent="Drücke auf den roten Knopf und lies den Satz laut vor."; e.classList.add("leer");
-  $("lob").hidden=true; $("legende").hidden=true; $("nachher").hidden = !aufnahmeURL && modus!=="diktat"; $("btnStimme").hidden = modus!=="diktat"; $("btnMeine").hidden=!aufnahmeURL;
+  $("lob").hidden=true; $("legende").hidden=true; $("nachher").hidden = !aufnahmeURL && modus!=="diktat"; $("btnStimme").hidden = !(modus==="diktat" || IST_IPAD || ohneAufnahme); $("btnMeine").hidden=!aufnahmeURL;
   document.querySelectorAll(".wort").forEach(w=>w.classList.remove("ok","fast","fehlt"));
 }
 function zeigeSterne(){ $("sterne").textContent = sterne ? "★ "+sterne+" Sterne" : ""; }
@@ -316,9 +317,12 @@ function hinweisModus(){
 }
 hinweisModus();
 
+function status(t){ const e=$("erkannt"); e.textContent=t; e.classList.add("leer"); }
+let erkGestartet=false, gesprochen=false, letzterFehler="", wachhund=null;
 function zeigeLive(){
   transkript=(fertigText+" "+aktuellerText).trim();
-  const e=$("erkannt"); e.textContent=transkript||"Ich höre zu …"; e.classList.toggle("leer",!transkript);
+  if(!transkript) return;
+  const e=$("erkannt"); e.textContent=transkript; e.classList.remove("leer");
 }
 let aktuellerText="";
 
@@ -332,10 +336,15 @@ function erkennerStarten(){
     let t=""; for(let i=0;i<ev.results.length;i++) t+=ev.results[i][0].transcript+" ";
     aktuellerText=t.trim(); zeigeLive();
   };
+  r.onstart = ()=>{ erkGestartet=true; };
+  r.onaudiostart = ()=>{ erkGestartet=true; if(!transkript) status("🎤 Das Mikrofon ist an. Lies jetzt vor!"); };
+  r.onspeechstart = ()=>{ gesprochen=true; if(!transkript) status("Ich höre dich …"); };
   r.onerror = ev=>{
+    letzterFehler=ev.error;
     if(ev.error==="service-not-allowed"){ hinweis("Die Spracherkennung ist ausgeschaltet. Bitte unter Einstellungen → Allgemein → Tastatur die Diktierfunktion einschalten. (Fehler: service-not-allowed)"); laeuft&&stopp(); }
     else if(ev.error==="not-allowed"){ hinweis("Safari erlaubt das Mikrofon für diese Seite nicht. Tippe in der Adressleiste auf „aA“ → Website-Einstellungen → Mikrofon → Erlauben, dann neu laden. (Fehler: not-allowed)"); laeuft&&stopp(); }
-    else if(ev.error==="audio-capture"){ hinweis("Das Mikrofon ist belegt. Schalte unter „Lehrkraft“ die Option „Ohne Stimm-Aufnahme“ ein. (Fehler: audio-capture)"); }
+    else if(ev.error==="audio-capture"){ hinweis("Das Mikrofon ist belegt (z. B. durch eine andere App). Schließe andere Apps und versuche es noch einmal. (Fehler: audio-capture)"); }
+    else if(ev.error==="network"){ hinweis("Die Spracherkennung braucht Internet. Bitte WLAN prüfen. (Fehler: network)"); }
   };
   r.onend = ()=>{
     if(aktuellerText){ fertigText=(fertigText+" "+aktuellerText).trim(); aktuellerText=""; }
@@ -351,37 +360,42 @@ async function mikrofonHolen(){
   return stream;
 }
 
-async function start(){
+// Wichtig fürs iPad: Die Erkennung muss sofort im Tipp auf den Knopf starten (kein „await“ davor),
+// und sie darf nicht gleichzeitig mit einer zweiten Mikrofon-Aufnahme laufen – sonst hört sie nichts.
+function start(){
   if("speechSynthesis" in window) speechSynthesis.cancel();
-  transkript=""; fertigText=""; aktuellerText=""; chunks=[]; neustarts=0;
+  transkript=""; fertigText=""; aktuellerText=""; chunks=[]; neustarts=0; erkGestartet=false; gesprochen=false; letzterFehler="";
   if(aufnahmeURL){ URL.revokeObjectURL(aufnahmeURL); aufnahmeURL=null; }
-  zuruecksetzenErgebnis();
-  $("erkannt").textContent="Ich höre zu …";
-
-  // 1. Stimm-Aufnahme (das Mikrofon bleibt danach offen, damit Safari nicht durcheinanderkommt)
-  recorder=null;
-  if(!ohneAufnahme){
-    try{
-      const s = await mikrofonHolen();
+  zuruecksetzenErgebnis(); hinweis("");
+  status("Einen Moment, das Mikrofon geht an …");
+  laeuft=true; recorder=null;
+  if(SR){ try{ erkennerStarten(); }catch(e){ laeuft=false; hinweis("Die Spracherkennung startet nicht ("+e.message+"). Ich schalte auf die Diktierfunktion der Tastatur um."); aufDiktat(); return; } }
+  const parallel = !ohneAufnahme && !IST_IPAD;
+  if(parallel){
+    mikrofonHolen().then(st=>{
+      if(!laeuft) return;
       const typ = ["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>window.MediaRecorder && MediaRecorder.isTypeSupported(t));
-      recorder = new MediaRecorder(s, typ?{mimeType:typ}:undefined);
+      recorder = new MediaRecorder(st, typ?{mimeType:typ}:undefined);
       recorder.ondataavailable = e=>{ if(e.data.size) chunks.push(e.data); };
       recorder.start(250);
-    }catch(e){
-      recorder=null;
-      if(!SR){ hinweis("Safari erlaubt das Mikrofon für diese Seite nicht. Tippe auf „aA“ → Website-Einstellungen → Mikrofon → Erlauben. ("+e.name+")"); return; }
-    }
+    }).catch(()=>{ recorder=null; });
   }
-  laeuft=true;
-  // 2. Spracherkennung
-  if(SR){ try{ erkennerStarten(); }catch(e){ hinweis("Die Spracherkennung startet nicht. Bitte die Seite neu laden. ("+e.message+")"); } }
-
   const b=$("btnRec"); b.classList.add("an"); $("recText").textContent="Fertig"; b.setAttribute("aria-label","Aufnahme beenden");
   timer=setTimeout(()=>{ if(laeuft) stopp(); }, 40000);
+  clearTimeout(wachhund);
+  wachhund=setTimeout(()=>{ // Startet das Mikrofon nach 5 s nicht, auf die Tastatur-Diktierfunktion umschalten
+    if(laeuft && !erkGestartet && !transkript){
+      erkenner=null; laeuft=false; clearTimeout(timer);
+      const b=$("btnRec"); b.classList.remove("an"); $("recText").textContent="Aufnehmen";
+      hinweis("Die automatische Spracherkennung startet auf diesem Gerät nicht"+(letzterFehler?" (Fehler: "+letzterFehler+")":"")+". Ich habe auf die Diktierfunktion der Tastatur umgeschaltet – drücke noch einmal auf den roten Knopf.");
+      aufDiktat();
+    }
+  }, 5000);
 }
+function aufDiktat(){ modus="diktat"; speichern("modus2",modus); zuruecksetzenErgebnis(); }
 
 async function stopp(){
-  if(!laeuft) return; laeuft=false; clearTimeout(timer);
+  if(!laeuft) return; laeuft=false; clearTimeout(timer); clearTimeout(wachhund);
   const b=$("btnRec"); b.classList.remove("an"); $("recText").textContent="Aufnehmen"; b.setAttribute("aria-label","Aufnahme starten");
   const recFertig = new Promise(res=>{
     if(recorder && recorder.state!=="inactive"){ recorder.onstop=res; recorder.stop(); } else res();
@@ -442,12 +456,16 @@ function auswerten(){
   const worte = liste[index].split(/\s+/);
   $("nachher").hidden = !aufnahmeURL && modus!=="diktat";
   $("btnMeine").hidden = !aufnahmeURL;
-  $("btnStimme").hidden = modus!=="diktat";
+  $("btnStimme").hidden = !(modus==="diktat" || IST_IPAD || ohneAufnahme);
   if(!SR && modus!=="diktat") return;
   const e=$("erkannt");
   if(!transkript){
     e.textContent="Ich habe nichts gehört. Drücke noch einmal und sprich gleich los."; e.classList.add("leer");
-    if(modus==="safari" && !ohneAufnahme && aufnahmeURL) hinweis("Tipp für die Lehrkraft: Die Stimme wurde aufgenommen, aber die Erkennung hat nichts verstanden. Schalte unter „Lehrkraft“ die Option „Ohne Stimm-Aufnahme“ ein und versuche es erneut.");
+    if(modus==="safari"){
+      if(!erkGestartet) hinweis("Das Mikrofon ist nicht angegangen"+(letzterFehler?" (Fehler: "+letzterFehler+")":"")+". Unter „Lehrkraft“ kannst du auf die iPad-Diktierfunktion umstellen.");
+      else if(!gesprochen) hinweis("Das Mikrofon war an, hat aber keine Stimme bemerkt. Näher ans iPad gehen und gleich nach dem Drücken laut lesen. Klappt es weiter nicht: Einstellungen → Allgemein → Tastatur → „Diktierfunktion“ einschalten (Sprache Deutsch).");
+      else hinweis("Die Stimme wurde gehört, aber nicht in Wörter übersetzt. Bitte prüfen: Einstellungen → Allgemein → Tastatur → „Diktierfunktion“ ist an und Deutsch ist als Sprache gewählt. Sonst unter „Lehrkraft“ die iPad-Diktierfunktion wählen.");
+    }
     $("lob").hidden=true; $("nachher").hidden=false; return;
   }
   e.textContent=transkript; e.classList.remove("leer");
@@ -501,7 +519,7 @@ $("groesse").addEventListener("input",e=>{ $("groesseWert").textContent=(+e.targ
 $("formLehrer").addEventListener("submit",()=>{
   eigene=$("eigeneSaetze").value.split("\n").map(s=>s.trim()).filter(Boolean);
   tempo=+$("tempo").value; groesse=+$("groesse").value; streng=$("streng").checked; ohneAufnahme=$("ohneAuf").checked; speichern("ohneAufnahme",ohneAufnahme);
-  modus=$("modus").value; speichern("modus",modus); hinweisModus();
+  modus=$("modus").value; speichern("modus2",modus); hinweisModus();
   if(ohneAufnahme && stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
   speichern("eigene",eigene); speichern("tempo",tempo); speichern("groesse",groesse); speichern("streng",streng);
   anwendenGroesse(); setzeStufe(eigene.length && stufe==="eigen" ? "eigen" : stufe);
