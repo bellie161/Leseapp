@@ -310,6 +310,13 @@ function sprich(text, faktor=1){
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let erkenner=null, recorder=null, stream=null, chunks=[], laeuft=false, transkript="", fertigText="", aufnahmeURL=null, timer=null, neustarts=0, erkennerAus=null;
 
+function blobURL(){
+  const typ=(recorder&&recorder.mimeType)||(chunks[0]&&chunks[0].type)||"audio/mp4";
+  const blob=new Blob(chunks,{type:typ});
+  if(blob.size<800){ hinweis("Die Aufnahme ist leer. Bitte erlaube das Mikrofon: in der Adressleiste auf „aA“ → Website-Einstellungen → Mikrofon → Erlauben."); return null; }
+  $("btnMeine").hidden=false;
+  return URL.createObjectURL(blob);
+}
 function hinweis(t){ const h=$("hinweis"); h.textContent=t; h.hidden=!t; }
 function hinweisModus(){
   if(modus==="safari" && !SR) hinweis("Dieser Browser kann keine Sprache automatisch erkennen. Bitte unter „Lehrkraft“ die iPad-Diktierfunktion wählen.");
@@ -377,7 +384,7 @@ function start(){
       const typ = ["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>window.MediaRecorder && MediaRecorder.isTypeSupported(t));
       recorder = new MediaRecorder(st, typ?{mimeType:typ}:undefined);
       recorder.ondataavailable = e=>{ if(e.data.size) chunks.push(e.data); };
-      recorder.start(250);
+      recorder.start();
     }).catch(()=>{ recorder=null; });
   }
   const b=$("btnRec"); b.classList.add("an"); $("recText").textContent="Fertig"; b.setAttribute("aria-label","Aufnahme beenden");
@@ -405,7 +412,7 @@ async function stopp(){
   if(aktuellerText){ fertigText=(fertigText+" "+aktuellerText).trim(); aktuellerText=""; }
   transkript=fertigText;
   erkenner=null;
-  if(chunks.length){ aufnahmeURL = URL.createObjectURL(new Blob(chunks,{type:chunks[0].type})); $("player").src=aufnahmeURL; }
+  if(chunks.length){ aufnahmeURL = blobURL(); }
   auswerten();
 }
 
@@ -437,7 +444,10 @@ async function stimmeUmschalten(){
       await new Promise(res=>{ recorder.onstop=res; recorder.stop(); });
     }
     if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
-    if(chunks.length){ if(aufnahmeURL) URL.revokeObjectURL(aufnahmeURL); aufnahmeURL=URL.createObjectURL(new Blob(chunks,{type:chunks[0].type})); $("player").src=aufnahmeURL; $("btnMeine").hidden=false; }
+    if(aufnahmeURL) URL.revokeObjectURL(aufnahmeURL);
+    aufnahmeURL = chunks.length ? blobURL() : null;
+    if(!chunks.length) hinweis("Es wurde nichts aufgenommen. Bitte noch einmal: „Stimme aufnehmen“ tippen, sprechen, dann „Stopp“.");
+    $("btnMeine").hidden=!aufnahmeURL; if(aufnahmeURL) hinweis("Aufnahme fertig. Tippe auf „Meine Stimme anhören“.");
     return;
   }
   try{
@@ -447,8 +457,8 @@ async function stimmeUmschalten(){
     const typ = ["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>window.MediaRecorder && MediaRecorder.isTypeSupported(t));
     recorder = new MediaRecorder(s, typ?{mimeType:typ}:undefined);
     recorder.ondataavailable = e=>{ if(e.data.size) chunks.push(e.data); };
-    recorder.start(250);
-    stimmeLaeuft=true; $("stimmeText").textContent="Stopp";
+    recorder.start();
+    stimmeLaeuft=true; $("stimmeText").textContent="Stopp"; hinweis("● Die Aufnahme läuft – sprich jetzt. Dann tippe auf „Stopp“.");
   }catch(e){ hinweis("Das Mikrofon für die Stimm-Aufnahme ist nicht erlaubt. Tippe in der Adressleiste auf „aA“ → Website-Einstellungen → Mikrofon → Erlauben. ("+e.name+")"); }
 }
 
@@ -493,7 +503,15 @@ $("btnRec").addEventListener("click",()=>{
 $("btnStimme").addEventListener("click",stimmeUmschalten);
 $("btnVorlesen").addEventListener("click",()=>{ if(LL) LL.hilfe(); sprich(liste[index]); });
 $("btnWeiter").addEventListener("click",()=>{ if(laeuft) return; if(aufnahmeURL){URL.revokeObjectURL(aufnahmeURL);aufnahmeURL=null;} index=(index+1)%liste.length; if(index===0) liste=mischen(aktuelleListe()); zeigeSatz(); });
-$("btnMeine").addEventListener("click",()=>{ const p=$("player"); p.currentTime=0; p.play().catch(()=>{}); });
+// Abspielen: jedes Mal ein frisches Audio-Element (auf dem iPad zuverlässiger als currentTime=0 an einem nicht geladenen Element)
+let abspieler=null;
+$("btnMeine").addEventListener("click",()=>{
+  if(!aufnahmeURL){ hinweis("Es gibt noch keine Aufnahme. Tippe zuerst auf „Stimme aufnehmen“, sprich, und tippe dann auf „Stopp“."); return; }
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  try{ if(abspieler){ abspieler.pause(); } }catch(e){}
+  abspieler=new Audio(); abspieler.src=aufnahmeURL; abspieler.volume=1;
+  abspieler.play().then(()=>hinweis("")).catch(e=>hinweis("Die Aufnahme lässt sich nicht abspielen ("+e.name+"). Ist das iPad leise gestellt oder der Stumm-Schalter an? Lauter stellen und noch einmal tippen."));
+});
 $("btnNochmal").addEventListener("click",()=>{ zuruecksetzenErgebnis(); });
 
 function setzeStufe(s){
