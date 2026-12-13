@@ -75,6 +75,20 @@
   <footer>Abteischule Wadgassen<br><button id="updBtn" style="margin-top:12px;font:inherit;font-size:15px;padding:8px 14px;border:none;border-radius:12px;background:#e5e7eb;color:#374151;cursor:pointer">🔄 Übersicht neu laden</button><br><a href="https://bellie161.github.io/Leseapp/lernstand.html" style="display:inline-block;margin-top:14px;color:#9a9083;font-size:14px;text-decoration:none">🔒 Lernstand (für Erwachsene)</a></footer>
 </div>
 <script>
+/* Feuerwehr-Bonus von der Ich-kann-Karte: ?feuerwehrbonus=7 (Tage) aktiviert, ?feuerwehrbonus=0 beendet */
+(function(){try{
+  const q=new URLSearchParams(location.search).get('feuerwehrbonus');
+  if(q!==null){const d=Math.max(0,parseInt(q,10)||0);
+    if(d>0){const e=new Date();e.setHours(23,59,59,0);e.setDate(e.getDate()+d-1);localStorage.setItem('belohnung.feuerwehrBonusBis',String(e.getTime()));}
+    else localStorage.removeItem('belohnung.feuerwehrBonusBis');
+    history.replaceState(null,'',location.pathname);}
+  const bis=+localStorage.getItem('belohnung.feuerwehrBonusBis')||0;
+  if(Date.now()<bis){addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');
+    b.style.cssText='margin:10px auto;max-width:900px;background:#fff3e0;border:3px solid #e65100;border-radius:14px;padding:10px 16px;font:700 20px system-ui;color:#b23c00;text-align:center';
+    b.textContent='🚒 Feuerwehr-Bonus! Bis '+new Date(bis).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+' gibt es 6 Einsätze statt 3.';
+    document.body.insertBefore(b,document.body.firstChild);});}
+}catch(e){}})();
+
   const btns=document.querySelectorAll('#filter button');
   const secs=document.querySelectorAll('section[data-g]');
   function show(f){

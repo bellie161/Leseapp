@@ -75,7 +75,13 @@
   }
 
   /* Öffnet das Feuerwehr-Spiel als Vollbild. onDone wird aufgerufen, wenn Jakob fertig ist. */
-  function feuerwehr(onDone) { openFrame(FIRE_URL, 'Feuerwehr-Einsatz', onDone); }
+  // Feuerwehr-Bonus (Belohnung von der Ich-kann-Karte): doppelt so viele Einsätze, solange der Bonus läuft.
+  // Aktivieren: Startseite mit ?feuerwehrbonus=7 öffnen (7 Tage), beenden mit ?feuerwehrbonus=0.
+  function bonusAktiv() { try { return Date.now() < (+localStorage.getItem('belohnung.feuerwehrBonusBis') || 0); } catch (e) { return false; } }
+  function feuerwehr(onDone) {
+    var url = bonusAktiv() ? FIRE_URL.replace('runden=3', 'runden=6') : FIRE_URL;
+    openFrame(url, bonusAktiv() ? 'Feuerwehr-Einsatz – Bonus: 6 Einsätze!' : 'Feuerwehr-Einsatz', onDone);
+  }
   function schleuder(onDone) { openFrame(SLING_URL, 'Gummi-Schleuder', onDone); }
   /* Für Apps ohne eigenes Spiel: Auswahl, dann Gummi-Schleuder oder Feuerwehr als Vollbild. */
   function spiel(onDone) { waehle(function () { schleuder(onDone); }, function () { feuerwehr(onDone); }); }
@@ -152,5 +158,5 @@
     if (document.readyState !== 'loading') drawChip(); else document.addEventListener('DOMContentLoaded', drawChip);
   }
 
-  window.Belohnung = { waehle: waehle, feuerwehr: feuerwehr, schleuder: schleuder, spiel: spiel };
+  window.Belohnung = { bonusAktiv: bonusAktiv, waehle: waehle, feuerwehr: feuerwehr, schleuder: schleuder, spiel: spiel };
 })();
