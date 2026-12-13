@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blitz-Check bis 20 – Was sitzt schon?</title>
+<style>
+:root{--blue:#1f5fbf;--green:#2e9e4f;--yellow:#f2b705;--red:#d84a3a;--grey:#d5dbe0;--ink:#1c2733;--bg:#eef5fa}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Fira Sans","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 18px 40px}
+.top{display:flex;align-items:center;gap:12px}
+.top h1{flex:1;margin:0;font-size:30px;color:#0f3f7a}
+.btn{background:var(--blue);color:#fff;border-radius:18px;padding:14px 26px;font-size:24px;font-weight:700;box-shadow:0 4px 0 #13407f}
+.btn.light{background:#fff;color:var(--blue);box-shadow:0 3px 0 #c7d3e0;font-size:18px;padding:10px 16px}
+.btn.big{font-size:30px;padding:18px 44px}
+.card{background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-top:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:17px;margin:6px 0 2px}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{width:18px;height:18px;border-radius:5px;display:inline-block}
+.cat{margin-top:12px}
+.cat h3{margin:0 0 6px;font-size:19px;display:flex;gap:8px;align-items:baseline}
+.cat h3 small{font-weight:600;color:#5a6b7a;font-size:15px}
+.tiles{display:flex;flex-wrap:wrap;gap:6px}
+.tile{min-width:74px;padding:6px 8px;border-radius:10px;background:var(--grey);font-weight:700;font-size:16px;text-align:center;color:#3b4652}
+.tile.g{background:#bfe6c8;color:#13532a}.tile.y{background:#ffe8a3;color:#6a5200}.tile.r{background:#f8c9c2;color:#7a1f14}
+.center{text-align:center}
+#play{display:none}
+.prog{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}
+.prog i{width:22px;height:22px;border-radius:50%;background:#d5dee6}.prog i.ok{background:var(--green)}.prog i.no{background:#f2a35e}.prog i.cur{outline:3px solid var(--blue)}
+.task{font-size:76px;font-weight:800;text-align:center;letter-spacing:1px;margin:14px 0 6px;white-space:nowrap}
+.ans{display:inline-block;min-width:150px;border-bottom:6px solid var(--blue);color:var(--blue)}
+.ans.ok{color:var(--green);border-color:var(--green)}.ans.no{color:#c2410c;border-color:#c2410c}
+.msg{min-height:44px;text-align:center;font-size:26px;font-weight:700;margin:4px 0 10px}
+.msg.ok{color:var(--green)}.msg.no{color:#b45309}
+.pad{display:grid;grid-template-columns:repeat(3,110px);gap:12px;justify-content:center}
+.pad button{height:84px;border-radius:20px;background:#fff;font-size:40px;font-weight:800;color:var(--ink);box-shadow:0 4px 0 #c7d3e0}
+.pad button.del{background:#ffe9d6;color:#9a3b00;box-shadow:0 4px 0 #e8c3a1}
+.pad button.go{background:var(--green);color:#fff;box-shadow:0 4px 0 #1f6e37}
+.pad button:active{transform:translateY(3px);box-shadow:none}
+.rocket{font-size:44px;text-align:center;transition:transform .4s}
+#done{display:none}
+.bigstar{font-size:90px;text-align:center}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{border:1px solid #d6dee6;padding:6px 8px;text-align:left}th{background:#eef3f8}
+#adult{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- Start -->
+<section id="start">
+  <div class="top"><h1>🚀 Blitz-Check bis 20</h1><button class="btn light" id="erklBtn">❓ Erklärung</button><button class="btn light" id="adultBtn">Für Erwachsene</button></div>
+  <div class="card center">
+    <div style="font-size:22px;margin-bottom:10px">Zeig, was du schon weißt! <b id="nTasks">12</b> Aufgaben, so schnell du kannst – aber richtig.</div>
+    <button class="btn big" id="goBtn">Los! ▶</button>
+  </div>
+  <div class="card">
+    <div style="font-size:22px;font-weight:800">Meine Blitz-Karte</div>
+    <div class="legend"><span><i class="sw" style="background:#bfe6c8"></i>sitzt</span><span><i class="sw" style="background:#ffe8a3"></i>richtig, noch nicht sicher</span><span><i class="sw" style="background:#f8c9c2"></i>üben wir noch</span><span><i class="sw" style="background:var(--grey)"></i>noch nicht gefragt</span></div>
+    <div id="map"></div>
+  </div>
+</section>
+
+<!-- Spiel -->
+<section id="play">
+  <div class="top"><h1>🚀 Blitz-Check</h1><button class="btn light" id="stopBtn">Stopp</button></div>
+  <div class="prog" id="prog"></div>
+  <div class="task" id="task"></div>
+  <div class="msg" id="msg"></div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<!-- Fertig -->
+<section id="done">
+  <div class="card center">
+    <div class="bigstar">⭐</div>
+    <div style="font-size:30px;font-weight:800" id="doneTxt"></div>
+    <div style="font-size:21px;margin:8px 0 14px" id="doneSub"></div>
+    <button class="btn" id="againBtn">Zur Blitz-Karte</button>
+  </div>
+</section>
+
+<!-- Erwachsene -->
+<section id="adult">
+  <div class="top"><h1>Blitz-Check bis 20 – Übersicht</h1><button class="btn light" id="backBtn">Zurück</button></div>
+  <div class="card">
+    <p style="margin-top:0">„Sitzt“ = die letzten zwei Antworten richtig und jeweils höchstens <b>5 Sekunden</b> (mit Eintippen). „Noch nicht sicher“ = richtig, aber langsamer oder erst einmal schnell. Jede Runde fragt reihum aus allen Bereichen – zuerst Rotes, dann Ungefragtes, dann Gelbes – und zwei grüne zur Wiederholung. Alle Antworten mit Zeit stehen auch im Lernstand-Bericht (App „Blitz-Check 20“).</p>
+    <div id="tab"></div>
+    <p><label style="font-size:17px">Aufgaben pro Runde: <select id="nSel"><option>8</option><option selected>12</option><option>16</option></select></label>
+    &nbsp; <button class="btn light" id="resetBtn">Karte zurücksetzen</button></p>
+  </div>
+</section>
+</div>
+
+<script src="lernlog.js?v=20261207"></script>
+<script src="erklaerung.js"></script>
+<script src="belohnung.js?v=20261213" data-auto="12"></script>
+<script>
+const $=id=>document.getElementById(id);
+const LL=window.LernLog||null; if(LL)LL.init('Blitz-Check 20');
+const FAST=5000, KEY='blitz20.v1';
+
+/* ---------- Aufgabenbank ---------- */
+const CATS=[
+ {id:'a1',n:'Plus wie im 1. Zehner',ex:'13 + 5 – wie 3 + 5',t:'13+5 12+4 11+7 14+3 4+13 12+6 15+4 16+3 11+5 2+15 13+6 14+5'},
+ {id:'a2',n:'Minus wie im 1. Zehner',ex:'18 − 5 – wie 8 − 5',t:'18-5 17-3 19-6 16-4 15-2 19-7 18-6 17-5 14-3 19-8 16-5 15-3'},
+ {id:'a4',n:'Mit der 10',ex:'10 + 7, 17 − 7, 17 − 10',t:'10+3 10+7 4+10 10+9 8+10 10+6 17-7 13-3 19-9 15-10 18-10 20-10'},
+ {id:'a3',n:'Zehnerzahlen',ex:'20 + 20, 70 − 30',t:'20+20 30+40 50+10 10+80 60+30 50+50 40-20 70-30 90-50 80-40 100-20 60-60'},
+ {id:'a5',n:'Zehner und Einer',ex:'20 + 5, 60 + 8',t:'20+5 30+6 60+8 40+3 70+9 50+1'},
+ {id:'b0',n:'Anker und Nachbarn',ex:'8 + 8, 7 + 8',t:'6+6 7+7 8+8 9+9 7+8 9+8 6+7 8+7 5+6 8+9'},
+ {id:'b1',n:'Plus über die 10',ex:'8 + 5, 4 + 9',t:'2+9 9+2 3+9 9+3 4+9 9+4 5+9 9+5 6+9 9+6 7+9 9+7 3+8 8+3 4+7 7+4 4+8 8+4 5+7 7+5 5+8 8+5 6+8 8+6'},
+ {id:'b2',n:'Minus über die 10',ex:'12 − 5, 14 − 6',t:'11-3 12-5 13-9 14-6 15-7 16-8 12-8 13-5 14-9 15-8 16-7 17-9 11-6 13-7 12-9 18-9'}
+];
+const ITEMS=[];
+CATS.forEach(c=>c.t.split(' ').forEach(s=>{const m=s.match(/^(\d+)([+-])(\d+)$/);const a=+m[1],b=+m[3],op=m[2];
+  ITEMS.push({k:s,cat:c.id,a,b,op,ans:op==='+'?a+b:a-b,txt:`${a} ${op==='+'?'+':'−'} ${b}`});}));
+
+/* ---------- Speicher ---------- */
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return{}}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+let DB=load(); DB.st=DB.st||{}; DB.n=DB.n||12;
+function status(k){const h=(DB.st[k]||{}).h||[];if(!h.length)return'';const l=h[h.length-1];if(!l.ok)return'r';
+  const two=h.slice(-2);if(two.length===2&&two.every(x=>x.ok&&x.ms<=FAST))return'g';return'y';}
+
+/* ---------- Karte ---------- */
+function drawMap(){
+  $('nTasks').textContent=DB.n;
+  $('map').innerHTML=CATS.map(c=>{const its=ITEMS.filter(i=>i.cat===c.id),g=its.filter(i=>status(i.k)==='g').length;
+    return `<div class="cat"><h3>${c.n} <small>${g} von ${its.length} sitzen</small></h3><div class="tiles">${its.map(i=>`<span class="tile ${status(i.k)}">${i.txt}</span>`).join('')}</div></div>`}).join('');
+}
+function drawAdult(){
+  let rows=CATS.map(c=>{const its=ITEMS.filter(i=>i.cat===c.id);const cnt={g:0,y:0,r:0,'':0};let ms=[];
+    its.forEach(i=>{cnt[status(i.k)]++;((DB.st[i.k]||{}).h||[]).forEach(x=>{if(x.ok)ms.push(x.ms)})});
+    ms.sort((a,b)=>a-b);const med=ms.length?(ms[Math.floor(ms.length/2)]/1000).toFixed(1).replace('.',',')+' s':'–';
+    const bad=its.filter(i=>status(i.k)==='r').map(i=>{const h=DB.st[i.k].h;return i.txt+' ('+h[h.length-1].a+')'}).join(', ');
+    return `<tr><td><b>${c.n}</b></td><td>${its.length}</td><td>${cnt.g}</td><td>${cnt.y}</td><td>${cnt.r}</td><td>${cnt['']}</td><td>${med}</td><td>${bad||'–'}</td></tr>`}).join('');
+  $('tab').innerHTML=`<table><tr><th>Bereich</th><th>Aufg.</th><th>sitzt</th><th>noch nicht sicher</th><th>falsch</th><th>offen</th><th>Zeit (Median, richtig)</th><th>zuletzt falsch (Antwort)</th></tr>${rows}</table>`;
+  $('nSel').value=String(DB.n);
+}
+
+/* ---------- Auswahl einer Runde ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pickRound(n){
+  // reihum aus allen Bereichen: je Bereich zuerst Rotes, dann Ungefragtes, dann Gelbes; dazu 2 grüne zur Wiederholung
+  const rank={r:0,'':1,y:2,g:3};
+  const q=CATS.map(c=>shuffle(ITEMS.filter(i=>i.cat===c.id&&status(i.k)!=='g')).sort((x,y)=>rank[status(x.k)]-rank[status(y.k)]));
+  const pick=[];const green=shuffle(ITEMS.filter(i=>status(i.k)==='g'));
+  const keepG=Math.min(2,green.length);let r=Math.floor(Math.random()*q.length);
+  while(pick.length<n-keepG&&q.some(o=>o.length)){const o=q[r%q.length];if(o.length)pick.push(o.shift());r++}
+  green.forEach(g=>{if(pick.length<n)pick.push(g)});
+  return shuffle(pick);
+}
+/* ---------- Spiel ---------- */
+let R=[],ri=0,entry='',t0=0,busy=false,okN=0;
+function show(id){['start','play','done','adult'].forEach(s=>$(s).style.display=s===id?'block':'none')}
+function prog(){$('prog').innerHTML=R.map((x,i)=>`<i class="${x.res===true?'ok':x.res===false?'no':''}${i===ri?' cur':''}"></i>`).join('')}
+function drawTask(cls){$('task').innerHTML=`${R[ri].txt} = <span class="ans ${cls||''}">${entry||'&nbsp;'}</span>`}
+function startRound(){R=pickRound(DB.n).map(i=>({...i,res:null}));ri=0;okN=0;show('play');next(true)}
+function next(first){
+  if(!first)ri++;
+  if(ri>=R.length)return finish();
+  entry='';busy=false;$('msg').textContent='';$('msg').className='msg';prog();drawTask();
+  if(LL)LL.start(CATS.find(c=>c.id===R[ri].cat).n,R[ri].txt+' = ?');
+  t0=performance.now();
+}
+function press(k){
+  if(busy)return;
+  if(k==='del'){entry=entry.slice(0,-1);drawTask();return}
+  if(k==='go'){if(entry!=='')check();return}
+  if(entry.length<3){entry+=k;drawTask()}
+}
+function check(){
+  busy=true;const it=R[ri],ms=Math.round(performance.now()-t0),val=+entry,ok=val===it.ans;
+  const st=DB.st[it.k]=DB.st[it.k]||{h:[]};st.h.push({ok,ms,a:entry,d:Date.now()});st.h=st.h.slice(-6);save(DB);
+  it.res=ok;
+  if(ok){okN++;if(LL)LL.fertig(true);drawTask('ok');$('msg').textContent=ms<=FAST?'⚡ Blitzschnell!':'✔ Richtig!';$('msg').className='msg ok';beep(true);setTimeout(()=>next(),900)}
+  else{if(LL){LL.fehler(entry,'richtig: '+it.ans);LL.fertig(false)}
+    drawTask('no');$('msg').textContent=`Das üben wir noch: ${it.txt} = ${it.ans}`;$('msg').className='msg no';beep(false);setTimeout(()=>next(),2600)}
+  prog();
+}
+function finish(){
+  show('done');$('doneTxt').textContent=`Geschafft! ${okN} von ${R.length} richtig.`;
+  const g=ITEMS.filter(i=>status(i.k)==='g').length;
+  $('doneSub').textContent=`Auf deiner Blitz-Karte sind jetzt ${g} Aufgaben grün.`;
+}
+let AC=null;function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+  o.frequency.value=ok?880:330;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(ok?.25:.4));o.start();o.stop(AC.currentTime+.45)}catch(e){}}
+
+/* ---------- Tastatur ---------- */
+$('pad').innerHTML=['7','8','9','4','5','6','1','2','3','del','0','go'].map(k=>`<button data-k="${k}" class="${k==='del'?'del':k==='go'?'go':''}">${k==='del'?'⌫':k==='go'?'✓':k}</button>`).join('');
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)});
+document.addEventListener('keydown',e=>{if($('play').style.display!=='block')return;if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Enter')press('go')});
+
+/* ---------- Erklärung ---------- */
+const ERKL={titel:'Blitz-Check bis 20',seiten:[
+ {bild:'<div class="erkl-eq">13 + 5 = <span style="color:#1f5fbf">18</span></div>',text:'<p>Beim <b>Blitz-Check</b> zeigst du, welche Aufgaben bis 20 du schon <b>weißt</b>.</p><p>Tippe das Ergebnis ein und drücke auf den grünen Haken ✓.</p>'},
+ {bild:'<div style="display:flex;gap:8px;font-weight:700;font-size:20px"><span class="tile g">sitzt</span><span class="tile y">fast</span><span class="tile r">üben</span><span class="tile">neu</span></div>',text:'<p>Weißt du es <b>schnell und richtig</b>, wird die Aufgabe auf deiner Blitz-Karte <b style="color:#2e9e4f">grün</b>.</p><p>Es gibt keine Hilfe – du darfst auch einmal etwas nicht wissen. Das üben wir dann.</p>'}]};
+function erkl(force,fertig){if(!window.Erklaerung){fertig&&fertig();return}const o={...ERKL,fertig:fertig||(()=>{})};if(force)Erklaerung.zeige(o);else Erklaerung.auto('Blitz-Check 20','start',o)}
+
+$('goBtn').onclick=()=>erkl(false,startRound);
+$('erklBtn').onclick=()=>erkl(true);
+$('stopBtn').onclick=()=>{if(LL)LL.abbruch();drawMap();show('start')};
+$('againBtn').onclick=()=>{drawMap();show('start')};
+$('adultBtn').onclick=()=>{drawAdult();show('adult')};
+$('backBtn').onclick=()=>{drawMap();show('start')};
+$('nSel').onchange=e=>{DB.n=+e.target.value;save(DB)};
+$('resetBtn').onclick=()=>{if(confirm('Blitz-Karte wirklich zurücksetzen?')){DB.st={};save(DB);drawAdult()}};
+window.__B={ITEMS,status,pickRound,DB};
+drawMap();show('start');
+</script>
+</body>
+</html>
