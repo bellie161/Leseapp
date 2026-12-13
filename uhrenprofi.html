@@ -204,9 +204,11 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.to
 function wrap(s,n){const w=s.split(' '),out=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n){out.push(c);c=x;}else c=(c+' '+x).trim();});if(c)out.push(c);return out;}
 
 /* ---------- Zustand ---------- */
-const STAGES=[null,{n:'Volle Stunde',ex:180},{n:'Halbe Stunde',ex:270},{n:'Viertelstunde',ex:255},{n:'5 Minuten',ex:260},{n:'Jede Minute',ex:263}];
+const STAGES=[null,{n:'Volle Stunde',ex:180},{n:'Viertel nach',ex:195},{n:'Halb und Viertel vor',ex:270},{n:'5 Minuten',ex:260},{n:'Jede Minute',ex:263}];
 let S={goal:10,done:0,stars:0,shots:10,voice:true,nAns:3,colors:true,ring:true,rep:true,stg:15,maxStage:1,cur:1,sc:[0,0,0,0,0,0],seen:{},intro:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('uhrenprofi')||'{}'));}catch(e){}
+/* 13.12.2026: neue Reihenfolge – Stufe 2 ist jetzt „Viertel nach“, Stufe 3 „Halb und Viertel vor“. Erklärfilme dazu neu zeigen. */
+if(!S.v1213){S.v1213=1;S.intro[2]=false;S.intro[3]=false;try{localStorage.setItem('uhrenprofi',JSON.stringify(S))}catch(e){}}
 function save(){try{localStorage.setItem('uhrenprofi',JSON.stringify(S));}catch(e){}}
 const NW=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn'];
 function numWord(n){if(n<20)return NW[n];const z=['','','zwanzig','dreißig','vierzig','fünfzig','sechzig'][Math.floor(n/10)],e=n%10;return e?(e===1?'ein':NW[e])+'und'+z:z;}
@@ -235,12 +237,12 @@ function spoken(T){const h=H(T),m=Mi(T);if(m===0)return`${h} Uhr`;if(m===30)retu
   return m<30?`${m} nach ${h}`:`${60-m} vor ${nh(h)}`;}
 const mainTxt=(T,s)=>s<=3?spoken(T):dig(T);
 const subTxt=(T,s)=>s<=3?dig(T):spoken(T);
-const stepOf=s=>[0,60,30,15,5,1][s];
-const allowed=(m,s)=>s>=4||m%stepOf(s)===0;
+const stepOf=s=>[0,60,15,15,5,1][s];
+const allowed=(m,s)=>s>=4||(s===2?(m===0||m===15):m%stepOf(s)===0);
 function genTime(s){const h=rint(0,11);let m;
   if(s===1)m=0;
-  else if(s===2)m=Math.random()<.75?30:0;
-  else if(s===3)m=Math.random()<.8?pick([15,45]):pick([0,30]);
+  else if(s===2)m=Math.random()<.75?15:0;
+  else if(s===3)m=Math.random()<.8?pick([30,45]):pick([0,15]);
   else if(s===4)m=Math.random()<.75?pick([5,10,20,25,35,40,50,55]):pick([0,15,30,45]);
   else m=Math.random()<.8?pick([...Array(60).keys()].filter(x=>x%5)):pick([5,10,20,25,35,40,50,55]);
   return h*60+m;}
@@ -248,8 +250,8 @@ function genTime(s){const h=rint(0,11);let m;
 function distract(T,s,n){const h=Math.floor(T/60),m=T%60,c=[];
   const add=x=>{x=((x%720)+720)%720;if(x!==T&&allowed(x%60,s)&&!c.includes(x))c.push(x);};
   if(s===1){add(T+60);add(T-60);add(T+120);add(T-120);}
-  else if(s===2){if(m===30){add(T+60);add(T-60);add(T+30);add(T-30);}else{add(T-30);add(T+30);add(T+60);}}
-  else if(s===3){if(m===15){add(T+30);add(T-30);add(T+60);}else if(m===45){add(T-30);add(T+30);add(T+60);}else{add(T+15);add(T-15);add(T+60);}}
+  else if(s===2){if(m===15){add(T+60);add(T-15);add(T+45);add(T-60);}else{add(T+15);add(T+60);add(T-60);}}
+  else if(s===3){if(m===30){add(T+60);add(T-60);add(T+15);add(T-15);}else if(m===15){add(T+30);add(T-30);add(T+60);}else if(m===45){add(T-30);add(T+30);add(T+60);}else{add(T+15);add(T-15);add(T+60);}}
   else{if(m%5===0&&m)add(h*60+m/5);               /* Zahl als Minuten: 4.04 statt 4.20 */
     if(m>=30)add(T+60);else add(T-60);               /* Stunde falsch abgelesen */
     if(m%5===0&&m!==0&&m!==30)add(h*60+(60-m));      /* nach/vor verwechselt */
@@ -319,18 +321,17 @@ const INTRO={
   {a:180,o:{hl:[[3,'#1D7FD8'],[12,'#E63946']]},x:'Der große Zeiger steht oben auf der 12. Dann ist es eine volle Stunde. Der kleine Zeiger zeigt auf die 3. Es ist 3 Uhr.'},
   {a:180,b:240,dur:4500,x:'Der große Zeiger läuft eine ganze Runde. Der kleine Zeiger geht dabei nur ein kleines Stück: von der 3 bis zur 4. Eine Stunde ist vorbei. Jetzt ist es 4 Uhr.'},
   {a:240,b:420,q:60,dur:4500,x:'Immer wenn der große Zeiger oben auf der 12 steht, ist es eine volle Stunde: 5 Uhr, 6 Uhr, 7 Uhr.'}]},
- 2:{t:'Stufe 2: Halbe Stunde',st:[
-  {a:240,x:'Es ist 4 Uhr. Der große Zeiger steht oben auf der 12.'},
-  {a:240,b:270,dur:3500,x:'Jetzt läuft der große Zeiger eine halbe Runde, bis unten zur 6. Eine halbe Stunde ist vorbei. Das sind 30 Minuten.'},
-  {a:270,o:{hl:[[4,'#1D7FD8'],[5,'#1D7FD8']]},x:'Schau auf den kleinen Zeiger: Er ist schon über die 4 hinaus. Er ist auf halbem Weg zur 5. Darum sagen wir: halb 5. Bis 5 Uhr ist es noch eine halbe Stunde. Wir schreiben: 4.30 Uhr.'},
-  {a:270,b:300,dur:3500,x:'Der große Zeiger läuft weiter, bis oben zur 12. Jetzt ist es 5 Uhr.'},
-  {a:300,b:330,dur:3500,o:{hl:[[5,'#1D7FD8'],[6,'#1D7FD8']]},x:'Noch eine halbe Stunde. Der kleine Zeiger ist zwischen 5 und 6. Es ist halb 6. Wir schreiben: 5.30 Uhr.'}]},
- 3:{t:'Stufe 3: Viertelstunde',st:[
-  {a:240,x:'Es ist 4 Uhr. Eine Stunde kann man in 4 gleiche Stücke teilen. Ein Stück heißt Viertelstunde.'},
-  {a:240,b:255,dur:2500,o:{hl:[[3,'#2A9D4B']]},x:'Der große Zeiger läuft ein Viertel der Runde, bis zur 3. Eine Viertelstunde ist vorbei. Das sind 15 Minuten. Wir sagen: Viertel nach 4. Wir schreiben: 4.15 Uhr.'},
-  {a:255,b:270,dur:2500,x:'Noch eine Viertelstunde, bis zur 6. Das ist eine halbe Stunde: halb 5. Wir schreiben: 4.30 Uhr.'},
-  {a:270,b:285,dur:2500,o:{hl:[[9,'#F28C28']]},x:'Noch eine Viertelstunde, bis zur 9. Jetzt fehlt bis 5 Uhr nur noch eine Viertelstunde. Das ist das orange Stück. Wir sagen: Viertel vor 5. Wir schreiben: 4.45 Uhr.'},
-  {a:285,b:300,dur:2500,x:'Und noch eine Viertelstunde: Jetzt ist es 5 Uhr. 4 Viertelstunden sind eine ganze Stunde.'}]},
+ 2:{t:'Stufe 2: Viertel nach',st:[
+  {a:240,x:'Es ist 4 Uhr. Der große Zeiger steht oben auf der 12. Der kleine Zeiger zeigt auf die 4.'},
+  {a:240,b:255,dur:3500,o:{hl:[[3,'#2A9D4B']]},x:'Jetzt läuft der große Zeiger ein kleines Stück, nur bis zur 3. Das grüne Stück ist eine Viertelstunde. Das sind 15 Minuten.'},
+  {a:255,o:{hl:[[4,'#1D7FD8']]},x:'Der kleine Zeiger ist gerade erst an der 4 vorbei. Es ist also immer noch die 4. Wir sagen: Viertel nach 4. Wir schreiben: 4.15 Uhr.'},
+  {a:255,b:315,q:60,dur:4500,o:{hl:[[3,'#2A9D4B']]},x:'Immer wenn der große Zeiger auf der 3 steht, ist es Viertel nach. Viertel nach 5 ist 5.15 Uhr. Viertel nach 6 ist 6.15 Uhr. Die Stunde ist die Zahl, an der der kleine Zeiger gerade vorbei ist.'}]},
+ 3:{t:'Stufe 3: Halb und Viertel vor',st:[
+  {a:240,x:'Es ist 4 Uhr. Eine Stunde hat 4 Viertel – wie 4 Stücke einer Pizza.'},
+  {a:240,b:255,dur:2500,o:{hl:[[3,'#2A9D4B']]},x:'Ein Viertel bis zur 3: Viertel nach 4. Das kennst du schon: 4.15 Uhr.'},
+  {a:255,b:270,dur:2500,o:{hl:[[4,'#1D7FD8'],[5,'#1D7FD8']]},x:'Noch ein Viertel, bis unten zur 6. Jetzt ist eine halbe Stunde vorbei: 4.30 Uhr. Der kleine Zeiger ist auf halbem Weg zur 5. Darum sagen wir auch: halb 5.'},
+  {a:270,b:285,dur:2500,o:{hl:[[9,'#F28C28']]},x:'Noch ein Viertel, bis zur 9: 4.45 Uhr. Jetzt fehlt bis 5 Uhr nur noch das orange Stück, eine Viertelstunde. Wir sagen: Viertel vor 5.'},
+  {a:285,b:300,dur:2500,x:'Und noch ein Viertel: Jetzt ist es 5 Uhr. Merke: Bei halb und Viertel vor ist der kleine Zeiger schon auf dem Weg zur nächsten Zahl.'}]},
  4:{t:'Stufe 4: 5 Minuten',st:[
   {a:240,x:'Von einer Zahl zur nächsten braucht der große Zeiger 5 Minuten. Die roten Zahlen am Rand helfen dir beim Zählen.'},
   {a:240,b:260,q:5,dur:3600,x:'Wir zählen in 5er-Schritten: 5, 10, 15, 20. Der große Zeiger steht auf der 4. Das sind 20 Minuten. Es ist 4.20 Uhr. Wir sagen: 20 nach 4.'},
@@ -396,8 +397,8 @@ function buildMerk(){const L=$('#merkList');L.innerHTML='';const mx=S.maxStage;
     const x=document.createElement('div');x.innerHTML=html+(extra||'');d.appendChild(x);d.onclick=()=>say(t);L.appendChild(d);};
   add1(180,{},'<b>Die Zeiger</b><br>Der <b style="color:#1D7FD8">kleine Zeiger</b> zeigt die Stunde.<br>Der <b style="color:#E63946">große Zeiger</b> zeigt die Minuten.','Der kleine Zeiger zeigt die Stunde. Der große Zeiger zeigt die Minuten.');
   add1(240,{},'<b>volle Stunde</b><br>Der große Zeiger steht oben auf der 12.<br>4 Uhr = 4.00 Uhr','Volle Stunde: Der große Zeiger steht oben auf der 12. 4 Uhr.');
-  if(mx>=2)add1(270,{wedge:S.colors,hl:[[4,'#1D7FD8'],[5,'#1D7FD8']]},'<b>halbe Stunde</b><br>Der große Zeiger steht unten auf der 6.<br>Der kleine Zeiger ist zwischen 4 und 5.<br>halb 5 = 4.30 Uhr','Halbe Stunde: Der große Zeiger steht unten auf der 6. Der kleine Zeiger ist zwischen 4 und 5. Halb 5. Wir schreiben 4.30 Uhr.');
-  if(mx>=3){add1(255,{wedge:S.colors,vor:true},'<b>Viertel nach</b><br>Der große Zeiger steht auf der 3.<br>Viertel nach 4 = 4.15 Uhr','Viertel nach 4: Der große Zeiger steht auf der 3. Wir schreiben 4.15 Uhr.');
+  if(mx>=2)add1(255,{wedge:S.colors,vor:true},'<b>Viertel nach</b><br>Der große Zeiger steht auf der 3.<br>Viertel nach 4 = 4.15 Uhr','Viertel nach 4: Der große Zeiger steht auf der 3. Wir schreiben 4.15 Uhr.');
+  if(mx>=3){add1(270,{wedge:S.colors,hl:[[4,'#1D7FD8'],[5,'#1D7FD8']]},'<b>halbe Stunde</b><br>Der große Zeiger steht unten auf der 6.<br>Der kleine Zeiger ist zwischen 4 und 5.<br>halb 5 = 4.30 Uhr','Halbe Stunde: Der große Zeiger steht unten auf der 6. Der kleine Zeiger ist zwischen 4 und 5. Halb 5. Wir schreiben 4.30 Uhr.');
     add1(285,{wedge:S.colors,vor:true},'<b>Viertel vor</b><br>Der große Zeiger steht auf der 9. Bis 5 Uhr fehlt eine Viertelstunde.<br>Viertel vor 5 = 4.45 Uhr','Viertel vor 5: Der große Zeiger steht auf der 9. Bis 5 Uhr fehlt eine Viertelstunde. Wir schreiben 4.45 Uhr.');
     add1(null,{},'<b>⏱️ So lang ist …</b><br>1 Stunde = 60 Minuten<br>eine halbe Stunde = 30 Minuten<br>eine Viertelstunde = 15 Minuten','Eine Stunde sind 60 Minuten. Eine halbe Stunde sind 30 Minuten. Eine Viertelstunde sind 15 Minuten.');}
   if(mx>=4)add1(260,{ring:true,wedge:S.colors,vor:true},'<b>5 Minuten</b><br>Von Zahl zu Zahl sind es 5 Minuten.<br>Zähle: 5, 10, 15, 20<br>4.20 Uhr = 20 nach 4','Von Zahl zu Zahl sind es 5 Minuten. Zähle: 5, 10, 15, 20. 4.20 Uhr. 20 nach 4.');
