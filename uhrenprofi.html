@@ -241,7 +241,7 @@ const stepOf=s=>[0,60,15,15,5,1][s];
 const allowed=(m,s)=>s>=4||(s===2?(m===0||m===15):m%stepOf(s)===0);
 function genTime(s){const h=rint(0,11);let m;
   if(s===1)m=0;
-  else if(s===2)m=Math.random()<.75?15:0;
+  else if(s===2){if(Math.random()<.15)return 195;m=Math.random()<.75?15:0;}
   else if(s===3)m=Math.random()<.8?pick([30,45]):pick([0,15]);
   else if(s===4)m=Math.random()<.75?pick([5,10,20,25,35,40,50,55]):pick([0,15,30,45]);
   else m=Math.random()<.8?pick([...Array(60).keys()].filter(x=>x%5)):pick([5,10,20,25,35,40,50,55]);
@@ -250,7 +250,7 @@ function genTime(s){const h=rint(0,11);let m;
 function distract(T,s,n){const h=Math.floor(T/60),m=T%60,c=[];
   const add=x=>{x=((x%720)+720)%720;if(x!==T&&allowed(x%60,s)&&!c.includes(x))c.push(x);};
   if(s===1){add(T+60);add(T-60);add(T+120);add(T-120);}
-  else if(s===2){if(m===15){add(T+60);add(T-15);add(T+45);add(T-60);}else{add(T+15);add(T+60);add(T-60);}}
+  else if(s===2){if(m===15){if(h!==3)add(195);add(T+60);add(T-15);add(T+45);add(T-60);}else{add(T+15);add(T+60);add(T-60);}}
   else if(s===3){if(m===30){add(T+60);add(T-60);add(T+15);add(T-15);}else if(m===15){add(T+30);add(T-30);add(T+60);}else if(m===45){add(T-30);add(T+30);add(T+60);}else{add(T+15);add(T-15);add(T+60);}}
   else{if(m%5===0&&m)add(h*60+m/5);               /* Zahl als Minuten: 4.04 statt 4.20 */
     if(m>=30)add(T+60);else add(T-60);               /* Stunde falsch abgelesen */
@@ -482,6 +482,7 @@ function hourWhy(T,s){const h=H(T),m=Mi(T);
   if(s<=3&&m>=30)t+=` Darum sagen wir: ${spoken(T)}.`;else t+=` Also ${h} Uhr und ${m} Minuten: ${dig(T)}.`;
   return t;}
 function whyWrong(T,P,s){const hT=Math.floor(T/60),hP=Math.floor(P/60),mT=Mi(T),mP=Mi(P);
+  if(P===195&&mT===15&&hT!==3)return`Achtung! Die 3 gehört zum großen Zeiger. Sie heißt nur: Viertel. Für die Stunde schaust du auf den kleinen Zeiger: Er ist an der ${H(T)} vorbei. Also Viertel nach ${H(T)} = ${dig(T)}. Bei 3.15 Uhr wäre auch der kleine Zeiger an der 3 – schau oben links.`;
   if(mT===mP)return'Den großen Zeiger hast du richtig gelesen. Schau jetzt auf den kleinen Zeiger. '+hourWhy(T,s);
   if(hT===hP)return'Den kleinen Zeiger hast du richtig gelesen. Schau jetzt auf den großen Zeiger. '+minWhy(T);
   return minWhy(T)+' '+hourWhy(T,s);}
@@ -517,7 +518,9 @@ function drawCards(opts,st,fmt,fn,area){area=area||{x:625,w:350,top:0,bot:620};b
 function answer1(P){if(locked)return;const T=M.T;
   if(P===T){M.st[P]='ok';render1();win(winTxt(T,M.s));return;}
   if(M.st[P]==='no')return;M.st[P]='no';M.tries++;if(M.tries>=2)M.st[T]='sol';render1();
-  nope(whyWrong(T,P,M.s),()=>{blinkEl($(Mi(P)!==Mi(T)?'#ckM':'#ckH'));if(M.tries>=2){countHelp(C1.cx,C1.cy,C1.r,T,M.s);blinkEl($('#card'+M.opts.indexOf(T)));}});}
+  nope(whyWrong(T,P,M.s),()=>{if(P===195&&Mi(T)===15&&H(T)!==3)show315();blinkEl($(Mi(P)!==Mi(T)?'#ckM':'#ckH'));if(M.tries>=2){countHelp(C1.cx,C1.cy,C1.r,T,M.s);blinkEl($('#card'+M.opts.indexOf(T)));}});}
+function show315(){markL.innerHTML='';const x=92,y=96,r=78;el('circle',{cx:x,cy:y,r:r+8,fill:'#fff',stroke:'#8E44AD','stroke-width':4},markL);
+  drawClock(markL,x,y,r,195,clockO(M.s));const b=el('g',{},markL);el('rect',{x:x-78,y:y+r+14,width:156,height:40,rx:12,fill:'#8E44AD'},b);txt(b,x,y+r+35,'So ist 3.15 Uhr',{'font-size':20,fill:'#fff'});}
 function help1(){if(locked)return;countHelp(C1.cx,C1.cy,C1.r,M.T,M.s);const t=minWhy(M.T)+' '+hourWhy(M.T,M.s).replace(/ Darum sagen wir:.*$/,'').replace(/ Also .*$/,'');feedback(t,'sol');say(t);}
 
 /* ================= Modus 2: Stell die Uhr ================= */
