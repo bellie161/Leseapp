@@ -38,6 +38,12 @@ button{font:inherit;cursor:pointer;border:0}
 .pad button{height:84px;border-radius:20px;background:#fff;font-size:40px;font-weight:800;color:var(--ink);box-shadow:0 4px 0 #c7d3e0}
 .pad button.del{background:#ffe9d6;color:#9a3b00;box-shadow:0 4px 0 #e8c3a1}
 .pad button.go{background:var(--green);color:#fff;box-shadow:0 4px 0 #1f6e37}
+.unk{display:block;margin:16px auto 0;background:#8b5cf6;color:#fff;border-radius:20px;padding:14px 30px;font-size:24px;font-weight:800;box-shadow:0 4px 0 #5b3ab0}
+.nxt{display:none;margin:12px auto 0;background:var(--blue);color:#fff;border-radius:20px;padding:14px 40px;font-size:26px;font-weight:800;box-shadow:0 4px 0 #13407f}
+.msg.nk{color:#6d28d9}
+.expl{max-width:760px;margin:0 auto 10px;background:#fff;border-radius:18px;padding:10px 16px;font-size:21px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.06);display:none}
+.expl .grp{display:inline-flex;flex-wrap:wrap;gap:3px;width:46px;padding:4px;margin:3px;border:2px solid #c7d3e0;border-radius:8px;vertical-align:middle}
+.expl .grp i{width:10px;height:10px;border-radius:50%;background:#1f5fbf}
 .pad button:active{transform:translateY(3px);box-shadow:none}
 .rocket{font-size:44px;text-align:center;transition:transform .4s}
 #done{display:none}
@@ -70,7 +76,10 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{border:1px solid 
   <div class="prog" id="prog"></div>
   <div class="task" id="task"></div>
   <div class="msg" id="msg"></div>
+  <div class="expl" id="expl"></div>
   <div class="pad" id="pad"></div>
+  <button class="unk" id="unkBtn">🤔 Weiß ich noch nicht</button>
+  <button class="nxt" id="nxtBtn">Weiter ➜</button>
 </section>
 
 <!-- Fertig -->
@@ -78,7 +87,8 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{border:1px solid 
   <div class="card center">
     <div class="bigstar">⭐</div>
     <div style="font-size:30px;font-weight:800" id="doneTxt"></div>
-    <div style="font-size:21px;margin:8px 0 14px" id="doneSub"></div>
+    <div style="font-size:21px;margin:8px 0 6px" id="doneSub"></div>
+    <div style="font-size:21px;margin:0 0 14px;color:#6d28d9" id="doneUeb"></div>
     <button class="btn" id="againBtn">Zur Blitz-Karte</button>
   </div>
 </section>
@@ -140,7 +150,7 @@ function drawAdult(){
   let rows=CATS.map(c=>{const its=ITEMS.filter(i=>i.cat===c.id);const cnt={g:0,y:0,r:0,'':0};let ms=[];
     its.forEach(i=>{cnt[status(i.k)]++;((DB.st[i.k]||{}).h||[]).forEach(x=>{if(x.ok)ms.push(x.ms)})});
     ms.sort((a,b)=>a-b);const med=ms.length?(ms[Math.floor(ms.length/2)]/1000).toFixed(1).replace('.',',')+' s':'–';
-    const bad=its.filter(i=>status(i.k)==='r').map(i=>{const h=DB.st[i.k].h;return i.txt+' ('+h[h.length-1].a+')'}).join(', ');
+    const bad=its.filter(i=>status(i.k)==='r').map(i=>{const h=DB.st[i.k].h;return i.txt+' ('+(h[h.length-1].a==='?'?'weiß ich nicht':h[h.length-1].a)+')'}).join(', ');
     return `<tr><td><b>${c.n}</b></td><td>${its.length}</td><td>${cnt.g}</td><td>${cnt.y}</td><td>${cnt.r}</td><td>${cnt['']}</td><td>${med}</td><td>${bad||'–'}</td></tr>`}).join('');
   $('tab').innerHTML=`<table><tr><th>Bereich</th><th>Aufg.</th><th>sitzt</th><th>noch nicht sicher</th><th>falsch</th><th>offen</th><th>Zeit (Median, richtig)</th><th>zuletzt falsch (Antwort)</th></tr>${rows}</table>`;
   $('nSel').value=String(DB.n);
@@ -160,15 +170,15 @@ function pickRound(n){
   return shuffle(pick);
 }
 /* ---------- Spiel ---------- */
-let R=[],ri=0,entry='',t0=0,busy=false,okN=0;
+let R=[],ri=0,entry='',t0=0,busy=false,okN=0,nkN=0;
 function show(id){['start','play','done','adult'].forEach(s=>$(s).style.display=s===id?'block':'none')}
 function prog(){$('prog').innerHTML=R.map((x,i)=>`<i class="${x.res===true?'ok':x.res===false?'no':''}${i===ri?' cur':''}"></i>`).join('')}
 function drawTask(cls){$('task').innerHTML=`${R[ri].txt} = <span class="ans ${cls||''}">${entry||'&nbsp;'}</span>`}
-function startRound(){R=pickRound(DB.n).map(i=>({...i,res:null}));ri=0;okN=0;show('play');next(true)}
+function startRound(){R=pickRound(DB.n).map(i=>({...i,res:null}));ri=0;okN=0;nkN=0;show('play');next(true)}
 function next(first){
   if(!first)ri++;
   if(ri>=R.length)return finish();
-  entry='';busy=false;$('msg').textContent='';$('msg').className='msg';prog();drawTask();
+  entry='';busy=false;$('msg').textContent='';$('msg').className='msg';$('expl').style.display='none';$('pad').style.display='';$('unkBtn').style.display='';$('nxtBtn').style.display='none';prog();drawTask();
   if(LL)LL.start(CATS.find(c=>c.id===R[ri].cat).n,R[ri].txt+' = ?');
   t0=performance.now();
 }
@@ -178,32 +188,54 @@ function press(k){
   if(k==='go'){if(entry!=='')check();return}
   if(entry.length<3){entry+=k;drawTask()}
 }
+/* Erklärung nach einem Fehler oder „Weiß ich noch nicht“ */
+function explain(it,ans){
+  if(it.op==='x'){const a=it.a,b=it.b;
+    const grp=Array.from({length:a},()=>'<span class="grp">'+'<i></i>'.repeat(b)+'</span>').join('');
+    const sum=Array(a).fill(b).join(' + ');
+    let t=`<b>${a} · ${b}</b> heißt: <b>${a}-mal die ${b}</b>.<br>${grp}<br>${a<=10?sum+' = <b>'+it.ans+'</b>':''}`;
+    if(ans!==null&&+ans===a+b)t+=`<br><span style="color:#b45309">Achtung: Der Punkt · heißt <b>mal</b>, nicht plus.</span>`;
+    return t;}
+  const c=CATS.find(x=>x.id===it.cat);
+  return `<b>${it.txt} = ${it.ans}</b><br><span style="font-size:18px">Tipp: ${c.ex}</span>`;
+}
+function showExpl(it,ans){$('expl').innerHTML=explain(it,ans);$('expl').style.display='block';$('pad').style.display='none';$('unkBtn').style.display='none';$('nxtBtn').style.display='block';}
 function check(){
   busy=true;const it=R[ri],ms=Math.round(performance.now()-t0),val=+entry,ok=val===it.ans;
   const st=DB.st[it.k]=DB.st[it.k]||{h:[]};st.h.push({ok,ms,a:entry,d:Date.now()});st.h=st.h.slice(-6);save(DB);
   it.res=ok;
-  if(ok){okN++;if(LL)LL.fertig(true);drawTask('ok');$('msg').textContent=ms<=FAST?'⚡ Blitzschnell!':'✔ Richtig!';$('msg').className='msg ok';beep(true);setTimeout(()=>next(),900)}
+  if(ok){okN++;if(LL)LL.fertig(true);drawTask('ok');$('unkBtn').style.display='none';$('msg').textContent=ms<=FAST?'⚡ Blitzschnell!':'✔ Richtig!';$('msg').className='msg ok';beep(true);setTimeout(()=>next(),900)}
   else{if(LL){LL.fehler(entry,'richtig: '+it.ans);LL.fertig(false)}
-    drawTask('no');$('msg').textContent=`Das üben wir noch: ${it.txt} = ${it.ans}`;$('msg').className='msg no';beep(false);setTimeout(()=>next(),2600)}
+    drawTask('no');$('msg').textContent='Das üben wir noch. So geht es:';$('msg').className='msg no';showExpl(it,entry)}
   prog();
 }
+function dontKnow(){
+  if(busy)return;busy=true;const it=R[ri],ms=Math.round(performance.now()-t0);
+  const st=DB.st[it.k]=DB.st[it.k]||{h:[]};st.h.push({ok:false,ms,a:'?',nk:1,d:Date.now()});st.h=st.h.slice(-6);save(DB);
+  it.res=false;it.nk=true;nkN++;
+  if(LL){LL.fehler('weiß ich noch nicht','richtig: '+it.ans);LL.fertig(false)}
+  entry='';drawTask();$('msg').textContent='Kein Problem! 👍 Das üben wir zusammen.';$('msg').className='msg nk';showExpl(it,null);prog();
+}
 function finish(){
-  show('done');$('doneTxt').textContent=`Geschafft! ${okN} von ${R.length} richtig.`;
+  show('done');$('doneTxt').textContent=`Geschafft! Du hast ${R.length} Aufgaben gemacht.`;
   const g=ITEMS.filter(i=>status(i.k)==='g').length;
-  $('doneSub').textContent=`Auf deiner Blitz-Karte sind jetzt ${g} Aufgaben grün.`;
+  $('doneSub').textContent=(okN?`${okN} wusstest du schon. `:'')+`Auf deiner Blitz-Karte sind jetzt ${g} Aufgaben grün.`;
+  const ueb=R.filter(x=>x.res===false).map(x=>x.txt);
+  $('doneUeb').innerHTML=(ueb.length?`Das üben wir als Nächstes: <b>${ueb.join(', ')}</b>`:'')+(nkN?`<br>💜 Danke, dass du ehrlich gesagt hast, was du noch nicht weißt!`:'');
 }
 let AC=null;function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
   o.frequency.value=ok?880:330;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(ok?.25:.4));o.start();o.stop(AC.currentTime+.45)}catch(e){}}
 
 /* ---------- Tastatur ---------- */
 $('pad').innerHTML=['7','8','9','4','5','6','1','2','3','del','0','go'].map(k=>`<button data-k="${k}" class="${k==='del'?'del':k==='go'?'go':''}">${k==='del'?'⌫':k==='go'?'✓':k}</button>`).join('');
+$('unkBtn').onclick=dontKnow;$('nxtBtn').onclick=()=>next();
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)});
-document.addEventListener('keydown',e=>{if($('play').style.display!=='block')return;if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Enter')press('go')});
+document.addEventListener('keydown',e=>{if($('play').style.display!=='block')return;if($('nxtBtn').style.display==='block'){if(e.key==='Enter')next();return}if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Enter')press('go')});
 
 /* ---------- Erklärung ---------- */
 const ERKL={titel:'Blitz-Check bis 20',seiten:[
  {bild:'<div class="erkl-eq">13 + 5 = <span style="color:#1f5fbf">18</span></div>',text:'<p>Beim <b>Blitz-Check</b> zeigst du, welche Aufgaben bis 20 du schon <b>weißt</b>.</p><p>Tippe das Ergebnis ein und drücke auf den grünen Haken ✓.</p>'},
- {bild:'<div style="display:flex;gap:8px;font-weight:700;font-size:20px"><span class="tile g">sitzt</span><span class="tile y">fast</span><span class="tile r">üben</span><span class="tile">neu</span></div>',text:'<p>Weißt du es <b>schnell und richtig</b>, wird die Aufgabe auf deiner Blitz-Karte <b style="color:#2e9e4f">grün</b>.</p><p>Es gibt keine Hilfe – du darfst auch einmal etwas nicht wissen. Das üben wir dann.</p>'}]};
+ {bild:'<div style="display:flex;gap:8px;font-weight:700;font-size:20px"><span class="tile g">sitzt</span><span class="tile y">fast</span><span class="tile r">üben</span><span class="tile">neu</span></div>',text:'<p>Weißt du es <b>schnell und richtig</b>, wird die Aufgabe auf deiner Blitz-Karte <b style="color:#2e9e4f">grün</b>.</p><p>Weißt du etwas noch nicht? Tippe auf <b style="color:#6d28d9">🤔 Weiß ich noch nicht</b>. Das ist <b>nicht schlimm</b> – dann zeigt dir die App, wie es geht, und wir üben es.</p>'}]};
 function erkl(force,fertig){if(!window.Erklaerung){fertig&&fertig();return}const o={...ERKL,fertig:fertig||(()=>{})};if(force)Erklaerung.zeige(o);else Erklaerung.auto('Blitz-Check 20','start',o)}
 
 $('goBtn').onclick=()=>erkl(false,startRound);

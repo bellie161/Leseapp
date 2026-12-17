@@ -86,6 +86,7 @@ svg.stage{width:100%;height:100%;display:block;touch-action:none}
 .confetti{position:fixed;top:-20px;width:14px;height:20px;z-index:60;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .stg{width:170px}.stg .rn{font-size:34px;line-height:1.1;color:var(--purple);font-weight:700}
+.ctrl button.unk,#ctrl button.unk{background:#8b5cf6;box-shadow:0 4px 0 #5b3ab0}
 </style>
 </head>
 <body>
@@ -274,7 +275,7 @@ function renderT(){taskL.innerHTML='';uiL.innerHTML='';markL.innerHTML='';const 
     if(T.cardCol)T.opts.forEach((k,i)=>{const r=document.querySelector('#card'+i+' rect');if(r&&!M.st[k])r.setAttribute('stroke',T.cardCol(k));if(r&&!M.st[k])r.setAttribute('stroke-width',6);});}}
 function startT(){const s=MODE===2?S.cur:taskStage();M={s,st:{},tries:0,help:false,sol:false};M.T=gen(s);if(M.T.init)M.T.init();setInstr(M.T.instr);renderT();
   const fin=M.T.interactive?[{t:'✓ Fertig',cls:'yes',fn:MODE===2?checkErgC:checkErg}]:[];
-  if(MODE===2){setStrip([{t:`Was kann ich schon? Stufe ${s}: ${C.stages[s].n}`,c:'cur'},{t:`Aufgabe ${CK.i+1} von ${CK.n}`}]);setCtrl(fin);}
+  if(MODE===2){setStrip([{t:`Was kann ich schon? Stufe ${s}: ${C.stages[s].n}`,c:'cur'},{t:`Aufgabe ${CK.i+1} von ${CK.n}`}]);setCtrl(fin.concat([UNK]));}
   else{stageStrip(s);stdCtrl(helpT,fin);}}
 function newT1(){startT();}
 function tapErg(c,r){if(locked)return;const k=key(c,r),a=M.cells,i=a.indexOf(k);if(i>=0)a.splice(i,1);else{a.push(k);sound('tick');}renderT();}
@@ -285,6 +286,12 @@ function answerT(v){if(locked||M.anim)return;const T=M.T;
   if(T.anim&&M.tries===1){M.anim=true;setTimeout(()=>T.anim(()=>{M.anim=false;}),900);}}
 function helpT(){if(locked||M.anim)return;M.help=true;renderT();feedback(M.T.hint,'sol');say(M.T.hint);if(M.T.anim){M.anim=true;setTimeout(()=>M.T.anim(()=>{M.anim=false;}),1800);}}
 /* ---------- Was kann ich schon? ---------- */
+const UNK={t:'🤔 Weiß ich noch nicht',cls:'unk',fn:()=>dontKnowC()};
+function dontKnowC(){if(locked||!CK)return;locked=true;M.sol=true;const T=M.T;if(!T.interactive&&T.ans!==undefined)M.st[T.ans]='sol';CK.nk=(CK.nk||0)+1;renderT();
+  const t='Kein Problem! 👍 Das üben wir zusammen. '+(T.solTxt?'So geht es: '+T.solTxt:'');feedback(t,'sol');say(t);
+  if(window.LernLog){try{LernLog.fehler('weiß ich noch nicht','');}catch(e){}LernLog.fertig(false);}
+  if(T.anim)setTimeout(()=>{try{T.anim(()=>{});}catch(e){}},1200);
+  setCtrl([{t:'Weiter ➜',cls:'',fn:nextC}]);$('#ctrl button').style.fontSize='26px';}
 function newT2(){if(!CK||CK.fin||CK.stage!==S.cur)CK={n:8,i:0,ok:0,stage:S.cur,t0:Date.now(),fin:false};startT();}
 function checkWin(){}
 function resultC(ok){locked=true;M.sol=true;if(ok){CK.ok++;S.done++;S.stars++;save();updStars();renderT();sound('ok');feedback('Richtig! ⭐','ok');say('Richtig!');checkWin();}
@@ -297,6 +304,7 @@ function nextC(){CK.i++;if(CK.i<CK.n){newTask();sayInstr();return;}
   CK.fin=true;S.checks=(S.checks||[]).concat([{d:Date.now(),s:CK.stage,ok:CK.ok,n:CK.n,sec:Math.round((Date.now()-CK.t0)/1000)}]).slice(-60);save();
   const r=CK.ok/CK.n,st=r>=.85?3:r>=.6?2:1;$('#ckStars').textContent='⭐'.repeat(st);$('#ckTitle').textContent=`${CK.ok} von ${CK.n} richtig!`;
   $('#ckTxt').textContent=r>=.85?`Super! ${C.stages[CK.stage].n} kannst du schon richtig gut.`:r>=.6?`Gut gemacht! ${C.stages[CK.stage].n} klappt schon oft. Mit etwas Üben wird es noch sicherer.`:`Du hast schon ${CK.ok} geschafft! Übe ${C.stages[CK.stage].n} noch ein bisschen mit Hilfe. Dann klappt es immer besser.`;
+  if(CK.nk)$('#ckTxt').textContent+=` Bei ${CK.nk===1?'einer Aufgabe':CK.nk+' Aufgaben'} hast du gesagt: „Weiß ich noch nicht.“ Danke, dass du ehrlich warst – genau das üben wir jetzt.`;
   $('#ckOv').classList.add('on');confetti();sound('ok');say($('#ckTitle').textContent+' '+$('#ckTxt').textContent);}
 function closeCk(go){$('#ckOv').classList.remove('on');hush();CK=null;if(go==='again'){newTask();sayInstr();}else if(S.done>=S.goal){showReward();}else{show('start');refreshStart();}}
 
@@ -332,7 +340,7 @@ const APP={key:'datendetektiv',stg:12,
  modes:[
   {t:'Üben',sub:'Mit Hilfe und Bildern',col:'#1D7FD8',newTask:newT1,help:['Lies die Aufgabe oben.','Schau dir die Strichliste, Tabelle oder das Bild genau an.','💡 Hilfe markiert dir, wo du hinschauen musst.','Tippe die richtige Antwort an.'],
    icon:g=>{el('rect',{x:3,y:3,width:164,height:99,rx:12,fill:'#EEF6FF'},g);drawBars(g,DEMO,{x:30,y:88,h:70,w:120,step:5});}},
-  {t:'Was kann ich schon?',sub:'8 Aufgaben ohne Hilfe',col:'#2A9D4B',newTask:newT2,help:['Du bekommst 8 Aufgaben zu deiner Stufe.','Es gibt keine Hilfe. Probier es einfach!','Am Ende siehst du, was du schon kannst.'],
+  {t:'Was kann ich schon?',sub:'8 Aufgaben ohne Hilfe',col:'#2A9D4B',newTask:newT2,help:['Du bekommst 8 Aufgaben zu deiner Stufe.','Es gibt keine Hilfe. Probier es einfach!','Weißt du etwas noch nicht? Tippe auf „🤔 Weiß ich noch nicht“. Das ist nicht schlimm – dann üben wir es.','Am Ende siehst du, was du schon kannst.'],
    icon:g=>{el('rect',{x:3,y:3,width:164,height:99,rx:12,fill:'#E7F6EC'},g);txt(g,85,52,'⭐⭐⭐',{'font-size':34});}}],
  films:FILMS,sling:['📊','🎲','👕','📋','🔍'],
  merk:()=>{const L=[{vb:'0 0 110 100',draw:g=>tally(g,10,30,7,{h:40,gap:7,w:3,bgap:14}),html:'<b>Strichliste</b><br>Für jedes Ding ein Strich.<br>Der 5. Strich geht quer: Fünferbündel.',t:'Strichliste: Für jedes Ding ein Strich. Der fünfte Strich geht quer. Das ist ein Fünferbündel.'}];
