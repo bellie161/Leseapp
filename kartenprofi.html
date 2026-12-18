@@ -21,6 +21,21 @@ h2{font-size:26px;margin:18px 4px 10px}
 .tile b{display:block;font-size:22px}
 .tile small{display:block;font-size:17px;color:#55617a;margin-top:4px}
 .sec-saar .tile{border-color:#f3b37a;background:#fff8f1}
+.sec-test{background:#f0fdf4;border:3px dashed #16a34a;border-radius:24px;padding:4px 14px 14px;margin-top:8px}
+.sec-test h2{color:#166534}
+.sec-test .tile{border-color:#7cc893;background:#fff}
+.unk{font-size:23px;font-weight:bold;padding:10px 20px;border-radius:18px;border:3px solid #a78bfa;background:#f3efff;color:#4c1d95;margin-top:6px}
+.ckres{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;text-align:left;margin:10px 0}
+.ckres .col{background:#fff;border:3px solid #d6e0ee;border-radius:18px;padding:12px 16px}
+.ckres .col.ok{border-color:#7cc893;background:#effaf2}
+.ckres .col.uebe{border-color:#f3cf55;background:#fffbea}
+.ckres h3{margin:0 0 8px;font-size:24px}
+.ckres .li{font-size:21px;margin:4px 0}
+.lk{display:flex;flex-direction:column;align-items:center;gap:10px}
+.lkcard{background:#fff;border:4px solid #7cc893;border-radius:22px;padding:14px 24px;text-align:center;min-width:320px}
+.lkcard .st{font-size:34px;font-weight:bold}
+.lkcard .cap{font-size:30px;color:#b91c1c;font-weight:bold;margin-top:6px}
+.bigtxt{background:#fff;border:3px solid #d6e0ee;border-radius:20px;padding:16px 30px;font-size:36px;font-weight:bold;text-align:center}
 .exhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .dots{display:flex;gap:6px;flex-wrap:wrap}
 .dot{width:22px;height:22px;border-radius:50%;background:#dfe6f0;border:2px solid #c3cfe0}
@@ -104,7 +119,7 @@ let S;
 function loadS(){
   let d=null;
   try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
-  S=Object.assign({ex:{},items:{},off:{},blStage:1,wait:4,log:[]},d||{});
+  S=Object.assign({ex:{},items:{},off:{},blStage:1,wait:4,log:[],checks:[]},d||{});
 }
 let TEST=false;try{TEST=!!(LL&&LL.testmodus());}catch(e){}
 function saveS(){ if(TEST) return; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
@@ -125,7 +140,9 @@ function btnsH(list){return '<div class="choices">'+list.map(o=>`<button class="
 function pick(ex,items,keyFn){
   const last=CUR&&CUR.lastKey;
   let cand=items.filter(it=>keyFn(it)!==last); if(!cand.length) cand=items;
-  const w=cand.map(it=>{const st=S.items[ex+'|'+keyFn(it)]; if(!st) return 3; return st.s>=3?1:(st.s>=1?2:4);});
+  const PF=['','c','l','t','n','nt','nn','nd','nj','tap','pf','st'];
+  const w=cand.map(it=>{const k=keyFn(it);const sts=PF.map(p=>S.items[ex+'|'+p+k]).filter(Boolean);
+    if(!sts.length) return 3; const s=Math.min(...sts.map(x=>x.s)); return s>=3?1:(s>=1?2:4);});
   let r=Math.random()*w.reduce((a,b)=>a+b,0);
   for(let i=0;i<cand.length;i++){r-=w[i]; if(r<=0) return cand[i];}
   return cand[cand.length-1];
@@ -525,7 +542,8 @@ function euSVG(o){
   if(o.compass)g+=compassMini(pr.W-50,pr.H-60);
   Object.entries(NBC).forEach(([k,c])=>{
     const [x,y]=XY(pr,c.p);const w=96,h=o.names?76:60;
-    g+=`<g ${o.tap?`data-ans="${k}"`:''}><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="10" fill="#fff" stroke="#6b7a99" stroke-width="2"/>`;
+    const hl=o.hl===k;
+    g+=`<g ${o.tap?`data-ans="${k}"`:''}><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="10" fill="${hl?'#ffe066':'#fff'}" stroke="${hl?'#d62020':'#6b7a99'}" stroke-width="${hl?5:2}"/>`;
     g+=`<g transform="translate(${x-27},${y-h/2+7}) scale(0.9)">${FLAGS[k]}<rect width="60" height="40" fill="none" stroke="#777"/></g>`;
     if(o.names)g+=`<text x="${x}" y="${y+h/2-8}" text-anchor="middle" font-size="${c.n.length>9?12:14}" font-weight="bold" style="pointer-events:none">${c.n}</text>`;
     g+='</g>';
@@ -587,6 +605,7 @@ function compass(o){
    Übungen
    ========================================================= */
 const TOPICS=[
+ {id:'test',n:'Training für den Test: Bundesländer, Hauptstädte, Nachbarländer',ic:'🎯'},
  {id:'karte',n:'Karten lesen',ic:'🧭'},
  {id:'de',n:'Deutschland',ic:'🇩🇪'},
  {id:'bl',n:'Bundesländer',ic:'🧩'},
@@ -859,6 +878,44 @@ addEx({id:'euwissen',t:'eu',ic:'🇪🇺',n:'Europa-Wissen',d:'Hauptstädte, Fla
   const it=pick('euwissen',EU_QUIZ,x=>x[0]);
   return {key:it[0],q:it[0],hint:it[3],html:'<div style="font-size:80px">🇪🇺</div>'+btns(shuffle([it[1],...it[2]])),correct:it[1]};
 }});
+
+/* ---- Training für den Test ---- */
+const ALL16=STATES.map(s=>s.id);
+const CAPS=STATES.map(s=>s.cap);
+function stFocus(){return CUR&&CUR.focus?CUR.focus.filter(x=>ST_BY[x]):ALL16;}
+function nbFocus(){const f=CUR&&CUR.focus?CUR.focus.filter(x=>NBC[x]):[];return f.length?f:Object.keys(NBC);}
+function capDot(s){return pr=>{const [x,y]=XY(pr,s.cx);return `<circle cx="${x}" cy="${y}" r="7" fill="#e03b3b" stroke="#6b0f0f" stroke-width="2"/>`;};}
+/* einzelne Fragen – auch vom Probe-Test benutzt */
+function qCap(id,mapOn){const s=ST_BY[id];
+  return {key:'c'+id,item:id,q:`Wie heißt die Landeshauptstadt von ${s.name}?`,hint:`Die Hauptstadt von ${s.name} ist ${s.cap}. Merke: ${s.name} – ${s.cap}.`,
+    html:(mapOn?deSVG({hl:id,ring:s.small?id:null,nameOf:id,extra:capDot(s),maxw:520}):`<div class="bigtxt">${s.name}</div>`)+btns(opts3(s.cap,CAPS)),correct:s.cap};}
+function qLand(id,mapOn){const s=ST_BY[id];
+  return {key:'l'+id,item:id,q:`${s.cap} ist die Landeshauptstadt von …`,hint:`${s.cap} ist die Hauptstadt von ${s.name}.`,
+    html:(mapOn?deSVG({plain:true,cities:[{p:s.cx,n:s.cap,label:true,big:true}],maxw:520}):`<div class="bigtxt">🏛️ ${s.cap}</div>`)+btns(opts3(s.name,ALL16.map(x=>ST_BY[x].name))),correct:s.name};}
+function qTapState(id){const s=ST_BY[id];return {key:'t'+id,item:id,q:`Tippe auf: ${s.name}`,hint:s.hint,html:deSVG({tapStates:true,maxw:620}),correct:id};}
+function qNameState(id){const s=ST_BY[id];return {key:'n'+id,item:id,q:'Wie heißt das farbige Bundesland?',hint:s.hint,html:deSVG({hl:id,ring:s.small?id:null,maxw:560})+btns(opts3(s.name,ALL16.map(x=>ST_BY[x].name))),correct:s.name};}
+const NOT_NB=['Italien','Spanien','England','Schweden','Ungarn','Norwegen','Portugal','Griechenland'];
+function qNb(k,kind){const c=NBC[k],ks=Object.keys(NBC);
+  if(kind==='tap')return {key:'nt'+k,item:k,q:`Tippe auf das Nachbarland: ${c.n}`,hint:`${c.n} liegt im ${DIRN[c.dir]} von Deutschland.`,html:euSVG({tap:true,compass:true}),correct:k};
+  if(kind==='name')return {key:'nn'+k,item:k,q:'Wie heißt das rot markierte Nachbarland?',hint:`Das ist ${c.n}. Es liegt im ${DIRN[c.dir]} von Deutschland.`,html:euSVG({hl:k,compass:true})+btns(opts3(c.n,ks.map(x=>NBC[x].n))),correct:c.n};
+  if(kind==='dir')return {key:'nd'+k,item:k,q:`In welcher Richtung von Deutschland liegt ${c.n}?`,hint:`${c.n} liegt im ${DIRN[c.dir]}. Auf der Karte: oben Norden, rechts Osten, unten Süden, links Westen.`,html:euSVG({names:true,hl:k,compass:true})+btns(['Norden','Osten','Süden','Westen']),correct:DIRN[c.dir]};
+  // ist ein Nachbarland
+  const wrong=shuffle(NOT_NB).slice(0,2);
+  return {key:'nj'+k,item:k,q:'Welches Land ist ein Nachbarland von Deutschland?',hint:`${c.n} grenzt an Deutschland. Die 9 Nachbarn sind: Dänemark, Polen, Tschechien, Österreich, Schweiz, Frankreich, Luxemburg, Belgien und Niederlande.`,html:btns(shuffle([c.n,...wrong])),correct:c.n};
+}
+addEx({id:'tcap',t:'test',ic:'🏛️',n:'Hauptstädte üben',d:'Alle 16 Bundesländer mit Hauptstadt',gen(){
+  const id=pick('tcap',stFocus(),x=>x);const r=Math.random();
+  return r<0.55?qCap(id,r<0.35):qLand(id,r>0.8);
+}});
+addEx({id:'tkarte',t:'test',ic:'🗺️',n:'Bundesländer auf der Karte',d:'Alle 16 finden und benennen',gen(){
+  const id=pick('tkarte',stFocus(),x=>x);return Math.random()<0.5?qTapState(id):qNameState(id);
+}});
+addEx({id:'tnb',t:'test',ic:'🧭',n:'Nachbarländer üben',d:'Die 9 Nachbarn von Deutschland',gen(){
+  const k=pick('tnb',nbFocus(),x=>x);const r=Math.random();
+  if(r<0.1)return {key:'anz',item:'anz',q:'Wie viele Nachbarländer hat Deutschland?',hint:'Deutschland hat 9 Nachbarländer.',html:euSVG({names:true})+btns(shuffle(['9','4','16'])),correct:'9'};
+  if(r<0.15)return {key:'slnb',item:'slnb',q:'Welche Nachbarländer grenzen an das Saarland?',hint:'Das Saarland grenzt an Frankreich und Luxemburg.',html:btns(shuffle(['Frankreich und Luxemburg','Polen und Tschechien','Österreich und Schweiz'])),correct:'Frankreich und Luxemburg'};
+  return qNb(k,r<0.4?'tap':r<0.7?'name':r<0.85?'dir':'ja');
+}});
 const EX_BY={};EX.forEach(e=>EX_BY[e.id]=e);
 
 /* =========================================================
@@ -904,6 +961,14 @@ const EXPLAIN={
    xText('Wichtige Flüsse: <b>Rhein</b>, <b>Donau</b>, <b>Elbe</b>, <b>Weser</b>, <b>Main</b>, <b>Mosel</b> und die <b>Saar</b>.')+
    xText('Die Hauptstadt ist <b>Berlin</b>. Ein rotes Quadrat zeigt eine sehr große Stadt.')+
    xText('Der höchste Berg ist die <b>Zugspitze</b> mit 2962 m. Sie liegt ganz im Süden in den Alpen.'),
+ tcap:()=>xText('Deutschland hat <b>16 Bundesländer</b>. Jedes Bundesland hat eine <b>Landeshauptstadt</b>. Lerne immer zusammen: <b>Land – Stadt</b>.')+
+   `<table class="xtab">${ALL16.map(id=>`<tr><td><span class="sw2" style="background:${ST_BY[id].col}"></span>${ST_BY[id].name}</td><td><b>${ST_BY[id].cap}</b></td></tr>`).join('')}</table>`+
+   xText('Tipp: Bei <b>Berlin</b>, <b>Hamburg</b> und <b>Bremen</b> heißt die Hauptstadt genauso wie das Land.'),
+ tkarte:()=>deSVG({names:true,extra:pr=>['BE','HH','HB'].map(id=>{const s=ST_BY[id];const [x,y]=XY(pr,s.lab);return txt(x+(id==='HB'?-12:12),y+(id==='HH'?-10:4),s.name,{fs:13,a:id==='HB'?'end':'start'});}).join('')})+
+   xText('Das sind alle <b>16 Bundesländer</b>. Schau dir genau an, wo sie liegen.')+ALL16.map(id=>xRow(swatch(ST_BY[id].col,60),`<b>${ST_BY[id].name}</b>: ${ST_BY[id].hint}`)).join(''),
+ tnb:()=>euSVG({names:true,compass:true})+xText('Deutschland hat <b>9 Nachbarländer</b>.')+
+   ['N','O','S','W'].map(d=>xRow(`<b style="font-size:24px">${DIRN[d]}</b>`,Object.keys(NBC).filter(k=>NBC[k].dir===d).map(k=>`<b>${NBC[k].n}</b>`).join(', '))).join('')+
+   xText('Merke: Im <b>Westen</b> sind es 4: Niederlande, Belgien, Luxemburg, Frankreich. Das Saarland grenzt an <b>Frankreich</b> und <b>Luxemburg</b>.'),
  blfinden:()=>blExplain(),
  blname:()=>blExplain(),
  blhaupt:()=>xText('Deutschland hat <b>16 Bundesländer</b>. Jedes Bundesland hat eine <b>Landeshauptstadt</b>. Dort sitzt die Regierung vom Bundesland.')+
@@ -953,23 +1018,29 @@ function exStat(id){return S.ex[id]||(S.ex[id]={rounds:0,tasks:0,first:0,wrong:0
 function itemStat(k){return S.items[k]||(S.items[k]={s:0,w:0,r:0});}
 
 function showHome(msg){
-  if(CUR&&LL)LL.abbruch();
-  CUR=null;try{speechSynthesis.cancel();}catch(e){}
+  if((CUR||CK)&&LL)LL.abbruch();
+  CUR=null;CK=null;try{speechSynthesis.cancel();}catch(e){}
   let h=msg?`<div class="msg">${msg}</div>`:'';
   TOPICS.forEach(t=>{
     const list=EX.filter(e=>e.t===t.id&&!S.off[e.id]);if(!list.length)return;
-    h+=`<section class="${t.id==='saar'?'sec-saar':''}"><h2>${t.ic} ${t.n}</h2><div class="tiles">`;
+    h+=`<section class="${t.id==='saar'?'sec-saar':t.id==='test'?'sec-test':''}"><h2>${t.ic} ${t.n}</h2><div class="tiles">`;
+    if(t.id==='test'){const lc=(S.checks||[]).slice(-1)[0];
+      h+=`<button class="tile" id="lkBtn"><span class="ic">📇</span><span><b>Lernkarten</b><small>Alle 16 Länder mit Hauptstadt anschauen</small></span></button>
+       <button class="tile" id="ckBtn" style="border-color:#16a34a;background:#dcfce7"><span class="ic">📝</span><span><b>Probe-Test</b><small>Was weiß ich schon?</small><small>${lc?'Zuletzt: '+lc.ok+' von '+lc.n:'&nbsp;'}</small></span></button>`;}
     list.forEach(e=>{const st=S.ex[e.id];const stars=st?Math.min(5,st.rounds):0;
       h+=`<button class="tile" data-ex="${e.id}"><span class="ic">${e.ic}</span><span><b>${e.n}</b><small>${e.d}</small><small>${'⭐'.repeat(stars)||'&nbsp;'}</small></span></button>`;});
     h+='</div></section>';
   });
   $('#app').innerHTML=h;
   document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>startEx(b.dataset.ex));
+  if($('#lkBtn'))$('#lkBtn').onclick=()=>showKarten(0);
+  if($('#ckBtn'))$('#ckBtn').onclick=startCheck;
   window.scrollTo(0,0);
 }
 
-function startEx(id){
-  CUR={id,n:0,first:0,wrong:0,t0:Date.now(),lastKey:null};
+function startEx(id,focus){
+  CK=null;
+  CUR={id,n:0,first:0,wrong:0,t0:Date.now(),lastKey:null,focus:focus&&focus.length?focus:null};
   S.seen=S.seen||{};
   if(EXPLAIN[id]&&(S.explainAlways||!S.seen[id])){S.seen[id]=1;saveS();showExplain(false);}else nextTask();
 }
@@ -983,7 +1054,7 @@ function nextTask(){
 function render(){
   const t=CUR.task,ex=EX_BY[CUR.id];
   let dots='';for(let i=0;i<ROUND;i++)dots+=`<span class="dot ${i<CUR.n?'on':''}"></span>`;
-  $('#app').innerHTML=`<div class="exhead"><button class="hbtn" id="homeB">🏠 Übersicht</button><div class="dots">${dots}</div><span class="extitle">${ex.ic} ${ex.n}</span>${EXPLAIN[CUR.id]?'<button class="hbtn" id="exB">📖 Erklärung</button>':''}</div>
+  $('#app').innerHTML=`<div class="exhead"><button class="hbtn" id="homeB">🏠 Übersicht</button><div class="dots">${dots}</div><span class="extitle">${ex.ic} ${ex.n}${CUR.focus?' · 🔸 nur das, was wir noch üben':''}</span>${EXPLAIN[CUR.id]?'<button class="hbtn" id="exB">📖 Erklärung</button>':''}</div>
    <div class="qbar"><div class="q">${t.q}</div><button class="spk" id="spQ">🔊</button></div>
    <div id="task"><div class="vis">${t.html}</div><div id="hint"></div></div>`;
   $('#homeB').onclick=()=>showHome();
@@ -1039,14 +1110,104 @@ function finishRound(){
     if(all){S.blStage=(S.blStage||1)+1;stageMsg='🎉 Super! Jetzt kommen neue Bundesländer dazu.';}
   }
   saveS();
-  const done=CUR.id;
+  const done=CUR.id,foc=CUR.focus;
   startReward(()=>{
     $('#app').innerHTML=`<div class="done"><div class="big">🏆</div><h2>Toll gemacht!</h2>${stageMsg?`<div class="msg">${stageMsg}</div>`:''}
       <button class="bigbtn" id="again">🔁 Noch eine Runde</button><button class="bigbtn alt" id="home2">🏠 Übersicht</button></div>`;
-    $('#again').onclick=()=>startEx(done);$('#home2').onclick=()=>showHome();
+    $('#again').onclick=()=>startEx(done,foc);$('#home2').onclick=()=>showHome();
   });
 }
 
+
+/* =========================================================
+   Lernkarten
+   ========================================================= */
+const LK_ORDER=['SH','HH','MV','HB','NI','BE','BB','ST','NW','HE','TH','SN','RP','SL','BW','BY'];
+function showKarten(i){
+  if(CUR&&LL)LL.abbruch();CUR=null;CK=null;
+  i=(i+LK_ORDER.length)%LK_ORDER.length;const s=ST_BY[LK_ORDER[i]];
+  $('#app').innerHTML=`<div class="exhead"><button class="hbtn" id="homeB">🏠 Übersicht</button><span class="extitle">📇 Lernkarte ${i+1} von 16</span></div>
+   <div class="lk">${deSVG({hl:s.id,ring:s.small?s.id:null,extra:capDot(s),maxw:520})}
+   <div class="lkcard"><div class="st">${s.name}</div><div class="cap" id="lkCap" style="visibility:hidden">🏛️ ${s.cap}</div></div>
+   <div><button class="bigbtn alt" id="lkShow">👀 Hauptstadt zeigen</button><button class="spk" id="lkSp">🔊</button></div>
+   <div><button class="bigbtn alt" id="lkPrev">⬅ Zurück</button><button class="bigbtn" id="lkNext">Weiter ➡</button></div></div>`;
+  $('#homeB').onclick=()=>showHome();
+  $('#lkShow').onclick=()=>{$('#lkCap').style.visibility='visible';};
+  $('#lkSp').onclick=()=>{$('#lkCap').style.visibility='visible';speak(`${s.name}. Die Hauptstadt ist ${s.cap}.`);};
+  $('#lkPrev').onclick=()=>showKarten(i-1);$('#lkNext').onclick=()=>showKarten(i+1);
+  window.scrollTo(0,0);
+}
+
+/* =========================================================
+   Probe-Test (mit „Weiß ich noch nicht“)
+   ========================================================= */
+let CK=null;
+function startCheck(){
+  if(CUR&&LL)LL.abbruch();CUR=null;
+  const st=shuffle(ALL16);const list=[];
+  st.forEach((id,i)=>list.push(i%2?{f:()=>qLand(id,Math.random()<0.4)}:{f:()=>qCap(id,Math.random()<0.4)}));
+  shuffle(Object.keys(NBC)).slice(0,5).forEach((k,i)=>list.push({f:()=>qNb(k,['tap','name','ja','tap','name'][i])}));
+  CK={list:shuffle(list),i:0,res:[],t0:Date.now()};
+  $('#app').innerHTML=`<div class="done"><div class="big">📝</div><h2>Probe-Test</h2>
+   <div class="qbar" style="text-align:left"><div class="q" style="font-size:24px">Du bekommst ${CK.list.length} Fragen: alle 16 Bundesländer mit Hauptstadt und ein paar Nachbarländer. Wenn du etwas noch nicht weißt, tippe auf <b>🤔 Weiß ich noch nicht</b>. Das ist nicht schlimm. Dann üben wir genau das.</div><button class="spk" id="spI">🔊</button></div>
+   <button class="bigbtn" id="goCk">▶️ Los geht's</button><button class="bigbtn alt" id="bkCk">🏠 Übersicht</button></div>`;
+  $('#spI').onclick=()=>speak(`Du bekommst ${CK.list.length} Fragen: alle 16 Bundesländer mit Hauptstadt und ein paar Nachbarländer. Wenn du etwas noch nicht weißt, tippe auf: Weiß ich noch nicht. Das ist nicht schlimm. Dann üben wir genau das.`);
+  $('#goCk').onclick=ckNext;$('#bkCk').onclick=()=>showHome();
+}
+function ckNext(){
+  if(CK.i>=CK.list.length)return ckDone();
+  const t=CK.list[CK.i].f();CK.task=t;CK.lock=false;
+  if(LL)LL.start('Probe-Test',plain(t.q)+' – Lösung: '+ansLabel(t.correct));
+  let dots='';for(let i=0;i<CK.list.length;i++)dots+=`<span class="dot ${i<CK.i?'on':''}"></span>`;
+  $('#app').innerHTML=`<div class="exhead"><button class="hbtn" id="homeB">🏠 Übersicht</button><div class="dots">${dots}</div><span class="extitle">📝 Probe-Test</span></div>
+   <div class="qbar"><div class="q">${t.q}</div><button class="spk" id="spQ">🔊</button></div>
+   <div id="task"><div class="vis">${t.html}</div></div><div style="text-align:center"><button class="unk" id="unkB">🤔 Weiß ich noch nicht</button></div><div id="ckMsg"></div>`;
+  $('#homeB').onclick=()=>showHome();
+  $('#spQ').onclick=()=>speak(t.q);
+  $('#task').addEventListener('click',ev=>{
+    const el=ev.target.closest('[data-ans]');if(!el||CK.lock)return;CK.lock=true;
+    const id=el.getAttribute('data-ans'),ok=id===t.correct;
+    if(ok){sndRight();el.classList.add('right');if(LL)LL.fertig(true);}
+    else{tone(330,0.15,'sine',0.1);if(LL){LL.fehler(ansLabel(id),'');LL.fertig(false);}}
+    CK.res.push({item:t.item,key:t.key,ok,unk:false});
+    $('#ckMsg').innerHTML=`<div class="msg" style="background:#eef3fb;border-color:#9fb6d8">${ok?'✅ Richtig!':'👍 Gespeichert.'}</div>`;
+    CK.i++;setTimeout(ckNext,ok?900:1100);
+  });
+  $('#unkB').onclick=()=>{
+    if(CK.lock)return;CK.lock=true;
+    if(LL){LL.fehler('Weiß ich noch nicht','');LL.fertig(false);}
+    CK.res.push({item:t.item,key:t.key,ok:false,unk:true});
+    $('#ckMsg').innerHTML=`<div class="msg" style="background:#f3efff;border-color:#a78bfa">💜 Nicht schlimm! Danke, dass du ehrlich bist. Das üben wir.</div>`;
+    CK.i++;setTimeout(ckNext,1500);
+  };
+  window.scrollTo(0,0);
+}
+function itemName(it){if(ST_BY[it])return `${ST_BY[it].name} – ${ST_BY[it].cap}`;if(NBC[it])return NBC[it].n;return it;}
+function ckDone(){
+  const ok=CK.res.filter(r=>r.ok).length,n=CK.res.length,unk=CK.res.filter(r=>r.unk).length;
+  const good=CK.res.filter(r=>r.ok).map(r=>r.item),bad=CK.res.filter(r=>!r.ok).map(r=>r.item);
+  const badSt=bad.filter(x=>ST_BY[x]),badNb=bad.filter(x=>NBC[x]);
+  S.checks=S.checks||[];S.checks.push({d:new Date().toISOString(),ok,n,unk,bad,sec:Math.round((Date.now()-CK.t0)/1000)});
+  if(S.checks.length>60)S.checks=S.checks.slice(-60);
+  // unsichere Länder in den Übungen öfter
+  bad.forEach(x=>{['tcap|c','tcap|l','tkarte|t','tkarte|n','tnb|nt','tnb|nn'].forEach(p=>{const k=p+x;const st=S.items[k]||(S.items[k]={s:0,w:0,r:0});st.s=0;});});
+  saveS();
+  const lob=ok>=n*0.8?'Super! Du weißt schon ganz viel! 🌟':ok>=n*0.5?'Gut gemacht! Du hast schon viel gelernt. 💪':'Gut, dass du es versucht hast! Jetzt wissen wir, was wir üben. 💪';
+  const html=`<div class="done"><div class="big">📝</div><h2>${lob}</h2><div class="msg">Du hast <b>${ok} von ${n}</b> Fragen gewusst.${unk?` Bei ${unk===1?'einer Frage':unk+' Fragen'} hast du ehrlich gesagt: „Weiß ich noch nicht.“`:''}</div>
+   <div class="ckres"><div class="col ok"><h3>💪 Das weißt du schon</h3>${good.map(x=>`<div class="li">✅ ${itemName(x)}</div>`).join('')||'<div class="li">Das kommt bald!</div>'}</div>
+   <div class="col uebe"><h3>🔧 Das üben wir noch</h3>${bad.map(x=>`<div class="li">🔸 ${itemName(x)}</div>`).join('')||'<div class="li">Nichts! Alles gewusst! 🎉</div>'}
+   ${badSt.length?`<button class="bigbtn" style="font-size:21px;width:100%" id="trCap">🏛️ Diese Hauptstädte üben</button><button class="bigbtn alt" style="font-size:21px;width:100%" id="trMap">🗺️ Diese Länder auf der Karte üben</button>`:''}
+   ${badNb.length?`<button class="bigbtn alt" style="font-size:21px;width:100%" id="trNb">🧭 Diese Nachbarländer üben</button>`:''}</div></div>
+   <button class="bigbtn alt" id="home2">🏠 Übersicht</button></div>`;
+  CK=null;
+  startReward(()=>{
+    $('#app').innerHTML=html;
+    if($('#trCap'))$('#trCap').onclick=()=>startEx('tcap',badSt);
+    if($('#trMap'))$('#trMap').onclick=()=>startEx('tkarte',badSt);
+    if($('#trNb'))$('#trNb').onclick=()=>startEx('tnb',badNb);
+    $('#home2').onclick=()=>showHome();
+  });
+}
 /* =========================================================
    Belohnung: Gummi-Schleuder (3 Durchgänge)
    ========================================================= */
@@ -1134,6 +1295,8 @@ function adminPanel(){
       const pct=st.tasks?Math.round(100*st.first/st.tasks):0;
       const weak=Object.entries(S.items).filter(([k,v])=>k.startsWith(e.id+'|')&&v.w>0&&v.s<2).sort((a,b)=>b[1].w-a[1].w).slice(0,5).map(([k])=>prettyKey(e.id,k.split('|')[1]));
       h+=`<tr><td>${e.ic} ${e.n}</td><td>${st.rounds}</td><td>${pct} %</td><td>${fmtD(st.last)}</td><td>${weak.join(', ')||'–'}</td></tr>`;});
+    h+=`</table><h3>📝 Probe-Tests</h3><table><tr><th>Datum</th><th>Gewusst</th><th>„Weiß ich nicht“</th><th>Noch üben</th></tr>`;
+    (S.checks||[]).slice(-10).reverse().forEach(c=>{h+=`<tr><td>${fmtD(c.d)}</td><td>${c.ok} von ${c.n}</td><td>${c.unk}</td><td>${(c.bad||[]).map(itemName).join(', ')||'–'}</td></tr>`;});
     h+=`</table><h3>Letzte Runden</h3><table><tr><th>Datum</th><th>Übung</th><th>1. Versuch richtig</th><th>Fehler</th><th>Zeit</th></tr>`;
     S.log.slice(-12).reverse().forEach(l=>{h+=`<tr><td>${fmtD(l.d)}</td><td>${EX_BY[l.ex]?EX_BY[l.ex].n:l.ex}</td><td>${l.ok} von 10</td><td>${l.err}</td><td>${Math.floor(l.sec/60)} min ${l.sec%60} s</td></tr>`;});
     h+=`</table><p><button class="bigbtn alt" id="rst">🗑️ Fortschritt löschen</button> <button class="bigbtn" id="cls">Fertig</button></p></div>`;
@@ -1145,12 +1308,13 @@ function adminPanel(){
     m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{S.blStage=+b.dataset.st;saveS();build();});
     m.querySelectorAll('[data-on]').forEach(c=>c.onchange=()=>{if(c.checked)delete S.off[c.dataset.on];else S.off[c.dataset.on]=true;saveS();});
     let armed=false;m.querySelector('#rst').onclick=e=>{if(!armed){armed=true;e.target.textContent='⚠️ Wirklich löschen? Nochmal tippen';return;}
-      S={ex:{},items:{},off:S.off,blStage:1,wait:S.wait,log:[]};saveS();build();};
-    m.querySelector('#cls').onclick=()=>{m.remove();if(!CUR)showHome();};
+      S={ex:{},items:{},off:S.off,blStage:1,wait:S.wait,log:[],checks:[]};saveS();build();};
+    m.querySelector('#cls').onclick=()=>{m.remove();if(!CUR&&!CK)showHome();};
   };
   build();document.body.appendChild(m);
 }
 function prettyKey(ex,k){
+  const m2=k.match(/^n[tndj]([A-Z]{2})$/);if(m2&&NBC[m2[1]])return NBC[m2[1]].n;
   if(ST_BY[k])return ST_BY[k].name;
   if(/^[a-z]?[A-Z]{2,3}$/.test(k)){const id=k.replace(/^[a-z]/,'');if(ST_BY[id])return ST_BY[id].name;if(KR_BY[id])return KR_BY[id].n;if(NBC[id])return NBC[id].n;if(SL_NB[id])return SL_NB[id].n;}
   if(SYM[k])return SYM[k].n;
