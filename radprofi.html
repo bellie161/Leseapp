@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Rad-Profi</title>
+<style>
+:root{--bg:#f4f7fb;--ink:#1d2433;--blue:#2b6fd6;--green:#2e9d4f;--red:#d63b3b;--orange:#f08a24;--card:#fff;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Arial,Helvetica,sans-serif;font-size:22px}
+button{font-family:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-bottom:3px solid #dfe6f0;position:sticky;top:0;z-index:5}
+header h1{font-size:28px;margin:0;flex:1;text-align:center}
+.hbtn{background:#eef3fb;border:2px solid #c9d6ea;border-radius:14px;padding:8px 14px;font-size:18px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.testbar{background:#ffe08a;text-align:center;font-weight:bold;padding:6px;font-size:18px}
+main{max-width:1100px;margin:0 auto;padding:14px 14px 70px}
+h2{font-size:26px;margin:18px 4px 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tile{background:var(--card);border:3px solid #d6e0ee;border-radius:20px;padding:14px;text-align:left;display:flex;gap:12px;align-items:center;font-size:22px;color:var(--ink);min-height:96px}
+.tile .ic{font-size:44px;line-height:1}
+.tile b{display:block;font-size:22px}
+.tile small{display:block;font-size:17px;color:#55617a;margin-top:4px}
+.sec-check .tile{border-color:#7cc893;background:#effaf2}
+.sec-extra .tile{border-color:#f3cf55;background:#fffbea}
+.exhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:22px;height:22px;border-radius:50%;background:#dfe6f0;border:2px solid #c3cfe0}
+.dot.on{background:var(--green);border-color:#1f7a3a}
+.extitle{font-size:20px;color:#55617a;font-weight:bold}
+.qbar{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid #cfe0f7;border-radius:18px;padding:12px 16px;margin-bottom:12px}
+.q{font-size:28px;font-weight:bold;flex:1;line-height:1.3}
+.spk{font-size:30px;background:#eef3fb;border:2px solid #c9d6ea;border-radius:14px;padding:6px 12px;flex:none}
+.vis{display:flex;justify-content:center;align-items:center;flex-direction:column;gap:12px}
+.vis svg{max-width:100%;height:auto;touch-action:manipulation}
+.pic{background:#fff;border:3px solid #d6e0ee;border-radius:20px;padding:10px;display:flex;justify-content:center}
+.choices{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:14px 0}
+.ch{min-width:200px;max-width:440px;min-height:72px;font-size:25px;font-weight:bold;padding:10px 20px;border-radius:18px;border:3px solid #9fb6d8;background:#fff;color:var(--ink);line-height:1.25}
+.ch.pc{min-width:0;padding:8px;background:#fff}
+.ch.right,[data-ans].right{background:#c9f0d3!important;border-color:var(--green)!important}
+.ch.wrong{background:#ffd5d5!important;border-color:var(--red)!important}
+svg [data-ans]{cursor:pointer}
+svg .hit{fill:#fff;fill-opacity:0.01;stroke:none}
+svg .hit.right{fill:#7ddc95!important;fill-opacity:.55!important}
+svg .hit.wrong{fill:#ff8a8a!important;fill-opacity:.55!important}
+svg .hit.show-me{stroke:#ffcc00!important;stroke-width:6!important;fill:#ffe28a!important;fill-opacity:.45!important}
+.show-me{animation:pulse 1s infinite}
+.ch.show-me{border-color:#ffb300!important;box-shadow:0 0 0 6px #ffe28a}
+@keyframes pulse{50%{opacity:.45}}
+.hint{background:#fff7d6;border:3px solid #f3cf55;border-radius:18px;padding:12px 16px;font-size:24px;display:flex;gap:12px;align-items:center;margin-top:8px}
+.hint .ht{flex:1;line-height:1.35}
+.wait{font-weight:bold;color:#a55c00;white-space:nowrap}
+.locked [data-ans]{pointer-events:none}
+.locked .choices,.locked .cards{opacity:.55}
+.slots{display:flex;flex-direction:column;gap:8px;width:100%;max-width:760px}
+.slot{display:flex;align-items:center;gap:12px;background:#fff;border:3px dashed #c3cfe0;border-radius:16px;min-height:58px;padding:6px 12px;font-size:23px}
+.slot .nr{flex:none;width:40px;height:40px;border-radius:50%;background:#dfe6f0;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.slot.full{border-style:solid;border-color:#7cc893;background:#effaf2}
+.slot.full .nr{background:var(--green);color:#fff}
+.slot.next{border-color:#2b6fd6;display:flex!important}
+.slot.hide{display:none}
+.cards{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:10px}
+.card{min-width:210px;max-width:340px;min-height:70px;font-size:22px;font-weight:bold;padding:10px 14px;border-radius:16px;border:3px solid #9fb6d8;background:#fff;color:var(--ink);display:flex;gap:10px;align-items:center;text-align:left;line-height:1.2}
+.card .e,.slot .e{font-size:34px;flex:none}
+.card.gone{visibility:hidden}
+.done{text-align:center}
+.done .big{font-size:80px}
+.bigbtn{font-size:26px;font-weight:bold;padding:16px 28px;border-radius:18px;border:3px solid #1f7a3a;background:#d9f5e1;margin:10px;color:var(--ink)}
+.bigbtn.alt{border-color:#9fb6d8;background:#fff}
+.vidbtn{font-size:22px;font-weight:bold;padding:12px 18px;border-radius:16px;border:3px solid #c62828;background:#fff1f0;color:#7f1d1d;margin:4px;display:inline-flex;gap:10px;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:200}
+.modal .box{background:#fff;border-radius:18px;padding:20px;max-width:900px;width:94%;max-height:92vh;overflow:auto;font-size:19px}
+.vbox{background:#111;border-radius:16px;padding:10px;max-width:980px;width:96%}
+.vbox .vf{position:relative;width:100%;padding-top:56.25%}
+.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px}
+.vbox .vt{display:flex;gap:10px;align-items:center;color:#fff;margin-bottom:8px;font-size:20px}
+.vbox .vt b{flex:1}
+.vbox a{color:#ffd;font-size:16px}
+.modal input[type=number]{font-size:26px;width:120px;padding:6px}
+.adm h3{margin:14px 0 6px;font-size:21px}
+.adm label{display:flex;gap:8px;align-items:center;padding:4px 0}
+.adm input[type=checkbox]{width:24px;height:24px;flex:none}
+.adm table{border-collapse:collapse;width:100%;font-size:16px}
+.adm td,.adm th{border:1px solid #ccd;padding:4px 6px;text-align:left;vertical-align:top}
+.adm .seg button{font-size:17px;padding:6px 12px;border-radius:10px;border:2px solid #9fb6d8;background:#fff;margin-right:6px}
+.adm .seg button.on{background:#2b6fd6;color:#fff;border-color:#2b6fd6}
+.msg{background:#e3f6e8;border:3px solid #7cc893;border-radius:16px;padding:12px;font-size:24px;text-align:center;margin:10px 0}
+.xbox{display:flex;flex-direction:column;gap:12px;align-items:center;max-width:900px;margin:0 auto}
+.xp{font-size:24px;line-height:1.4;margin:4px 0;max-width:820px;width:100%}
+.xrow{display:flex;gap:16px;align-items:center;background:#fff;border:2px solid #d6e0ee;border-radius:16px;padding:10px 14px;width:100%;max-width:820px}
+.xl{flex:none;min-width:100px;text-align:center}.xt{font-size:22px;line-height:1.35}
+.merk{background:#fff6d6;border-left:6px solid #f2a900;border-radius:12px;padding:10px 14px;font-size:24px;line-height:1.4;width:100%;max-width:820px}
+.vids{width:100%;max-width:820px;background:#fff8f7;border:2px solid #f3c2bd;border-radius:16px;padding:10px 14px}
+.vids p{margin:0 0 6px;font-size:19px;color:#7f1d1d}
+.unk{font-size:23px;font-weight:bold;padding:10px 20px;border-radius:18px;border:3px solid #a78bfa;background:#f3efff;color:#4c1d95;margin-top:6px}
+canvas{width:100%;max-width:900px;height:auto;border-radius:18px;border:3px solid #cbd9ec;touch-action:none;background:#bfe3ff;display:block;margin:0 auto}
+.rwinfo{text-align:center;font-size:24px;font-weight:bold;margin:8px}
+.ckres{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;text-align:left;margin:10px 0}
+.ckres .col{background:#fff;border:3px solid #d6e0ee;border-radius:18px;padding:12px 16px}
+.ckres .col.ok{border-color:#7cc893;background:#effaf2}
+.ckres .col.uebe{border-color:#f3cf55;background:#fffbea}
+.ckres h3{margin:0 0 8px;font-size:24px}
+.ckres button{display:block;width:100%;text-align:left;font-size:21px;padding:8px 12px;margin:6px 0;border-radius:12px;border:2px solid #e0c46a;background:#fff}
+.ckres .li{font-size:21px;margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <a class="hbtn" href="https://bellie161.github.io/Leseapp/" target="_top">⬅ Meine Lern-Apps</a>
+  <h1>🚲 Rad-Profi</h1>
+  <button class="hbtn" id="admBtn" title="Für Erwachsene">⚙️</button>
+</header>
+<div id="testbar" class="testbar" hidden>🧪 TESTMODUS – nichts wird gespeichert</div>
+<main id="app"></main>
+
+<script src="https://bellie161.github.io/Leseapp/lernlog.js"></script>
+<script>
+"use strict";
+const LL=window.LernLog||null;if(LL)LL.init('Rad-Profi');
+/* =========================================================
+   Speicher
+   ========================================================= */
+const KEY='radprofi_v1';
+let S;
+function loadS(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  S=Object.assign({ex:{},items:{},off:{umwelt:true},wait:4,log:[],checks:[],seen:{},vids:{}},d||{});
+}
+let TEST=false;try{TEST=!!(LL&&LL.testmodus());}catch(e){}
+function saveS(){ if(TEST) return; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+loadS();
+document.getElementById('testbar').hidden=!TEST;
+
+/* =========================================================
+   Hilfen
+   ========================================================= */
+const $=s=>document.querySelector(s);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function plain(t){return String(t).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();}
+function btns(labels){return '<div class="choices">'+labels.map(l=>`<button class="ch" data-ans="${esc(l)}">${l}</button>`).join('')+'</div>';}
+function picBtns(list){return '<div class="choices">'+list.map(o=>`<button class="ch pc" data-ans="${esc(o.id)}">${o.html}</button>`).join('')+'</div>';}
+function box(svg){return `<div class="pic">${svg}</div>`;}
+/* gewichtete Auswahl: unsichere Dinge kommen öfter */
+function pick(ex,items,keyFn){
+  const last=CUR&&CUR.lastKey;
+  let cand=items.filter(it=>keyFn(it)!==last); if(!cand.length) cand=items;
+  const w=cand.map(it=>{const st=S.items[ex+'|'+keyFn(it)]; if(!st) return 3; return st.s>=3?1:(st.s>=1?2:4);});
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<cand.length;i++){r-=w[i]; if(r<=0) return cand[i];}
+  return cand[cand.length-1];
+}
+
+/* =========================================================
+   Vorlesen (nur auf Tippen)
+   ========================================================= */
+let deVoice=null;
+function findVoice(){try{const v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));deVoice=v.find(x=>/Anna|Petra|Helena|Google/i.test(x.name))||v[0]||null;}catch(e){}}
+try{speechSynthesis.onvoiceschanged=findVoice;findVoice();}catch(e){}
+const NUMW={'1':'eins','2':'zwei','3':'drei','4':'vier','5':'fünf','6':'sechs','7':'sieben','8':'acht','9':'neun','10':'zehn'};
+function cleanSpeech(t){
+  return String(t)
+    .replace(/<[^>]+>/g,' ')
+    .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{2190}-\u{21FF}]/gu,' ')
+    .replace(/\b112\b/g,'eins, eins, zwei')
+    .replace(/\b110\b/g,'eins, eins, null')
+    .replace(/(\d+)\s?km\/h/g,'$1 Kilometer pro Stunde')
+    .replace(/(\d+)\s?cm\b/g,'$1 Zentimeter')
+    .replace(/(\d+)\s?m\b/g,'$1 Meter')
+    .replace(/\bz\.\s?B\./g,'zum Beispiel')
+    .replace(/\bLkw\b/g,'Lastwagen').replace(/\bPkw\b/g,'Auto')
+    .replace(/\b5 W\b/g,'fünf W')
+    .replace(/(\d+)\.(\s|$)/g,'$1$2')
+    .replace(/\b(10|[1-9])\b/g,m=>NUMW[m])
+    .replace(/\bLies\b/g,'Liehs').replace(/\blies\b/g,'liehs')
+    .replace(/[()„“"▲]/g,' ')
+    .replace(/–/g,', ')
+    .replace(/\s+/g,' ').trim();
+}
+function speak(t){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(cleanSpeech(t));u.lang='de-DE';if(deVoice)u.voice=deVoice;u.rate=0.9;speechSynthesis.speak(u);}catch(e){}
+}
+
+/* =========================================================
+   Töne
+   ========================================================= */
+let AC=null;
+function tone(f,d,type='sine',vol=0.15,delay=0){
+  try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;
+  o.connect(g);g.connect(AC.destination);const t=AC.currentTime+delay;o.start(t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.stop(t+d+0.05);}catch(e){}
+}
+const sndRight=()=>{tone(660,0.15);tone(880,0.25,'sine',0.15,0.12);};
+const sndWrong=()=>tone(180,0.35,'square',0.08);
+const sndPop=()=>tone(520+Math.random()*200,0.12,'triangle',0.15);
+const sndBell=()=>{tone(1320,0.5,'sine',0.12);tone(1320,0.5,'sine',0.1,0.18);};
+
+/* =========================================================
+   Filme der Polizei (YouTube)
+   ========================================================= */
+const VIDS={
+ fahrrad:{id:'zOdWUKDUO5k',t:'Das verkehrssichere Fahrrad und der Fahrradhelm',von:'Verkehrspolizei Dortmund'},
+ start:{id:'SooCAChfBLw',t:'Vor dem Start: Helm und Fahrrad',von:'Polizei / Gib Acht im Verkehr'},
+ aufsteigen:{id:'eBgn46G-EK4',t:'Aufsteigen, losfahren, anhalten, absteigen',von:'Verkehrspolizei Dortmund'},
+ grundlagen:{id:'XULRh8bJsTQ',t:'Anfahren vom Fahrbahnrand',von:'Polizei / Gib Acht im Verkehr'},
+ hindernis:{id:'H3vFtiiLm2k',t:'Vorbeifahren an einem Hindernis',von:'Verkehrspolizei Dortmund'},
+ hindernis2:{id:'r0btQNjeyj8',t:'Isi erklärt das Vorbeifahren an einem Hindernis',von:'Polizei Märkischer Kreis'},
+ rechts:{id:'bOY87S6Jqb8',t:'Rechtsabbiegen',von:'Verkehrspolizei Dortmund'},
+ rechts2:{id:'4bObiwqsB4A',t:'Olli erklärt das Rechtsabbiegen',von:'Polizei Märkischer Kreis'},
+ links:{id:'JHGjMWPwWTo',t:'Linksabbiegen an Kreuzungen',von:'Verkehrspolizei Dortmund'},
+ links2:{id:'5TE18AtaD_k',t:'Julia erklärt das Linksabbiegen',von:'Polizei Märkischer Kreis'},
+ abbiegen:{id:'G0fI_Hny4_w',t:'Abbiegen nach links und rechts',von:'Polizei / Gib Acht im Verkehr'},
+ rvl:{id:'b0gzUPy-YUg',t:'Paul und Paula erklären Rechts vor links',von:'Erklärvideo Grundschule'},
+ zeichen:{id:'9nMJuqekNb8',t:'Die Vorfahrtszeichen',von:'Verkehrspolizei Dortmund'},
+ ampel:{id:'B5__PBjDonM',t:'Ampeln und Polizisten regeln den Verkehr',von:'Polizei / Gib Acht im Verkehr'},
+ kreisel:{id:'oZGlcYEiJBA',t:'Kreisverkehr und Spielstraße',von:'Polizei / Gib Acht im Verkehr'},
+ winkel:{id:'8-jhWhLOwUE',t:'Der tote Winkel',von:'Verkehrspolizei und Feuerwehr Dortmund'}
+};
+function vidBtns(keys){
+  return `<div class="vids"><p>🎬 Schau dir den Film an. Polizisten zeigen dir, wie es geht.</p>${keys.map(k=>`<button class="vidbtn" data-vid="${k}">▶️ ${VIDS[k].t}</button>`).join('')}</div>`;
+}
+function openVideo(k){
+  const v=VIDS[k];if(!v)return;
+  try{speechSynthesis.cancel();}catch(e){}
+  S.vids[k]=(S.vids[k]||0)+1;saveS();
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="vbox"><div class="vt"><b>🎬 ${esc(v.t)}</b><button class="bigbtn alt" style="margin:0;font-size:20px;padding:8px 16px" id="vx">✖ Schließen</button></div>
+   <div class="vf"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+   <div style="color:#ccc;font-size:15px;margin-top:6px">Film: ${esc(v.von)} · Läuft der Film nicht? <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Auf YouTube öffnen</a></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#vx').onclick=()=>m.remove();
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vid]');if(b){e.preventDefault();openVideo(b.dataset.vid);}});
+
+/* =========================================================
+   Zeichnungen: Verkehrszeichen
+   ========================================================= */
+function pBike(cx,cy,s,c){ // Fahrrad-Piktogramm
+  const r=8*s,w=2.6*s,L=[cx-12*s,cy+5*s],R=[cx+12*s,cy+5*s],K=[cx-1*s,cy+5*s],T=[cx+6*s,cy-6*s],Sd=[cx-5*s,cy-6*s];
+  return `<g fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">
+   <circle cx="${L[0]}" cy="${L[1]}" r="${r}"/><circle cx="${R[0]}" cy="${R[1]}" r="${r}"/>
+   <path d="M${L[0]} ${L[1]}L${K[0]} ${K[1]}L${T[0]} ${T[1]}L${Sd[0]} ${Sd[1]}Z M${K[0]} ${K[1]}L${Sd[0]-1*s} ${Sd[1]-3*s} M${T[0]} ${T[1]}L${R[0]} ${R[1]} M${T[0]-1*s} ${T[1]-3*s}L${T[0]+3*s} ${T[1]-4*s}"/>
+   <path d="M${Sd[0]-4*s} ${Sd[1]-3.5*s}h${6*s}" stroke-width="${w*1.2}"/></g>`;
+}
+function pPerson(x,y,s,c,kid){ // Fußgänger (Erwachsene/Kind)
+  s=kid?s*0.68:s;
+  return `<g fill="${c}"><circle cx="${x}" cy="${y-17*s}" r="${4.2*s}"/><path d="M${x-4*s} ${y-12*s}h${8*s}l${3*s} ${12*s}h${-3*s}l${-1*s} ${10*s}h${-2.4*s}l${-0.6*s} ${-8*s}l${-0.6*s} ${8*s}h${-2.4*s}l${-1*s} ${-10*s}h${-3*s}z"/></g>`;
+}
+function pPeds(cx,cy,s,c){return pPerson(cx-5*s,cy+8*s,s,c)+pPerson(cx+7*s,cy+8*s,s,c,true)+`<path d="M${cx-1*s} ${cy-2*s}L${cx+4*s} ${cy+1*s}" stroke="${c}" stroke-width="${1.6*s}"/>`;}
+const BLUE='#1f5fbf',RED='#d22',SIGNW=110;
+function blueRound(inner){return `<circle cx="50" cy="50" r="47" fill="#fff"/><circle cx="50" cy="50" r="45" fill="${BLUE}"/>${inner}`;}
+function redRing(inner){return `<circle cx="50" cy="50" r="47" fill="#fff"/><circle cx="50" cy="50" r="40" fill="#fff" stroke="${RED}" stroke-width="10"/>${inner||''}`;}
+function warnTri(inner){return `<path d="M50 6L95 86H5Z" fill="#fff" stroke="${RED}" stroke-width="9" stroke-linejoin="round"/>${inner||''}`;}
+function arrow(x,y,len,dir,col,w){ // dir: 'up' | 'down'
+  const hw=w*1.9,hl=w*1.8,s=dir==='up'?-1:1,tip=y+s*len/2,base=y-s*len/2,neck=tip-s*hl;
+  return `<path d="M${x-w/2} ${base}V${neck}H${x-hw/2}L${x} ${tip}L${x+hw/2} ${neck}H${x+w/2}V${base}Z" fill="${col}"/>`;
+}
+function plate(kind){ // Zusatzzeichen unten (y 104..146)
+  let in_='';
+  if(kind==='frei')in_=pBike(50,118,0.9,'#111')+`<text x="50" y="142" text-anchor="middle" font-size="13" font-weight="bold" fill="#111">frei</text>`;
+  if(kind==='beide')in_=pBike(40,124,0.9,'#111')+`<path d="M70 110v26M64 116l6-6 6 6M82 136v-26M76 130l6 6 6-6" stroke="#111" stroke-width="2.6" fill="none"/>`;
+  return `<rect x="16" y="102" width="68" height="44" rx="3" fill="#fff" stroke="#111" stroke-width="2.5"/>${in_}`;
+}
+const SIGNS={
+ radweg:{n:'Radweg',art:'muss',h:'Ein blaues rundes Schild mit Fahrrad heißt: Hier ist ein Radweg. Hier muss ich fahren.',d:()=>blueRound(pBike(50,52,1.75,'#fff'))},
+ getrennt:{n:'Getrennter Rad- und Gehweg',art:'muss',h:'Das Schild ist in der Mitte geteilt. Auf der Fahrrad-Seite muss ich fahren. Die andere Seite ist für Fußgänger.',d:()=>blueRound(`<path d="M50 5V95" stroke="#fff" stroke-width="4"/>`+pBike(29,52,0.9,'#fff')+pPeds(70,47,0.95,'#fff'))},
+ gemeinsam:{n:'Gemeinsamer Geh- und Radweg',art:'muss',h:'Oben Fußgänger, unten Fahrrad, mit einem Strich dazwischen: Hier fahren Fahrräder und Fußgänger auf demselben Weg. Ich muss hier fahren und Rücksicht nehmen.',d:()=>blueRound(`<path d="M5 50H95" stroke="#fff" stroke-width="4"/>`+pPeds(48,22,0.95,'#fff')+pBike(50,70,1,'#fff'))},
+ fahrradstr:{n:'Fahrradstraße',art:'darf',h:'Eine Fahrradstraße ist eine Straße für Radfahrer. Hier darf ich fahren, auch nebeneinander.',d:()=>`<rect x="4" y="4" width="92" height="96" rx="6" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="50" cy="42" r="32" fill="${BLUE}"/>`+pBike(50,44,1.2,'#fff')+`<text x="50" y="90" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">Fahrradstraße</text>`},
+ gehwegfrei:{n:'Gehweg – Radfahrer frei',art:'darf',plate:'frei',h:'Das ist ein Gehweg. Das kleine Schild darunter sagt: Radfahrer frei. Hier darf ich fahren, aber nur langsam. Fußgänger haben Vorrang.',d:()=>blueRound(pPeds(48,45,1.5,'#fff'))},
+ spielstr:{n:'Verkehrsberuhigter Bereich (Spielstraße)',art:'darf',h:'In der Spielstraße dürfen alle fahren, aber nur ganz langsam, im Schritt-Tempo. Kinder dürfen hier spielen.',d:()=>`<rect x="2" y="14" width="96" height="72" rx="6" fill="${BLUE}" stroke="#fff" stroke-width="3"/><path d="M60 60l12-12 12 12v20H60z" fill="#fff"/>`+pPerson(18,78,1.05,'#fff')+pPerson(36,78,1.05,'#fff',true)+`<circle cx="46" cy="76" r="3.5" fill="#fff"/><rect x="34" y="28" width="26" height="12" rx="4" fill="#fff"/><circle cx="39" cy="41" r="3" fill="#fff"/><circle cx="55" cy="41" r="3" fill="#fff"/>`},
+ gehweg:{n:'Gehweg (nur für Fußgänger)',art:'nicht',h:'Das ist ein Gehweg. Er ist nur für Fußgänger. Du bist schon älter als 10 Jahre. Du darfst hier nicht fahren. Du musst schieben.',d:()=>blueRound(pPeds(48,45,1.5,'#fff'))},
+ zone:{n:'Fußgängerzone',art:'nicht',h:'In der Fußgängerzone gehen nur Fußgänger. Radfahren ist hier verboten. Ich muss schieben.',d:()=>`<rect x="6" y="2" width="88" height="96" rx="5" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="50" cy="40" r="32" fill="${BLUE}"/>`+pPeds(48,36,1.15,'#fff')+`<text x="50" y="91" text-anchor="middle" font-size="17" font-weight="bold" fill="#111">ZONE</text>`},
+ verbotRad:{n:'Verbot für Radfahrer',art:'nicht',h:'Ein roter Kreis mit Fahrrad heißt: Fahrräder verboten. Hier darf ich nicht fahren.',d:()=>redRing(pBike(50,52,1.35,'#111'))},
+ verbotAlle:{n:'Verbot für alle Fahrzeuge',art:'nicht',h:'Ein roter Kreis, innen leer und weiß: Hier dürfen gar keine Fahrzeuge fahren. Auch kein Fahrrad.',d:()=>redRing()},
+ einfahrt:{n:'Einfahrt verboten',art:'nicht',h:'Rot mit weißem Balken heißt: Einfahrt verboten. Hier darf niemand hineinfahren.',d:()=>`<circle cx="50" cy="50" r="47" fill="#fff"/><circle cx="50" cy="50" r="45" fill="${RED}"/><rect x="16" y="41" width="68" height="18" fill="#fff"/>`},
+ autobahn:{n:'Autobahn',art:'nicht',h:'Das blaue Schild mit der Brücke ist die Autobahn. Dort dürfen Radfahrer nie fahren.',d:()=>`<rect x="3" y="3" width="94" height="94" rx="8" fill="${BLUE}" stroke="#fff" stroke-width="3"/><path d="M20 90L42 34H58L80 90Z" fill="#fff"/><path d="M48 40v10M52 40v10M48 58v12M52 58v12" stroke="${BLUE}" stroke-width="3"/><rect x="12" y="24" width="76" height="12" fill="#fff"/><rect x="22" y="36" width="8" height="12" fill="#fff"/><rect x="70" y="36" width="8" height="12" fill="#fff"/>`},
+ /* Vorfahrt */
+ gewaehren:{n:'Vorfahrt gewähren',v:'warten',h:'Das Dreieck steht auf der Spitze. Es heißt: Vorfahrt gewähren! Ich muss warten und die anderen fahren lassen.',d:()=>`<path d="M5 12H95L50 92Z" fill="#fff" stroke="${RED}" stroke-width="9" stroke-linejoin="round"/>`},
+ stop:{n:'Stopp – Halt! Vorfahrt gewähren',v:'warten',h:'Das Stoppschild heißt: Ich muss ganz anhalten, einen Fuß auf den Boden stellen und die anderen fahren lassen.',d:()=>`<path d="M31 3H69L97 31V69L69 97H31L3 69V31Z" fill="#fff"/><path d="M32 7H68L93 32V68L68 93H32L7 68V32Z" fill="${RED}"/><text x="50" y="60" text-anchor="middle" font-size="27" font-weight="bold" fill="#fff" font-family="Arial">STOP</text>`},
+ vfstr:{n:'Vorfahrtstraße',v:'fahren',h:'Das gelbe Viereck heißt: Ich bin auf der Vorfahrtstraße. Ich habe Vorfahrt. Ich passe trotzdem auf.',d:()=>`<path d="M50 3L97 50L50 97L3 50Z" fill="#fff" stroke="#333" stroke-width="2"/><path d="M50 20L80 50L50 80L20 50Z" fill="#f6c800"/>`},
+ vfende:{n:'Ende der Vorfahrtstraße',v:'aufpassen',h:'Das gelbe Viereck ist schwarz durchgestrichen. Die Vorfahrtstraße ist zu Ende. Jetzt gilt wieder: Aufpassen, wer Vorfahrt hat.',d:()=>`<path d="M50 3L97 50L50 97L3 50Z" fill="#fff" stroke="#333" stroke-width="2"/><path d="M50 20L80 50L50 80L20 50Z" fill="#cfcfcf"/><path d="M33 33L67 67M38 28L72 62M28 38L62 72" stroke="#111" stroke-width="3.5"/>`},
+ vfnaechste:{n:'Vorfahrt an der nächsten Kreuzung',v:'fahren',h:'Im Dreieck ist ein dicker Strich nach oben. Das heißt: An der nächsten Kreuzung habe ich Vorfahrt.',d:()=>warnTri(`<path d="M50 34V80" stroke="#111" stroke-width="9"/><path d="M37 58H63" stroke="#111" stroke-width="3.5"/>`)},
+ rvl:{n:'Kreuzung: Rechts vor links',v:'rechts',h:'Im Dreieck ist ein Kreuz. Das heißt: Achtung, Kreuzung! Hier gilt Rechts vor links.',d:()=>warnTri(`<path d="M36 45L64 78M64 45L36 78" stroke="#111" stroke-width="6"/>`)},
+ kreisel:{n:'Kreisverkehr',v:'warten',h:'Drei weiße Pfeile im Kreis: Das ist der Kreisverkehr. Wer schon im Kreis fährt, hat Vorfahrt.',d:()=>blueRound(`<g fill="none" stroke="#fff" stroke-width="7"><path d="M50 22A28 28 0 0 0 26 64"/><path d="M30 72A28 28 0 0 0 76 62"/><path d="M78 56A28 28 0 0 0 56 22"/></g><path d="M18 58L26 72L34 60Z M70 72L84 64L70 56Z M60 14L50 26L64 28Z" fill="#fff"/>`)},
+ zebra:{n:'Fußgängerüberweg (Zebrastreifen)',v:'fussg',h:'Das ist der Zebrastreifen. Fußgänger dürfen hier über die Straße. Ich halte an und lasse sie gehen.',d:()=>`<rect x="3" y="3" width="94" height="94" rx="6" fill="${BLUE}" stroke="#fff" stroke-width="3"/><path d="M50 12L90 86H10Z" fill="#fff"/><path d="M24 80h52" stroke="#111" stroke-width="5" stroke-dasharray="7 4"/>`+pPerson(50,74,1.3,'#111')},
+ vorrang:{n:'Vorrang vor dem Gegenverkehr',v:'fahren',h:'Blaues Schild: Der große weiße Pfeil bin ich. Ich darf zuerst durch die Engstelle fahren.',d:()=>`<rect x="3" y="3" width="94" height="94" rx="6" fill="${BLUE}" stroke="#fff" stroke-width="3"/>`+arrow(33,52,52,'down',RED,7)+arrow(63,50,64,'up','#fff',12)},
+ gegen:{n:'Dem Gegenverkehr Vorrang gewähren',v:'warten',h:'Runder Rand in Rot: Der rote Pfeil bin ich. Ich muss warten und den Gegenverkehr zuerst fahren lassen.',d:()=>redRing(arrow(38,50,46,'down','#111',7)+arrow(62,50,46,'up',RED,7))},
+ andreas:{n:'Andreaskreuz: Achtung, Zug!',v:'warten',h:'Das rot-weiße Kreuz steht vor Bahngleisen. Der Zug hat immer Vorrang. Ich muss warten.',d:()=>`<g transform="rotate(35 50 50)"><rect x="40" y="0" width="20" height="100" fill="#fff" stroke="${RED}" stroke-width="2"/><path d="M40 20h20M40 40h20M40 60h20M40 80h20" stroke="${RED}" stroke-width="10"/></g><g transform="rotate(-35 50 50)"><rect x="40" y="0" width="20" height="100" fill="#fff" stroke="${RED}" stroke-width="2"/><path d="M40 20h20M40 40h20M40 60h20M40 80h20" stroke="${RED}" stroke-width="10"/></g>`},
+ einbahn:{n:'Einbahnstraße',v:'einbahn',h:'Der weiße Pfeil zeigt: Hier fahren alle nur in diese eine Richtung.',wide:true,d:()=>`<rect x="2" y="30" width="96" height="40" rx="4" fill="${BLUE}" stroke="#fff" stroke-width="2"/><path d="M8 44H72V36L94 50L72 64V56H8Z" fill="#fff"/><text x="38" y="54" text-anchor="middle" font-size="10" font-weight="bold" fill="${BLUE}">Einbahnstraße</text>`}
+};
+function sign(id,w,o){
+  const s=SIGNS[id];w=w||SIGNW;o=o||{};
+  const pl=o.plate||s.plate;
+  const h=pl?w*1.48:w;
+  return `<svg viewBox="0 0 100 ${pl?148:100}" width="${w}" height="${h}" role="img" aria-label="${esc(s.n)}">${s.d()}${pl?`<rect x="48.5" y="97" width="3" height="5" fill="#888"/>`+plate(pl):''}</svg>`;
+}
+
+/* =========================================================
+   Zeichnungen: Fahrrad von der Seite (mit Teilen)
+   ========================================================= */
+const PARTS={
+ klingel:{n:'die Klingel',x:254,y:58,h:'Die Klingel ist oben am Lenker. Mit ihr warnst du andere: Ring, ring!'},
+ lampe:{n:'das Vorderlicht (Scheinwerfer)',x:290,y:84,h:'Das Vorderlicht ist vorne. Es leuchtet weiß. So siehst du den Weg im Dunkeln.'},
+ ruecklicht:{n:'das rote Rücklicht',x:53,y:157,h:'Das Rücklicht ist hinten. Es leuchtet rot. So sehen dich die Autos von hinten.'},
+ reflektor:{n:'der rote Reflektor (Rückstrahler)',x:62,y:111,h:'Der große rote Reflektor ist hinten am Gepäckträger. Er leuchtet, wenn Licht darauf fällt.'},
+ vbremse:{n:'die Vorderradbremse',x:298,y:126,h:'Die Vorderradbremse bremst das Vorderrad. Das ist das Rad vorne, beim Lenker.'},
+ hbremse:{n:'die Hinterradbremse',x:118,y:126,h:'Die Hinterradbremse bremst das Hinterrad. Das ist das Rad hinten, beim Sattel.'},
+ pedal:{n:'der Pedalreflektor',x:202,y:222,h:'An den Pedalen sind gelbe Reflektoren. Man sieht sie, wenn du trittst.'},
+ speichen:{n:'die Speichenreflektoren (Katzenaugen)',x:334,y:152,h:'In den Rädern zwischen den Speichen sind gelbe Reflektoren. Man nennt sie auch Katzenaugen.'},
+ dynamo:{n:'der Dynamo / Akku für das Licht',x:150,y:156,h:'Der Dynamo oder ein Akku macht den Strom für das Licht.'}
+};
+function bikeSide(o){
+  o=o||{};const W=o.w||660;
+  const wheel=(cx,cy)=>{let sp='';for(let i=0;i<12;i++){const a=i*Math.PI/6;sp+=`M${cx} ${cy}L${(cx+54*Math.cos(a)).toFixed(1)} ${(cy+54*Math.sin(a)).toFixed(1)}`;}
+    return `<circle cx="${cx}" cy="${cy}" r="62" fill="none" stroke="#222" stroke-width="9"/><circle cx="${cx}" cy="${cy}" r="56" fill="none" stroke="#999" stroke-width="2"/><path d="${sp}" stroke="#aaa" stroke-width="1.4"/><circle cx="${cx}" cy="${cy}" r="5" fill="#555"/>`;};
+  let g=`<rect width="400" height="270" fill="#fff"/><path d="M0 250H400" stroke="#cbd5e1" stroke-width="3"/>`+
+   wheel(110,184)+wheel(310,184)+
+   /* Schutzbleche */`<path d="M52 166A62 62 0 0 1 150 128" fill="none" stroke="#7a8796" stroke-width="5"/><path d="M262 140A64 64 0 0 1 372 170" fill="none" stroke="#7a8796" stroke-width="5"/>`+
+   /* Rahmen */`<g stroke="#2e9d4f" stroke-width="9" stroke-linecap="round" fill="none"><path d="M110 184L182 190L166 98L110 184"/><path d="M166 104L272 98"/><path d="M182 190L276 126"/></g>`+
+   `<path d="M272 92L280 130L310 184" stroke="#4b5563" stroke-width="8" fill="none" stroke-linecap="round"/>`+
+   /* Gepäckträger */`<path d="M166 112L64 116L110 184" stroke="#6b7280" stroke-width="4" fill="none"/>`+
+   /* Sattel */`<path d="M166 98V82" stroke="#444" stroke-width="6"/><path d="M140 78Q160 70 186 78Q176 86 146 84Z" fill="#6b4423"/>`+
+   /* Lenker */`<path d="M272 92L268 66L240 62" stroke="#333" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M238 62H226" stroke="#111" stroke-width="10" stroke-linecap="round"/><path d="M246 70L232 76" stroke="#555" stroke-width="3"/>`+
+   /* Klingel */`<circle cx="254" cy="58" r="7" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2"/>`+
+   /* Lampe */`<path d="M272 86L282 84" stroke="#555" stroke-width="3"/><circle cx="290" cy="84" r="10" fill="#fff7c2" stroke="#555" stroke-width="3"/>`+
+   /* Reflektor hinten + Rücklicht */`<rect x="52" y="104" width="20" height="14" rx="3" fill="#e11d48" stroke="#7f1d1d" stroke-width="2"/><rect x="46" y="152" width="14" height="10" rx="2" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>`+
+   /* Bremsen */`<path d="M290 120h16M290 120l-4 8M306 120l4 8" stroke="#111" stroke-width="4" fill="none"/><path d="M110 124h16M110 124l-4 8M126 124l4 8" stroke="#111" stroke-width="4" fill="none"/>`+
+   /* Dynamo */`<rect x="145" y="148" width="10" height="16" rx="3" fill="#9ca3af" stroke="#444" stroke-width="2"/>`+
+   /* Kurbel + Pedal */`<circle cx="182" cy="190" r="13" fill="#9ca3af" stroke="#444" stroke-width="3"/><path d="M182 190L200 218" stroke="#444" stroke-width="6"/><rect x="188" y="216" width="26" height="8" rx="2" fill="#333"/><rect x="194" y="217" width="10" height="6" fill="#f59e0b"/>`+
+   /* Speichenreflektoren */`<ellipse cx="136" cy="152" rx="9" ry="5" fill="#f59e0b" transform="rotate(-50 136 152)"/><ellipse cx="334" cy="152" rx="9" ry="5" fill="#f59e0b" transform="rotate(-50 334 152)"/>`;
+  if(o.hl){const p=PARTS[o.hl];g+=`<circle cx="${p.x}" cy="${p.y}" r="20" fill="none" stroke="#ffbf00" stroke-width="6" class="show-me"/>`;}
+  if(o.tap){Object.keys(PARTS).forEach(k=>{const p=PARTS[k];g+=`<circle class="hit" data-ans="${k}" cx="${p.x}" cy="${p.y}" r="19"/>`;});}
+  return `<svg viewBox="0 0 400 270" width="${W}" style="max-width:100%">${g}</svg>`;
+}
+
+/* =========================================================
+   Zeichnungen: Kind auf dem Rad von hinten (Handzeichen)
+   ========================================================= */
+function rider(sig,w){ // sig: 'links' | 'rechts' | 'keins'
+  w=w||200;
+  const armL=sig==='links'?'M84 88L26 86':'M84 90L72 132';
+  const armR=sig==='rechts'?'M116 88L174 86':'M116 90L128 132';
+  return `<svg viewBox="0 0 200 230" width="${w}" height="${w*1.15}"><rect width="200" height="230" rx="14" fill="#eaf4ff"/>
+   <path d="M0 214H200" stroke="#9aa5b1" stroke-width="3"/>
+   <rect x="94" y="150" width="12" height="64" rx="6" fill="#222"/>
+   <path d="M60 134H140" stroke="#333" stroke-width="7" stroke-linecap="round"/>
+   <path d="M90 140L84 182M110 140L116 182" stroke="#1e3a8a" stroke-width="12" stroke-linecap="round"/>
+   <rect x="82" y="78" width="36" height="66" rx="12" fill="#ef4444"/>
+   <path d="${armL}" stroke="#f2c6a0" stroke-width="11" stroke-linecap="round"/><path d="${armR}" stroke="#f2c6a0" stroke-width="11" stroke-linecap="round"/>
+   <path d="${armL}" stroke="#ef4444" stroke-width="12" stroke-linecap="round" stroke-dasharray="26 200"/><path d="${armR}" stroke="#ef4444" stroke-width="12" stroke-linecap="round" stroke-dasharray="26 200"/>
+   <circle cx="100" cy="60" r="17" fill="#8b5a2b"/><path d="M80 58Q100 30 120 58Z" fill="#22c55e" stroke="#166534" stroke-width="2"/>
+   <rect x="92" y="160" width="16" height="10" fill="#ef4444"/></svg>`;
+}
+
+/* =========================================================
+   Zeichnungen: Ampel, Polizist
+   ========================================================= */
+function ampel(st,w){
+  w=w||90;const on={rot:['r'],gelb:['y'],gruen:['g'],rotgelb:['r','y'],blink:['y']}[st]||[];
+  const c=(k,col,y)=>`<circle cx="40" cy="${y}" r="22" fill="${on.includes(k)?col:'#3a3a3a'}" ${on.includes(k)?`style="filter:drop-shadow(0 0 6px ${col})"`:''}/>`;
+  return `<svg viewBox="0 0 80 190" width="${w}" height="${w*190/80}"><rect x="6" y="4" width="68" height="182" rx="14" fill="#111"/>${c('r','#ff3b30',38)}${c('y','#ffcc00',95)}${c('g','#22c55e',152)}${st==='blink'?'<text x="40" y="132" text-anchor="middle" font-size="16" fill="#ffcc00">blinkt</text>':''}</svg>`;
+}
+function polizist(view,arm,w){ // view: front|side, arm: out|up
+  w=w||170;
+  let body,arms,head;
+  if(view==='front'){
+    head=`<circle cx="100" cy="46" r="16" fill="#f2c6a0"/><circle cx="94" cy="44" r="2.2" fill="#222"/><circle cx="106" cy="44" r="2.2" fill="#222"/><path d="M94 52Q100 56 106 52" stroke="#222" stroke-width="2" fill="none"/><path d="M80 34Q100 18 120 34L122 38H78Z" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><path d="M78 36H122" stroke="#1e3a8a" stroke-width="4"/>`;
+    body=`<rect x="80" y="64" width="40" height="70" rx="10" fill="#c6e83a" stroke="#6b8e23" stroke-width="2"/><path d="M80 98H120" stroke="#e5e7eb" stroke-width="5"/><path d="M88 134L84 190M112 134L116 190" stroke="#1e3a8a" stroke-width="14" stroke-linecap="round"/>`;
+    arms=arm==='out'?`<path d="M82 74L22 74M118 74L178 74" stroke="#c6e83a" stroke-width="12" stroke-linecap="round"/><circle cx="20" cy="74" r="6" fill="#fff"/><circle cx="180" cy="74" r="6" fill="#fff"/>`
+      :`<path d="M116 72L124 12" stroke="#c6e83a" stroke-width="12" stroke-linecap="round"/><circle cx="125" cy="8" r="6" fill="#fff"/><path d="M84 74L78 126" stroke="#c6e83a" stroke-width="12" stroke-linecap="round"/>`;
+  }else{
+    head=`<circle cx="100" cy="46" r="16" fill="#f2c6a0"/><path d="M114 46l6 3-6 2" fill="#f2c6a0"/><circle cx="108" cy="43" r="2.2" fill="#222"/><path d="M84 34Q100 18 118 34L124 38H82Z" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><path d="M114 38H128" stroke="#1e3a8a" stroke-width="4"/>`;
+    body=`<rect x="88" y="64" width="24" height="70" rx="9" fill="#c6e83a" stroke="#6b8e23" stroke-width="2"/><path d="M88 98H112" stroke="#e5e7eb" stroke-width="5"/><path d="M98 134L92 190M102 134L112 190" stroke="#1e3a8a" stroke-width="13" stroke-linecap="round"/>`;
+    arms=arm==='out'?`<path d="M100 74L22 74M100 74L178 74" stroke="#c6e83a" stroke-width="12" stroke-linecap="round"/><circle cx="20" cy="74" r="6" fill="#fff"/><circle cx="180" cy="74" r="6" fill="#fff"/>`
+      :`<path d="M102 72L108 12" stroke="#c6e83a" stroke-width="12" stroke-linecap="round"/><circle cx="109" cy="8" r="6" fill="#fff"/>`;
+  }
+  return `<svg viewBox="0 0 200 200" width="${w}" height="${w}"><rect width="200" height="200" rx="14" fill="#eef6ff"/>${body}${arms}${head}</svg>`;
+}
+
+/* =========================================================
+   Zeichnungen: Kreuzung von oben
+   ========================================================= */
+function carTop(x,y,ang,col){
+  return `<g transform="translate(${x} ${y}) rotate(${ang})"><rect x="-24" y="-13" width="48" height="26" rx="8" fill="${col}" stroke="#333" stroke-width="2"/><rect x="4" y="-10" width="10" height="20" rx="3" fill="#cfe8ff"/><rect x="-18" y="-10" width="8" height="20" rx="3" fill="#cfe8ff"/></g>`;
+}
+function bikeTop(x,y,ang,col){
+  return `<g transform="translate(${x} ${y}) rotate(${ang})"><rect x="-20" y="-3" width="40" height="6" rx="3" fill="#222"/><path d="M12 -11V11" stroke="#444" stroke-width="4" stroke-linecap="round"/><circle cx="-2" cy="0" r="10" fill="${col||'#2b6fd6'}" stroke="#123" stroke-width="2"/></g>`;
+}
+function arrowPath(d){return `<path d="${d}" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="10 7" marker-end="url(#ah)"/>`;}
+const AHDEF=`<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#f59e0b"/></marker></defs>`;
+function kreuzung(o){ // o.car: 'rechts'|'links'|'oben', o.sign: Schild bei mir, o.signCar: Schild beim Auto
+  o=o||{};
+  let g=`<rect width="320" height="320" fill="#a7d38a"/>${AHDEF}<rect x="120" y="0" width="80" height="320" fill="#6b7280"/><rect x="0" y="120" width="320" height="80" fill="#6b7280"/>
+   <path d="M160 0V110M160 210V320M0 160H110M210 160H320" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/>
+   <rect x="100" y="100" width="20" height="20" fill="#d1d5db"/><rect x="200" y="100" width="20" height="20" fill="#d1d5db"/><rect x="100" y="200" width="20" height="20" fill="#d1d5db"/><rect x="200" y="200" width="20" height="20" fill="#d1d5db"/>`;
+  g+=bikeTop(180,262,-90)+`<text x="166" y="290" text-anchor="end" font-size="22" font-weight="bold" fill="#123">Du</text>`+arrowPath('M180 236V60');
+  if(o.car==='rechts'){g+=carTop(268,140,180,'#e11d48')+arrowPath('M236 140H60');}
+  if(o.car==='links'){g+=carTop(52,180,0,'#e11d48')+arrowPath('M84 180H260');}
+  if(o.car==='oben'){g+=carTop(140,52,90,'#e11d48')+arrowPath('M140 84V260');}
+  if(o.sign)g+=`<g transform="translate(208 214)">${sign(o.sign,58)}</g>`;
+  return `<svg viewBox="0 0 320 320" width="${o.w||340}" height="${o.w||340}">${g}</svg>`;
+}
+function kreisPic(o){
+  o=o||{};
+  let g=`<rect width="320" height="320" fill="#a7d38a"/>${AHDEF}<rect x="125" y="0" width="70" height="320" fill="#6b7280"/><rect x="0" y="125" width="320" height="70" fill="#6b7280"/>
+   <circle cx="160" cy="160" r="96" fill="#6b7280"/><circle cx="160" cy="160" r="46" fill="#7cc35a" stroke="#fff" stroke-width="4"/>`;
+  g+=bikeTop(178,286,-90)+`<text x="164" y="306" text-anchor="end" font-size="22" font-weight="bold" fill="#123">Du</text>`;
+  if(o.car)g+=carTop(232,108,124,'#e11d48')+arrowPath('M214 86A80 80 0 0 0 110 96');
+  if(o.exit)g+=arrowPath('M178 262V236A70 70 0 0 1 236 168H300');
+  g+=`<g transform="translate(206 232)">${sign('gewaehren',34)}</g><g transform="translate(206 268)"></g>`;
+  return `<svg viewBox="0 0 320 320" width="${o.w||330}" height="${o.w||330}">${g}</svg>`;
+}
+function lkwPic(o){ // Toter Winkel, Lkw biegt rechts ab. o.tap: Positionen antippbar
+  o=o||{};
+  let g=`<rect width="320" height="360" fill="#a7d38a"/>${AHDEF}<rect x="90" y="0" width="140" height="360" fill="#6b7280"/><rect x="230" y="40" width="90" height="100" fill="#6b7280"/>
+   <path d="M160 0V360" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/><path d="M200 0V360" stroke="#cbd5e1" stroke-width="2"/>
+   <path d="M178 96L232 96L232 232Z" fill="#ef4444" fill-opacity=".45"/>
+   <rect x="150" y="70" width="44" height="40" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/><rect x="154" y="74" width="36" height="10" rx="3" fill="#cfe8ff"/>
+   <rect x="148" y="114" width="48" height="130" rx="4" fill="#60a5fa" stroke="#1e3a8a" stroke-width="3"/>
+   <rect x="196" y="90" width="5" height="12" fill="#111"/>`+arrowPath('M184 60Q190 30 228 30')+`<text x="246" y="34" font-size="15" font-weight="bold" fill="#123">biegt ab</text>`;
+  const pos={A:[214,150],B:[172,318]};
+  if(o.bike)g+=bikeTop(pos[o.bike][0],pos[o.bike][1],-90,'#f97316');
+  if(o.tap)Object.keys(pos).forEach(k=>{const[p,q]=pos[k];g+=bikeTop(p,q,-90,'#f97316')+`<text x="${p+14}" y="${q-10}" font-size="18" font-weight="bold" fill="#111">${k}</text><circle class="hit" data-ans="${k}" cx="${p}" cy="${q}" r="26"/>`;});
+  g+=`<text x="10" y="350" font-size="14" fill="#7f1d1d" font-weight="bold">rot = toter Winkel</text>`;
+  return `<svg viewBox="0 0 320 360" width="${o.w||330}">${g}</svg>`;
+}
+
+/* =========================================================
+   Zeichnungen: Helm, Schloss, Nacht
+   ========================================================= */
+function helmHead(t,w){ // ok | hinten | locker
+  w=w||170;
+  const rot=t==='hinten'?-24:0;
+  const strap=t==='locker'?`<path d="M88 92L96 150Q104 168 120 150L126 104" stroke="#333" stroke-width="4" fill="none"/>`:`<path d="M84 90L100 122L126 100M100 122L106 138Q112 142 122 132" stroke="#333" stroke-width="4" fill="none"/>`;
+  return `<svg viewBox="0 0 200 200" width="${w}" height="${w}"><rect width="200" height="200" rx="14" fill="#f1f5f9"/>
+   <path d="M70 176Q66 150 74 132L132 132Q140 152 136 176Z" fill="#60a5fa"/>
+   <circle cx="104" cy="96" r="44" fill="#f2c6a0"/><path d="M146 92l10 8-10 6" fill="#f2c6a0"/><circle cx="130" cy="88" r="3.5" fill="#222"/><path d="M128 114Q138 118 144 112" stroke="#222" stroke-width="2.5" fill="none"/><circle cx="94" cy="98" r="8" fill="#e8b48c"/>
+   ${strap}<g transform="rotate(${rot} 104 70)"><path d="M54 84Q52 34 104 30Q156 30 154 78L150 86Q104 72 56 92Z" fill="#22c55e" stroke="#166534" stroke-width="3"/><path d="M80 44l10 22M104 38v24M128 44l-8 22" stroke="#166534" stroke-width="4"/></g>
+   </svg>`;
+}
+function lockPic(t,w){ // rahmen | vorderrad
+  w=w||220;
+  const lock=t==='rahmen'?`<path d="M168 118Q176 150 206 150" stroke="#f59e0b" stroke-width="9" fill="none"/><rect x="196" y="140" width="18" height="16" rx="3" fill="#b45309"/>`
+    :`<path d="M222 178Q234 160 248 178Q236 196 222 178" stroke="#f59e0b" stroke-width="8" fill="none"/><rect x="238" y="180" width="16" height="14" rx="3" fill="#b45309"/>`;
+  return `<svg viewBox="0 0 300 230" width="${w}" height="${w*230/300}"><rect width="300" height="230" rx="14" fill="#f1f5f9"/><path d="M0 214H300" stroke="#9aa5b1" stroke-width="3"/>
+   <rect x="196" y="40" width="20" height="176" fill="#6b7280"/><text x="206" y="34" text-anchor="middle" font-size="13" fill="#333">Ständer</text>
+   <g transform="translate(-24 0) scale(.8) translate(30 40)"><circle cx="110" cy="184" r="54" fill="none" stroke="#222" stroke-width="8"/><circle cx="310" cy="184" r="54" fill="none" stroke="#222" stroke-width="8"/>
+   <g stroke="#2e9d4f" stroke-width="9" stroke-linecap="round" fill="none"><path d="M110 184L182 190L166 98L110 184"/><path d="M166 104L272 98"/><path d="M182 190L276 126"/></g><path d="M272 92L310 184" stroke="#4b5563" stroke-width="8"/><path d="M140 78Q160 70 186 78Z" fill="#6b4423" stroke="#6b4423" stroke-width="6"/><path d="M272 92L268 66L240 62" stroke="#333" stroke-width="7" fill="none"/></g>
+   ${lock}</svg>`;
+}
+function nachtPic(w){
+  w=w||420;
+  const kid=(x,col,refl)=>`<circle cx="${x}" cy="70" r="15" fill="${refl?'#f2c6a0':'#3a3a3a'}"/><rect x="${x-17}" y="88" width="34" height="62" rx="10" fill="${col}"/>${refl?`<rect x="${x-17}" y="104" width="34" height="7" fill="#e5e7eb"/><rect x="${x-17}" y="124" width="34" height="7" fill="#e5e7eb"/>`:''}<path d="M${x-8} 150V196M${x+8} 150V196" stroke="${refl?'#334155':'#1f1f1f'}" stroke-width="12"/>`;
+  return `<svg viewBox="0 0 420 220" width="${w}"><rect width="420" height="220" rx="14" fill="#0b1020"/><circle cx="370" cy="40" r="16" fill="#e5e7eb" opacity=".7"/>
+   <g>${kid(120,'#1e1e1e',false)}</g><g>${kid(300,'#d9f99d',true)}</g>
+   <text x="120" y="214" text-anchor="middle" font-size="16" fill="#9ca3af">A</text><text x="300" y="214" text-anchor="middle" font-size="16" fill="#fff">B</text>
+   <circle class="hit" data-ans="A" cx="120" cy="130" r="80"/><circle class="hit" data-ans="B" cx="300" cy="130" r="80"/></svg>`;
+}
+
+/* =========================================================
+   Übungen
+   ========================================================= */
+const TOPICS=[
+ {id:'rad',n:'Ich und mein Fahrrad',ic:'🚲'},
+ {id:'fahren',n:'Fahren im Straßenverkehr',ic:'🛣️'},
+ {id:'vorfahrt',n:'Vorfahrt und Abbiegen',ic:'🚦'},
+ {id:'gefahr',n:'Besondere Gefahren',ic:'⚠️'},
+ {id:'umwelt',n:'Fahrrad und Umwelt',ic:'🌍'}
+];
+const EX=[];
+function addEx(e){EX.push(e);}
+/* Hilfe für Fragen mit Antwort-Knöpfen.
+   Eintrag: {k, q, vis, a (richtig), w:[falsch], h (Hinweis)} */
+function quizTask(exId,pool){
+  const it=pick(exId,pool,x=>x.k);
+  const vis=it.vis?(typeof it.vis==='function'?it.vis():it.vis):'';
+  return {key:it.k,q:it.q,hint:it.h,html:(vis?`<div class="vis">${vis}</div>`:'')+btns(it.fix||shuffle([it.a,...it.w])),correct:it.a};
+}
+const JA='✅ Stimmt',NEIN='❌ Stimmt nicht';
+function yn(k,q,ok,h,vis){return {k,q,vis,a:ok?JA:NEIN,w:[ok?NEIN:JA],h,fix:[JA,NEIN]};}
+
+/* ---------- Ich und mein Fahrrad ---------- */
+addEx({id:'teile',t:'rad',ic:'🔔',n:'Die Teile am Fahrrad',d:'Klingel, Licht, Bremsen, Reflektoren',vids:['fahrrad'],gen(){
+  const ids=Object.keys(PARTS);const k=pick('teile',ids,x=>x);const p=PARTS[k];
+  if(Math.random()<0.5){
+    return {key:k,q:`Tippe auf ${p.n}.`,hint:p.h,html:`<div class="vis">${box(bikeSide({tap:true}))}</div>`,correct:k,label:p.n};
+  }
+  const others=shuffle(ids.filter(i=>i!==k)).slice(0,2).map(i=>PARTS[i].n);
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  return {key:'n'+k,q:'Was ist das? Schau auf den gelben Kreis.',hint:p.h,html:`<div class="vis">${box(bikeSide({hl:k}))}</div>`+btns(shuffle([p.n,...others]).map(cap)),correct:cap(p.n)};
+}});
+const PFLICHT=[
+ ['🔔','Klingel',1],['💡','Vorderlicht (weiß)',1],['🔴','Rücklicht (rot)',1],['✋','Bremse vorne',1],['✋','Bremse hinten',1],
+ ['🟥','Roter Reflektor hinten',1],['🟡','Reflektoren an den Pedalen',1],['🟡','Reflektoren in den Rädern',1],['⚪','Weißer Reflektor vorne',1],
+ ['🧳','Gepäckträger',0],['🦵','Fahrradständer',0],['💨','Luftpumpe',0],['🛡️','Schutzblech',0],['🔗','Kettenschutz',0],['🩹','Flickzeug',0]
+];
+const MUSS='✅ Muss dran sein',NUETZ='👍 Ist nützlich, muss aber nicht';
+addEx({id:'pflicht',t:'rad',ic:'✅',n:'Was muss ans Fahrrad?',d:'Das verkehrssichere Fahrrad',vids:['fahrrad'],gen(){
+  const it=pick('pflicht',PFLICHT,x=>x[1]);
+  return {key:it[1],q:`${it[1]}: Muss das an jedem Fahrrad sein?`,
+    hint:it[2]?`${it[1]} muss dran sein. Ohne das ist das Fahrrad nicht verkehrssicher. Merke: Bremsen, Licht, Reflektoren und Klingel müssen immer dran sein.`
+      :`${it[1]} ist praktisch. Aber es muss nicht dran sein. Pflicht sind nur: Bremsen, Licht, Reflektoren und Klingel.`,
+    html:`<div class="vis"><div class="pic" style="font-size:90px;padding:10px 40px">${it[0]}</div></div>`+btns([MUSS,NUETZ]),correct:it[2]?MUSS:NUETZ};
+}});
+addEx({id:'bremsen',t:'rad',ic:'✋',n:'Bremsen und Sattel',d:'Ist mein Fahrrad richtig eingestellt?',vids:['fahrrad','aufsteigen'],gen(){
+  return quizTask('bremsen',[
+   {k:'zwei',q:'Wie viele Bremsen braucht ein Fahrrad mindestens?',vis:'<div style="font-size:70px">✋ ✋</div>',a:'2 Bremsen: vorne und hinten',w:['1 Bremse reicht','Gar keine'],h:'Ein Fahrrad braucht mindestens 2 Bremsen: eine für das Vorderrad und eine für das Hinterrad.'},
+   {k:'hebel',q:'Du bremst ganz fest. Der Bremshebel …',vis:'<div style="font-size:70px">✋🚲</div>',a:'darf den Lenkergriff nicht berühren.',w:['muss den Lenkergriff berühren.','ist egal.'],h:'Wenn der Bremshebel bis zum Griff geht, bremst die Bremse nicht mehr richtig. Dann muss ein Erwachsener sie einstellen.'},
+   {k:'sattel',q:'Der Sattel ist richtig hoch, wenn …',vis:'<div style="font-size:70px">🧒🚲</div>',a:'ich mit beiden Fußspitzen den Boden erreiche.',w:['meine Füße in der Luft baumeln.','meine Knie am Lenker sind.'],h:'Setz dich auf den Sattel. Mit beiden Fußspitzen musst du noch den Boden erreichen.'},
+   {k:'markierung',q:'Sattel und Lenker darf man nur so weit herausziehen, bis …',vis:'<div style="font-size:70px">📏</div>',a:'man die Sicherheits-Markierung noch nicht sieht.',w:['sie ganz herausfallen.','sie sehr hoch sind.'],h:'An der Stange ist ein Strich. Das ist die Sicherheits-Markierung. Sie darf man nicht sehen.'},
+   {k:'pack',q:'Darfst du ganz schwere Sachen auf den Gepäckträger packen?',vis:'<div style="font-size:70px">🧳🧳🧳</div>',a:'Nein, das Fahrrad ist kein Packesel.',w:['Ja, so viel ich will.','Ja, wenn ich schnell fahre.'],h:'Zu viel Gepäck macht das Fahrrad wackelig. Nimm nie zu schwere Sachen mit.'},
+   {k:'notbrems',q:'Ein Auto fährt vor dir aus einer Einfahrt. Du musst schnell bremsen. Was ist am sichersten?',vis:'<div style="font-size:70px">🚗💨 🚲</div>',a:'Ich benutze alle Bremsen gleichzeitig.',w:['Ich bremse nur vorne.','Ich bremse nur mit dem Rücktritt.'],h:'Bei einer Notbremsung bremst du mit beiden Bremsen gleichzeitig: vorne und hinten.'}
+  ]);
+}});
+addEx({id:'licht',t:'rad',ic:'🔦',n:'Sehen und gesehen werden',d:'Licht, Reflektoren, helle Kleidung',vids:['fahrrad'],gen(){
+  if(Math.random()<0.3)return {key:'nacht',q:'Es ist dunkel. Welches Kind sieht der Autofahrer schon von weitem? Tippe darauf.',hint:'Helle Kleidung mit Reflektoren sieht man im Dunkeln schon von weitem. Dunkle Kleidung sieht man fast gar nicht.',html:`<div class="vis">${box(nachtPic(540))}</div>`,correct:'B',label:'das Kind mit heller Kleidung'};
+  return quizTask('licht',[
+   {k:'dunkel',q:'Es ist dunkel und es regnet. Was ziehst du an?',vis:'<div style="font-size:70px">🌧️🌙</div>',a:'Helle Kleidung mit Reflektoren',w:['Dunkle Kleidung','Egal, was ich anziehe'],h:'Im Dunkeln musst du gut zu sehen sein. Helle Kleidung mit Reflektoren sieht man von weitem.'},
+   {k:'lampen',q:'Wie viele Lampen am Fahrrad müssen funktionieren?',vis:'<div style="font-size:70px">💡🔴</div>',a:'Alle Lampen',w:['Nur eine','Keine, wenn es hell ist'],h:'Vorderlicht und Rücklicht müssen immer funktionieren. Alle Lampen!'},
+   {k:'ohnelicht',q:'„Mein Vorderlicht geht nicht. Egal, ich fahre trotzdem im Dunkeln.“ Ist das richtig?',vis:'<div style="font-size:70px">💡❌</div>',a:'Nein, ohne Licht ist das gefährlich.',w:['Ja, das ist egal.','Ja, wenn ich schnell fahre.'],h:'Ohne Licht sehen dich die Autos nicht. Und du siehst den Weg nicht. Erst reparieren, dann fahren!'},
+   {k:'weit',q:'Wen sieht ein Autofahrer im Dunkeln erst ganz spät?',vis:'<div style="font-size:70px">🚗💨</div>',a:'Ein Kind mit dunkler Kleidung',w:['Ein Kind mit Reflektoren','Ein Kind mit Licht am Fahrrad'],h:'Dunkle Kleidung sieht man erst ganz spät, nur 25 bis 30 Meter vorher. Mit Reflektoren sieht man dich schon 130 bis 160 Meter vorher.'},
+   {k:'rueck',q:'Welche Farbe hat das Licht hinten am Fahrrad?',vis:'<div style="font-size:70px">🚲</div>',a:'Rot',w:['Weiß','Blau'],h:'Vorne leuchtet das Licht weiß. Hinten leuchtet es rot.'},
+   {k:'vorne',q:'Welche Farbe hat das Licht vorne am Fahrrad?',vis:'<div style="font-size:70px">🚲</div>',a:'Weiß',w:['Rot','Grün'],h:'Vorne leuchtet das Licht weiß. Hinten leuchtet es rot.'}
+  ]);
+}});
+addEx({id:'helm',t:'rad',ic:'⛑️',n:'Der Fahrradhelm',d:'Wie sitzt der Helm richtig?',vids:['start','fahrrad'],gen(){
+  if(Math.random()<0.4){
+    return {key:'bild',q:'Bei welchem Kind sitzt der Helm richtig? Tippe darauf.',hint:'Der Helm muss gerade (waagerecht) auf dem Kopf sitzen und die Stirn schützen. Die Riemen bilden ein V unter dem Ohr. Der Kinnriemen ist stramm.',
+      html:picBtns(shuffle([{id:'ok',html:helmHead('ok',200)},{id:'hinten',html:helmHead('hinten',200)},{id:'locker',html:helmHead('locker',200)}])),correct:'ok',label:'gerader Helm, Riemen stramm'};
+  }
+  return quizTask('helm',[
+   yn('immer','Du solltest beim Radfahren immer einen Helm tragen.',true,'Ein Helm kann dein Leben retten. Trag ihn immer beim Radfahren.','<div style="font-size:70px">⛑️</div>'),
+   yn('fest','Der Helm muss fest sitzen, darf aber nicht drücken.',true,'Richtig ist: fest, aber nicht drücken. Er darf nicht wackeln.','<div style="font-size:70px">⛑️</div>'),
+   yn('gerade','Der Helm muss gerade (waagerecht) auf dem Kopf sitzen.',true,'Der Helm sitzt gerade. Er schützt auch die Stirn. Er darf nicht nach hinten rutschen.','<div style="font-size:70px">⛑️</div>'),
+   yn('hinten','Der Helm darf nach hinten rutschen, dann ist die Stirn frei.',false,'Nein! Rutscht der Helm nach hinten, ist die Stirn nicht geschützt. Er muss gerade sitzen.','<div style="font-size:70px">⛑️</div>'),
+   yn('spielen','Beim Spielen auf dem Spielplatz behältst du den Helm auf.',false,'Nein! Beim Klettern und Spielen musst du den Helm abnehmen. Sonst kannst du hängen bleiben.','<div style="font-size:70px">🛝</div>'),
+   yn('kaputt','Der Helm ist hingefallen und hat einen Riss. Du trägst ihn weiter.',false,'Nein! Nach einem Sturz schützt der Helm nicht mehr gut. Du brauchst einen neuen Helm.','<div style="font-size:70px">⛑️💥</div>'),
+   yn('siegel','Ein guter Helm hat ein Prüfsiegel (zum Beispiel CE).',true,'Ja. Im Helm ist ein Aufkleber mit Prüfsiegel. Dann wurde der Helm geprüft.','<div style="font-size:70px">🏷️</div>'),
+   {k:'v',q:'Die Riemen am Ohr bilden …',vis:'<div style="font-size:70px">👂</div>',a:'ein V unter dem Ohr',w:['einen Knoten','gar nichts'],h:'Die beiden Riemen treffen sich unter dem Ohr. Sie bilden ein V (ein Dreieck).'},
+   {k:'farbe',q:'Welche Farben sind gut für einen Helm?',vis:'<div style="font-size:70px">⛑️</div>',a:'Helle, auffällige Farben',w:['Ganz dunkle Farben','Schwarz'],h:'Helle, auffällige Farben sieht man gut. Dann sehen dich die Autofahrer früher.'}
+  ]);
+}});
+addEx({id:'schloss',t:'rad',ic:'🔒',n:'Fahrrad abschließen',d:'So wird dein Rad nicht gestohlen',vids:[],gen(){
+  if(Math.random()<0.45){
+    return {key:'bild',q:'Welches Fahrrad ist richtig abgeschlossen? Tippe darauf.',hint:'Schließe das Fahrrad immer mit dem Rahmen an einen festen Gegenstand an. Nur das Vorderrad abschließen ist nicht sicher.',
+      html:picBtns(shuffle([{id:'rahmen',html:lockPic('rahmen',280)},{id:'vorderrad',html:lockPic('vorderrad',280)}])),correct:'rahmen',label:'Rahmen am Ständer angeschlossen'};
+  }
+  return quizTask('schloss',[
+   yn('immer','Ich schließe mein Fahrrad immer ab.',true,'Immer abschließen! Auch wenn du nur kurz weg bist.','<div style="font-size:70px">🔒🚲</div>'),
+   yn('nacht','Ich schließe mein Fahrrad nur über Nacht ab.',false,'Nein. Ein Fahrrad wird schnell gestohlen. Schließe es immer ab.','<div style="font-size:70px">🌙🔒</div>'),
+   yn('fest','Ich schließe das Fahrrad mit dem Rahmen an einen festen Gegenstand an.',true,'Richtig! Zum Beispiel an einen Fahrradständer, einen Laternenmast oder ein Gitter.','<div style="font-size:70px">🔒🚲</div>'),
+   yn('vorderrad','Es reicht, nur das Vorderrad abzuschließen.',false,'Nein. Das Vorderrad kann man schnell abmachen. Dann ist der Rest vom Fahrrad weg.','<div style="font-size:70px">🔒⭕</div>'),
+   yn('gut','Für ein gutes Fahrrad brauche ich auch ein gutes Schloss.',true,'Ja. Ganz billige Schlösser knacken Diebe schnell.','<div style="font-size:70px">🔒</div>'),
+   yn('strasse','Nachts lasse ich mein Fahrrad draußen auf der Straße stehen.',false,'Nein. Nachts stellst du das Fahrrad in einen geschlossenen Raum, zum Beispiel in den Keller oder die Garage.','<div style="font-size:70px">🏠</div>')
+  ]);
+}});
+
+/* ---------- Fahren im Straßenverkehr ---------- */
+const WEG_A={muss:'🟦 Hier muss ich fahren',darf:'🟩 Hier darf ich fahren',nicht:'🟥 Hier darf ich nicht fahren'};
+const WEG_SIGNS=['radweg','getrennt','gemeinsam','fahrradstr','gehwegfrei','spielstr','gehweg','zone','verbotRad','verbotAlle','einfahrt','autobahn'];
+addEx({id:'wege',t:'fahren',ic:'🛤️',n:'Wo darf ich fahren?',d:'Radweg, Gehweg, Fahrbahn',vids:[],gen(){
+  const k=pick('wege',WEG_SIGNS,x=>x);const s=SIGNS[k];
+  if(Math.random()<0.6){
+    return {key:k,q:'Schau auf das Schild. Darfst du hier mit dem Fahrrad fahren?',hint:s.h,html:`<div class="vis">${box(sign(k,200))}</div>`+btns([WEG_A.muss,WEG_A.darf,WEG_A.nicht]),correct:WEG_A[s.art]};
+  }
+  const others=shuffle(WEG_SIGNS.filter(i=>i!==k&&SIGNS[i].n!==s.n)).slice(0,2);
+  return {key:'n'+k,q:`Tippe auf das Schild: ${s.n}`,hint:s.h,html:picBtns(shuffle([k,...others]).map(i=>({id:i,html:sign(i,150)}))),correct:k,label:s.n};
+}});
+addEx({id:'rechts',t:'fahren',ic:'➡️',n:'Rechts fahren und Abstand',d:'Wo fahre ich auf der Straße?',vids:['grundlagen'],gen(){
+  return quizTask('rechts',[
+   {k:'seite',q:'Auf welcher Seite der Straße fährst du?',vis:'<div style="font-size:70px">🛣️🚲</div>',a:'Rechts',w:['Links','In der Mitte'],h:'Auf Straßen und Radwegen fahren alle rechts.'},
+   {k:'bord',q:'Wie weit weg vom Bordstein fährst du?',vis:'<div style="font-size:70px">↔️</div>',a:'Etwa einen halben bis einen ganzen Meter (50 bis 100 cm)',w:['Ganz dicht am Bordstein','In der Mitte der Straße'],h:'Der Abstand zum Bordstein soll 50 bis 100 cm sein. Das ist etwa ein großer Schritt.'},
+   {k:'zweit',q:'Ihr fahrt zu zweit. Wie fahrt ihr am sichersten?',vis:'<div style="font-size:70px">🚲🚲</div>',a:'Hintereinander',w:['Nebeneinander','Kreuz und quer'],h:'Zu zweit fahrt ihr am sichersten hintereinander. Nebeneinander nur in der Spielstraße oder Fahrradstraße.'},
+   {k:'abst',q:'Wie viel Abstand hältst du zum Fahrrad vor dir?',vis:'<div style="font-size:70px">🚲 ↔️ 🚲</div>',a:'3 Fahrradlängen',w:['Ganz dicht dahinter','Eine Handbreit'],h:'Halte immer genug Abstand, damit du gut bremsen kannst. 3 Fahrradlängen sind sicher.'},
+   {k:'alter',q:'Du bist schon älter als 10 Jahre. Wo fährst du, wenn es keinen Radweg gibt?',vis:'<div style="font-size:70px">🛣️</div>',a:'Auf der Straße, ganz rechts',w:['Auf dem Gehweg','In der Mitte der Straße'],h:'Kinder bis 8 Jahre müssen auf dem Gehweg fahren. Bis 10 Jahre dürfen sie. Danach fährst du auf dem Radweg oder auf der Straße rechts.'},
+   {k:'radweg',q:'Es gibt einen Radweg mit blauem Schild. Wo fährst du?',vis:sign('radweg',110),a:'Auf dem Radweg',w:['Auf der Straße','Auf dem Gehweg'],h:'Wenn ein Radweg mit blauem Schild da ist, musst du ihn benutzen.'}
+  ]);
+}});
+addEx({id:'ruecksicht',t:'fahren',ic:'🚶',n:'Rücksicht auf Fußgänger',d:'Zebrastreifen, Haltestelle, Spielstraße',vids:[],gen(){
+  return quizTask('ruecksicht',[
+   {k:'zebra',q:'Du willst mit dem Fahrrad über den Zebrastreifen. Was machst du?',vis:sign('zebra',120),a:'Absteigen und das Fahrrad schieben',w:['Schnell drüberfahren','Klingeln und fahren'],h:'Auf dem Zebrastreifen musst du absteigen und dein Fahrrad schieben. Nur dann hast du als Fußgänger Vorrang.'},
+   {k:'zebra2',q:'Du fährst auf der Straße. Am Zebrastreifen gehen Fußgänger. Was machst du?',vis:'<div style="font-size:70px">🚶‍♀️🚶 🚲</div>',a:'Anhalten und die Fußgänger gehen lassen',w:['Weiterfahren, ich bin schneller','Die Fußgänger müssen warten'],h:'Am Zebrastreifen haben Fußgänger Vorrang. Du hältst an und lässt sie gehen.'},
+   {k:'bahn',q:'An der Haltestelle steigen Leute aus. Was machst du?',vis:'<div style="font-size:70px">🚋🚶‍♂️🚶‍♀️</div>',a:'Anhalten und warten, bis die Türen zu sind',w:['Klingeln und schnell vorbeifahren','Um die Leute herumfahren'],h:'An der Haltestelle hältst du an und wartest, bis die Türen geschlossen sind. Nimm Rücksicht!'},
+   {k:'spiel',q:'Im verkehrsberuhigten Bereich spielen Kinder. Wie schnell fährst du?',vis:sign('spielstr',140),a:'Ganz langsam, im Schritt-Tempo',w:['So schnell ich kann','Normal schnell'],h:'In der Spielstraße fahren alle nur im Schritt-Tempo. Die Kinder dürfen hier spielen. Nimm Rücksicht.'},
+   {k:'spiel2',q:'Müssen spielende Kinder dir sofort Platz machen?',vis:'<div style="font-size:70px">⚽🧒 🚲</div>',a:'Nein, ich nehme Rücksicht auf sie.',w:['Ja, ich bin wichtiger.','Ja, wenn ich klingele.'],h:'In der Spielstraße dürfen Kinder spielen. Du nimmst Rücksicht und fährst langsam.'},
+   {k:'haus',q:'Du fährst an Hauseingängen und Geschäften vorbei. Was ist richtig?',vis:'<div style="font-size:70px">🏪🚪</div>',a:'Ich fahre nicht zu dicht vorbei. Es kann jemand herauskommen.',w:['Ich fahre ganz dicht daran vorbei.','Die Leute müssen aufpassen, nicht ich.'],h:'Aus Türen und Geschäften können plötzlich Leute kommen. Fahr mit Abstand vorbei.'},
+   {k:'ball',q:'Ein Ball rollt auf die Straße. Womit musst du rechnen?',vis:'<div style="font-size:70px">⚽💨</div>',a:'Ein Kind rennt hinterher.',w:['Mit gar nichts.','Der Ball fliegt weg.'],h:'Hinter einem Ball rennt oft ein Kind her. Bremse und sei vorsichtig!'},
+   {k:'hund',q:'Geben Hunde dir immer den Weg frei, wenn du klingelst?',vis:'<div style="font-size:70px">🐕🔔</div>',a:'Nein, darauf kann ich mich nicht verlassen.',w:['Ja, immer.','Ja, wenn ich laut klingele.'],h:'Hunde verstehen das Klingeln nicht immer. Fahr langsam und vorsichtig vorbei.'}
+  ]);
+}});
+const HZ_A={links:'⬅️ Ich biege links ab',rechts:'➡️ Ich biege rechts ab',keins:'⬆️ Ich fahre geradeaus'};
+addEx({id:'hand',t:'fahren',ic:'✋',n:'Handzeichen geben',d:'Links, rechts, geradeaus',vids:['grundlagen'],gen(){
+  const r=Math.random();
+  if(r<0.45){const s=pick('hand',['links','rechts','keins'],x=>'z'+x);
+    return {key:'z'+s,q:'Du siehst das Kind von hinten. Was will es machen?',hint:'Der ausgestreckte Arm zeigt, wohin das Kind fährt. Arm nach links: links abbiegen. Arm nach rechts: rechts abbiegen. Beide Hände am Lenker: geradeaus.',
+      html:`<div class="vis">${box(rider(s,250))}</div>`+btns([HZ_A.links,HZ_A.rechts,HZ_A.keins]),correct:HZ_A[s]};}
+  if(r<0.8){const s=pick('hand',['links','rechts'],x=>'w'+x);
+    return {key:'w'+s,q:`Du willst nach ${s} abbiegen. Welches Handzeichen gibst du? Tippe auf das Bild.`,hint:`Du streckst den ${s}en Arm weit nach ${s} aus. So sehen alle hinter dir, wohin du fährst.`,
+      html:picBtns(shuffle(['links','rechts','keins']).map(x=>({id:x,html:rider(x,190)}))),correct:s,label:'Arm nach '+s};}
+  return quizTask('hand',[
+   {k:'beide',q:'Du biegst ab. Wo sind deine Hände in der Kurve?',vis:'<div style="font-size:70px">🙌🚲</div>',a:'Beide Hände am Lenker',w:['Ein Arm ausgestreckt','Keine Hand am Lenker'],h:'Das Handzeichen gibst du vorher. In der Kurve sind beide Hände am Lenker. So kannst du gut bremsen.'},
+   {k:'wann',q:'Wann gibst du das Handzeichen?',vis:'<div style="font-size:70px">✋⏰</div>',a:'Rechtzeitig vorher',w:['Erst in der Kurve','Gar nicht'],h:'Das Handzeichen gibst du rechtzeitig, bevor du abbiegst. Dann wissen alle, was du vorhast.'},
+   {k:'warum',q:'Warum gibst du ein Handzeichen?',vis:'<div style="font-size:70px">✋👀</div>',a:'Damit die anderen wissen, wohin ich fahre.',w:['Damit ich winke.','Das macht man nur zum Spaß.'],h:'Mit dem Handzeichen zeigst du allen, wohin du fahren willst. Wie der Blinker beim Auto.'}
+  ]);
+}});
+/* Reihenfolge-Übungen: Schritte antippen */
+const SEQ={
+ anfahren:{n:'Losfahren vom Straßenrand',steps:[
+  ['🚶','Ich schiebe das Rad an den Rand. Ich schaue nach links und rechts, ob Gehweg und Straße frei sind.'],
+  ['🦶','Ich stelle mich neben das Fahrrad. Ein Pedal ist oben.'],
+  ['👀','Ich schaue nach hinten über die linke Schulter und gebe ein Handzeichen nach links.'],
+  ['🚲','Ich nehme beide Hände an den Lenker und fahre zügig los. Ich bleibe in meiner Spur.']]},
+ hindernis:{n:'An einem Hindernis vorbeifahren',steps:[
+  ['👀','Umschauen: Kommt jemand von hinten?'],
+  ['⬅️','Handzeichen links geben.'],
+  ['🚗','Links einordnen. Kommt Gegenverkehr, warte ich und lasse ihn vorbei.'],
+  ['↔️','Mit Sicherheitsabstand am Hindernis vorbeifahren.'],
+  ['➡️','Handzeichen rechts geben und wieder rechts einordnen.']]},
+ rechtsab:{n:'Rechts abbiegen',steps:[
+  ['👀','Umschauen: Kommt jemand von hinten?'],
+  ['➡️','Rechtzeitig Handzeichen nach rechts geben.'],
+  ['🚶','Auf Fußgänger achten. Sie haben Vorrang.'],
+  ['🙌','Mit beiden Händen am Lenker eng rechts abbiegen.']]},
+ linksab:{n:'Direkt links abbiegen',steps:[
+  ['👀','Umschauen: Kommt jemand von hinten?'],
+  ['⬅️','Handzeichen nach links geben.'],
+  ['↖️','Zur Mitte der Straße einordnen. Der Arm bleibt draußen.'],
+  ['🚦','Vorfahrtsregeln beachten.'],
+  ['🚗','Gegenverkehr durchfahren lassen.'],
+  ['👀','Noch einmal umschauen.'],
+  ['🙌','Mit beiden Händen am Lenker in einem großen Bogen abbiegen.'],
+  ['🚶','Auf Fußgänger achten. Sie haben Vorrang.']]}
+};
+function seqTask(exId,sk,check){
+  const sq=SEQ[sk],n=sq.steps.length;
+  if(check||Math.random()<0.35){ // „Was kommt danach?“
+    const i=pick(exId,[...Array(n-1).keys()],x=>'n'+x);
+    const right=sq.steps[i+1][1];
+    const wrong=shuffle(sq.steps.filter((s,j)=>j!==i+1&&j!==i).map(s=>s[1])).slice(0,2);
+    return {key:'n'+i,q:`${sq.n}: Was machst du als Nächstes?`,hint:`Nach „${sq.steps[i][1]}“ kommt: ${right}`,
+      html:`<div class="vis"><div class="slot full" style="max-width:760px"><span class="nr">${i+1}</span><span class="e">${sq.steps[i][0]}</span><span>${sq.steps[i][1]}</span></div><div style="font-size:40px">⬇️ ?</div></div>`+
+        '<div class="choices">'+shuffle([right,...wrong]).map(t=>`<button class="ch" style="font-size:22px" data-ans="${esc(t)}">${t}</button>`).join('')+'</div>',correct:right};
+  }
+  const order=sq.steps.map((s,i)=>'s'+i);
+  return {key:'ganz',q:`${sq.n}: Was machst du zuerst? Tippe die Schritte der Reihe nach an.`,
+    hint:'Schau, welcher Schritt jetzt kommt. Fang immer mit dem Umschauen an.',seq:sk,order,correct:order[0],
+    html:`<div class="vis"><div class="slots">${sq.steps.map((s,i)=>`<div class="slot ${i?'hide':'next'}" id="sl${i}"><span class="nr">${i+1}</span><span style="color:#8a97ab">${i?'':'?'}</span></div>`).join('')}</div></div>`+
+      `<div class="cards">${shuffle(sq.steps.map((s,i)=>({s,i}))).map(o=>`<button class="card" data-ans="s${o.i}"><span class="e">${o.s[0]}</span><span>${o.s[1]}</span></button>`).join('')}</div>`};
+}
+addEx({id:'anfahren',t:'fahren',ic:'🏁',n:'Losfahren',d:'Sicher vom Straßenrand losfahren',round:5,vids:['aufsteigen','grundlagen'],gen(c){return seqTask('anfahren','anfahren',c);}});
+addEx({id:'hindernis',t:'fahren',ic:'🚧',n:'Am Hindernis vorbei',d:'Parkendes Auto, Baustelle',round:5,vids:['hindernis2','hindernis'],gen(c){
+  if(!c&&Math.random()<0.3)return quizTask('hindernis',[
+   {k:'gegen',q:'Ein Auto parkt vor dir. Von vorne kommt ein Auto. Was machst du?',vis:'<div style="font-size:70px">🚗🅿️ 🚲 ⬅️🚙</div>',a:'Ich warte und lasse das Auto vorbei.',w:['Ich fahre schnell vorbei.','Ich klingele laut.'],h:'Der Gegenverkehr hat Vorrang. Du wartest hinter dem Hindernis. Erst wenn niemand mehr kommt, fährst du vorbei.'},
+   {k:'baustelle',q:'An der Baustelle stehen Hütchen. Darfst du Slalom um die Hütchen fahren?',vis:'<div style="font-size:70px">🚧🔶🔶</div>',a:'Nein, ich fahre ruhig geradeaus vorbei.',w:['Ja, das macht Spaß.','Ja, wenn niemand guckt.'],h:'Fahre immer geradeaus und berechenbar. Kein Slalom! Schau dich um und gib ein Handzeichen.'}
+  ]);
+  return seqTask('hindernis','hindernis',c);}});
+
+/* ---------- Vorfahrt und Abbiegen ---------- */
+const WER_A={ich:'🚲 Ich darf zuerst fahren',auto:'🚗 Das Auto darf zuerst fahren'};
+addEx({id:'rvl',t:'vorfahrt',ic:'↪️',n:'Rechts vor links',d:'Wer darf zuerst fahren?',vids:['rvl'],gen(){
+  const c=pick('rvl',['rechts','links','rechts','links'],x=>x);
+  return {key:c,q:'Hier gibt es kein Schild und keine Ampel. Wer darf zuerst fahren?',
+    hint:c==='rechts'?'Das Auto kommt von rechts. Wer von rechts kommt, darf zuerst fahren. Du wartest.':'Das Auto kommt von links. Du kommst von seiner rechten Seite. Du darfst zuerst fahren. Aber pass trotzdem auf!',
+    html:`<div class="vis">${box(kreuzung({car:c,w:420}))}</div>`+btns([WER_A.ich,WER_A.auto]),correct:c==='rechts'?WER_A.auto:WER_A.ich};
+}});
+const VF_SIGNS=['gewaehren','stop','vfstr','vfende','vfnaechste','rvl','kreisel','zebra','vorrang','gegen','andreas','einbahn'];
+addEx({id:'zeichen',t:'vorfahrt',ic:'🔺',n:'Vorfahrtszeichen',d:'Was bedeutet das Schild?',vids:['zeichen'],gen(){
+  const k=pick('zeichen',VF_SIGNS,x=>x);const s=SIGNS[k];
+  if(Math.random()<0.6){
+    const others=shuffle(VF_SIGNS.filter(i=>i!==k)).slice(0,2).map(i=>SIGNS[i].n);
+    return {key:k,q:'Was bedeutet dieses Schild?',hint:s.h,html:`<div class="vis">${box(sign(k,200))}</div>`+btns(shuffle([s.n,...others])),correct:s.n};
+  }
+  const others=shuffle(VF_SIGNS.filter(i=>i!==k)).slice(0,2);
+  return {key:'t'+k,q:`Tippe auf das Schild: ${s.n}`,hint:s.h,html:picBtns(shuffle([k,...others]).map(i=>({id:i,html:sign(i,150)}))),correct:k,label:s.n};
+}});
+addEx({id:'werzuerst',t:'vorfahrt',ic:'🛑',n:'Schilder an der Kreuzung',d:'Wer darf zuerst? Mit Schild',vids:['zeichen'],gen(){
+  const sc=pick('werzuerst',[['vfstr','rechts'],['vfstr','links'],['gewaehren','links'],['gewaehren','rechts'],['stop','links'],['stop','rechts']],x=>x.join('-'));
+  const ich=sc[0]==='vfstr';
+  return {key:sc.join('-'),q:'An deiner Ecke steht ein Schild. Wer darf zuerst fahren?',
+    hint:ich?'Das gelbe Schild heißt: Du bist auf der Vorfahrtstraße. Du darfst zuerst, auch wenn das Auto von rechts kommt. Pass trotzdem auf!'
+      :(sc[0]==='stop'?'Das Stoppschild heißt: Du hältst an und lässt das Auto zuerst fahren. Das Schild gilt mehr als Rechts vor links.':'Das Dreieck auf der Spitze heißt: Vorfahrt gewähren. Du wartest und lässt das Auto zuerst fahren, auch wenn es von links kommt.'),
+    html:`<div class="vis">${box(kreuzung({car:sc[1],sign:sc[0],w:420}))}<div style="font-size:19px;color:#55617a">Das Schild steht rechts neben dir.</div></div>`+btns([WER_A.ich,WER_A.auto]),correct:ich?WER_A.ich:WER_A.auto};
+}});
+const AMP={gruen:['Grün','Ich darf fahren. Ich passe beim Abbiegen auf.'],gelb:['Gelb (nach Grün)','Ich muss anhalten. Gleich kommt Rot.'],rot:['Rot','Stopp! Ich halte vor der Ampel an.'],rotgelb:['Rot und Gelb','Ich mache mich fertig. Gleich darf ich fahren.'],blink:['Gelbes Blinklicht','Achtung! Jetzt gelten die Verkehrszeichen.']};
+const POL={fo:['front','out','🔴 Rot: Ich muss anhalten.','Du siehst die Brust oder den Rücken: Das heißt Rot. Merke: Siehst du Brust oder Rücken, musst du auf die Bremse drücken!'],
+ fu:['front','up','🟡🔴 Rot und Gelb: Gleich darf ich losfahren.','Der Polizist hebt einen Arm und du siehst seine Brust oder seinen Rücken: Das heißt Rot und Gelb. Gleich darfst du losfahren.'],
+ so:['side','out','🟢 Grün: Ich darf fahren.','Du siehst den Polizisten von der Seite: Das heißt Grün. Du darfst fahren.'],
+ su:['side','up','🟡 Gelb: Ich muss anhalten.','Du siehst ihn von der Seite und er hebt den Arm: Das heißt Gelb. Achtung, anhalten!']};
+addEx({id:'ampel',t:'vorfahrt',ic:'🚦',n:'Ampel und Polizist',d:'Was bedeuten die Farben und Zeichen?',vids:['ampel'],gen(){
+  const r=Math.random();
+  if(r<0.45){const k=pick('ampel',Object.keys(AMP),x=>'a'+x);
+    return {key:'a'+k,q:'Die Ampel zeigt das. Was machst du?',hint:`${AMP[k][0]}: ${AMP[k][1]}`,html:`<div class="vis">${box(ampel(k,125))}</div>`+btns(shuffle(Object.keys(AMP).filter(x=>x!==k)).slice(0,2).concat([k]).map(x=>AMP[x][1]).sort(()=>Math.random()-.5)),correct:AMP[k][1]};}
+  if(r<0.85){const k=pick('ampel',Object.keys(POL),x=>'p'+x);const p=POL[k];
+    return {key:'p'+k,q:'Ein Polizist regelt den Verkehr. Du siehst ihn so. Was heißt das?',hint:p[3],html:`<div class="vis">${box(polizist(p[0],p[1],270))}</div>`+btns(shuffle(Object.keys(POL).map(x=>POL[x][2]))),correct:p[2]};}
+  return quizTask('ampel',[
+   {k:'gelb5',q:'Die Ampel springt von Grün auf Gelb. Du bist ganz nah davor. Was tust du?',vis:ampel('gelb',60),a:'Ich halte vor der Ampel an.',w:['Ich fahre schnell weiter.','Ich klingele und fahre weiter.'],h:'Gelb heißt: Anhalten! Gleich kommt Rot.'},
+   {k:'gruen',q:'Die Ampel springt auf Grün. Was machst du zuerst?',vis:ampel('gruen',60),a:'Ich schaue, ob die anderen sich richtig verhalten. Dann fahre ich.',w:['Ich fahre sofort ganz schnell los.','Ich mache die Augen zu.'],h:'Schau erst, ob alle anderen anhalten. Dann fährst du los.'},
+   {k:'pfeil',q:'Neben der roten Ampel ist ein grüner Pfeil nach rechts. Was ist richtig?',vis:'<div style="font-size:70px">🟥 ➡️🟩</div>',a:'Ich halte zuerst an. Wenn niemand kommt, darf ich vorsichtig rechts abbiegen.',w:['Ich fahre sofort rechts weiter, ohne anzuhalten.','Ich darf geradeaus fahren.'],h:'Beim grünen Pfeil musst du immer zuerst anhalten. Dann darfst du vorsichtig rechts abbiegen.'},
+   {k:'polizei',q:'Die Ampel ist grün. Ein Polizist zeigt dir: Halt! Was gilt?',vis:'<div style="font-size:70px">👮🚦</div>',a:'Ich halte an. Der Polizist gilt mehr als die Ampel.',w:['Die Ampel gilt, ich fahre.','Ich fahre um den Polizisten herum.'],h:'Was der Polizist zeigt, gilt immer zuerst. Er ist wichtiger als die Ampel und die Schilder.'}
+  ]);
+}});
+addEx({id:'rechtsab',t:'vorfahrt',ic:'↱',n:'Rechts abbiegen',d:'Handzeichen, Fußgänger beachten',round:5,vids:['rechts2','rechts'],gen(c){
+  if(!c&&Math.random()<0.35)return quizTask('rechtsab',[
+   {k:'frauen',q:'Du biegst rechts ab. Zwei Frauen gehen über die Straße. Wie verhältst du dich?',vis:'<div style="font-size:70px">🚶‍♀️🚶‍♀️ ↱🚲</div>',a:'Ich halte an und lasse die Frauen zuerst gehen.',w:['Ich klingele laut und fahre.','Ich bin schneller und fahre zügig weiter.'],h:'Beim Abbiegen haben Fußgänger Vorrang. Du hältst an und lässt sie gehen.'},
+   {k:'leichter',q:'Was ist leichter?',vis:'<div style="font-size:70px">↱ ↰</div>',a:'Rechts abbiegen',w:['Links abbiegen','Beides ist gleich'],h:'Rechts abbiegen ist leichter als links abbiegen. Trotzdem musst du aufpassen.'}
+  ]);
+  return seqTask('rechtsab','rechtsab',c);}});
+addEx({id:'linksab',t:'vorfahrt',ic:'↰',n:'Links abbiegen',d:'Direkt oder sicher mit Umweg',round:4,vids:['links2','links','abbiegen'],gen(c){
+  if(!c&&Math.random()<0.35)return quizTask('linksab',[
+   {k:'indirekt',q:'Eine große Kreuzung mit viel Verkehr. Wie biegst du am sichersten links ab?',vis:'<div style="font-size:70px">🚦🚗🚙🚕</div>',a:'Indirekt: erst geradeaus über die Kreuzung, dann wie ein Fußgänger auf die andere Seite.',w:['Ganz schnell in die Mitte.','Ohne Handzeichen.'],h:'Das indirekte Linksabbiegen ist der sichere Umweg. Du bleibst immer am rechten Rand. Du kannst auch absteigen und schieben.'},
+   {k:'unsicher',q:'Du fühlst dich beim Linksabbiegen unsicher. Was machst du?',vis:'<div style="font-size:70px">😟↰</div>',a:'Ich biege indirekt ab oder steige ab und schiebe.',w:['Ich fahre einfach schnell.','Ich mache die Augen zu.'],h:'Wenn du unsicher bist: Biege indirekt links ab. Oder steig ab und schiebe dein Fahrrad. Geh immer auf Nummer sicher!'},
+   {k:'gegen',q:'Du willst links abbiegen. Ein Auto kommt dir entgegen. Wer fährt zuerst?',vis:'<div style="font-size:70px">↰🚲 ⬇️🚗</div>',a:'Das entgegenkommende Auto',w:['Ich','Wer schneller ist'],h:'Der Gegenverkehr hat immer Vorrang. Du wartest in der Mitte, bis er vorbei ist.'},
+   {k:'eauto',q:'Warum musst du dich vor dem Abbiegen besonders gut umschauen?',vis:'<div style="font-size:70px">🔌🚗🤫</div>',a:'E-Autos sind ganz leise. Ich höre sie nicht.',w:['Weil es Spaß macht.','Das muss ich nicht.'],h:'Elektro-Autos und E-Scooter sind fast lautlos. Du hörst sie nicht. Darum musst du dich gut umschauen.'}
+  ]);
+  return seqTask('linksab','linksab',c);}});
+addEx({id:'kreisel',t:'vorfahrt',ic:'🔄',n:'Kreisverkehr',d:'Wer hat im Kreis Vorfahrt?',vids:['kreisel'],gen(){
+  return quizTask('kreisel',[
+   {k:'vf',q:'Du fährst auf den Kreisverkehr zu. Im Kreis fährt ein Auto. Wer darf zuerst?',vis:()=>box(kreisPic({car:true,w:400})),a:'Das Auto im Kreis',w:['Ich','Wer zuerst klingelt'],h:'Wer im Kreisverkehr fährt, hat Vorfahrt. Du musst warten.'},
+   {k:'rein',q:'Gibst du ein Handzeichen, wenn du in den Kreisverkehr hineinfährst?',vis:()=>box(kreisPic({w:400})),a:'Nein, beim Hineinfahren kein Handzeichen',w:['Ja, nach links','Ja, nach rechts'],h:'Beim Hineinfahren gibst du kein Handzeichen. Erst beim Hinausfahren gibst du ein Handzeichen nach rechts.'},
+   {k:'raus',q:'Du willst aus dem Kreisverkehr hinausfahren. Was machst du?',vis:()=>box(kreisPic({exit:true,w:400})),a:'Ich gebe ein Handzeichen nach rechts.',w:['Ich gebe ein Handzeichen nach links.','Ich gebe kein Handzeichen.'],h:'Beim Hinausfahren gibst du ein Handzeichen nach rechts.'},
+   {k:'schild',q:'Woran erkennst du einen Kreisverkehr?',vis:sign('kreisel',130),a:'An dem blauen Schild mit drei Pfeilen im Kreis',w:['An einer Ampel','An einem Stoppschild'],h:'Das blaue Schild mit drei weißen Pfeilen im Kreis zeigt den Kreisverkehr.'},
+   {k:'brems',q:'Im Kreis kommt ein Auto. Was ist richtig?',vis:'<div style="font-size:70px">🔄🚗</div>',a:'Ich bleibe bremsbereit. Vielleicht biegt das Auto doch ab.',w:['Ich fahre einfach, das Auto bleibt im Kreis.','Autofahrer halten immer für Radfahrer an.'],h:'Autofahrer sehen Radfahrer oft nicht. Bleibe immer bremsbereit.'}
+  ]);
+}});
+addEx({id:'einbahn',t:'vorfahrt',ic:'⬆️',n:'Einbahnstraße',d:'Nur in eine Richtung',vids:[],gen(){
+  return quizTask('einbahn',[
+   {k:'was',q:'Was bedeutet dieses Schild?',vis:sign('einbahn',220),a:'Einbahnstraße: Alle fahren nur in eine Richtung.',w:['Hier darf ich nicht fahren.','Hier ist ein Radweg.'],h:'Der weiße Pfeil zeigt: Hier fahren alle nur in diese Richtung.'},
+   {k:'frei',q:'Unter dem Schild „Einfahrt verboten“ hängt „Fahrrad frei“. Was heißt das?',vis:sign('einfahrt',120,{plate:'frei'}),a:'Radfahrer dürfen hier hineinfahren.',w:['Niemand darf hier hineinfahren.','Nur Autos dürfen hinein.'],h:'Das kleine Schild mit Fahrrad und „frei“ heißt: Radfahrer dürfen hier trotzdem fahren.'},
+   {k:'beide',q:'Unter dem Einbahnstraßen-Schild ist ein Fahrrad mit zwei Pfeilen. Was heißt das?',vis:sign('einbahn',200,{plate:'beide'}),a:'Radfahrer dürfen in beide Richtungen fahren.',w:['Radfahrer dürfen hier gar nicht fahren.','Autos dürfen in beide Richtungen fahren.'],h:'Das Zusatzschild zeigt: Fahrräder dürfen hier in beide Richtungen fahren.'},
+   {k:'gegen',q:'Du fährst gegen die Einbahnstraße (Fahrrad frei). Was ist wichtig?',vis:'<div style="font-size:70px">⬇️🚲 ⬆️🚗</div>',a:'Ich fahre ganz rechts. Die Autos rechnen nicht mit mir.',w:['Ich fahre in der Mitte.','Die Autos müssen mir ausweichen.'],h:'Viele Autofahrer rechnen nicht mit Radfahrern von vorne. Fahr ganz rechts und pass gut auf.'}
+  ]);
+}});
+
+/* ---------- Besondere Gefahren ---------- */
+addEx({id:'winkel',t:'gefahr',ic:'🚚',n:'Der tote Winkel',d:'Lkw und Busse sehen dich nicht',vids:['winkel'],gen(){
+  const r=Math.random();
+  if(r<0.5){const k=pick('winkel',['sicher','gefahr'],x=>'t'+x);
+    return {key:'t'+k,q:k==='sicher'?'Der Lastwagen biegt rechts ab. Welches Fahrrad ist sicher? Tippe darauf.':'Der Lastwagen biegt rechts ab. Welches Fahrrad ist in großer Gefahr? Tippe darauf.',
+      hint:'Im roten Bereich sieht der Fahrer dich nicht. Das ist der tote Winkel. Sicher bist du nur mit Abstand hinter dem Lastwagen.',
+      html:`<div class="vis">${box(lkwPic({tap:true,w:380}))}</div>`,correct:k==='sicher'?'B':'A',label:k==='sicher'?'B (hinter dem Lkw)':'A (neben dem Lkw)'};}
+  return quizTask('winkel',[
+   {k:'was',q:'Was ist der tote Winkel?',vis:()=>box(lkwPic({bike:'A',w:300})),a:'Ein Bereich, den der Fahrer nicht sehen kann.',w:['Eine Ecke im Haus.','Ein Platz zum Parken.'],h:'Der tote Winkel ist neben und vor dem Lastwagen. Dort sieht der Fahrer dich nicht, auch nicht im Spiegel.'},
+   {k:'ampel',q:'An der roten Ampel steht ein Lastwagen. Wo wartest du?',vis:'<div style="font-size:70px">🚦🚚</div>',a:'Mit Abstand hinter dem Lastwagen.',w:['Rechts neben dem Lastwagen.','Ganz vorne vor dem Lastwagen.'],h:'Stell dich nie neben einen Lastwagen. Bleib immer mit Abstand dahinter.'},
+   {k:'spiegel',q:'Darfst du dich am Spiegel vom Lastwagen festhalten?',vis:'<div style="font-size:70px">🚚🪞</div>',a:'Nein, niemals!',w:['Ja, dann falle ich nicht um.','Ja, wenn er steht.'],h:'Halte dich nie an einem Auto oder Lastwagen fest. Das ist lebensgefährlich.'},
+   {k:'platz',q:'Ein Lastwagen biegt um die Kurve. Was ist richtig?',vis:'<div style="font-size:70px">🚚↪️</div>',a:'Er braucht viel Platz. Ich bleibe weit weg.',w:['Er braucht wenig Platz.','Ich fahre schnell neben ihm her.'],h:'Ein Lastwagen braucht in der Kurve viel Platz. Er macht sich breit. Bleib weit weg!'},
+   {k:'autos',q:'Vor der Ampel warten Autos. Warum wartest du hinter den Autos und nicht daneben?',vis:'<div style="font-size:70px">🚗🚗 🚲</div>',a:'Vielleicht sieht mich der Autofahrer im Spiegel nicht.',w:['Weil ich müde bin.','Das ist egal.'],h:'Auch Autofahrer sehen dich im Spiegel oft nicht. Hinter dem Auto bist du sicherer.'}
+  ]);
+}});
+addEx({id:'gefahren',t:'gefahr',ic:'⚠️',n:'Aufgepasst!',d:'Ausfahrten, Radwegende, Regen, Laub',vids:[],gen(){
+  return quizTask('gefahren',[
+   {k:'ausfahrt',q:'Ein Auto will aus einer Ausfahrt auf die Straße. Du hast Vorfahrt. Was machst du?',vis:'<div style="font-size:70px">🏠🚗 ➡️ 🚲</div>',a:'Ich bin bremsbereit. Vielleicht sieht mich der Fahrer nicht.',w:['Ich rufe „Stopp!“ und fahre zügig.','Ich klingele und fahre schnell weiter.'],h:'Auch wenn du Vorfahrt hast: Autofahrer übersehen Radfahrer oft. Fahre bremsbereit.'},
+   {k:'tanke',q:'Haben Autos Vorfahrt, wenn sie aus einer Tankstelle kommen?',vis:'<div style="font-size:70px">⛽🚗</div>',a:'Nein. Aber ich bleibe trotzdem bremsbereit.',w:['Ja, immer.','Ja, wenn sie vollgetankt sind.'],h:'Wer aus einer Einfahrt, einer Tankstelle oder einem Parkplatz kommt, hat keine Vorfahrt. Pass trotzdem auf.'},
+   {k:'blick',q:'Wie merkst du, dass der Autofahrer dich gesehen hat?',vis:'<div style="font-size:70px">👀🚗</div>',a:'Ich nehme Blickkontakt mit ihm auf.',w:['Ich schaue weg.','Ich klingele ganz oft.'],h:'Schau dem Autofahrer in die Augen. Das heißt Blickkontakt. Fahr erst, wenn du sicher bist, dass er dich gesehen hat.'},
+   {k:'ende',q:'Der Radweg ist zu Ende. Was machst du?',vis:'<div style="font-size:70px">🚲🛑</div>',a:'Ich schaue mich um, gebe ein Handzeichen und achte auf den Verkehr.',w:['Ich fahre einfach weiter.','Ich fahre einfach den anderen hinterher.'],h:'Am Ende vom Radweg musst du auf die Straße. Umschauen, Handzeichen, auf den Verkehr achten. Wenn es eng ist: anhalten und warten.'},
+   {k:'laub',q:'Auf der Straße liegt nasses Laub. Was machst du?',vis:'<div style="font-size:70px">🍂🍁</div>',a:'Ich fahre vorsichtig und bremse nur leicht.',w:['Ich fahre ganz schnell.','Ich bremse ganz ruckartig.'],h:'Nasses Laub ist rutschig. Fahre langsam und bremse nur leicht und vorsichtig.'},
+   {k:'regen',q:'Es regnet. Was passiert mit deinem Bremsweg?',vis:'<div style="font-size:70px">🌧️</div>',a:'Er wird länger.',w:['Er wird kürzer.','Nichts passiert.'],h:'Bei Nässe rutscht das Fahrrad mehr. Du brauchst länger, bis du stehst. Fahre langsamer.'},
+   {k:'berg',q:'Es geht steil bergab. Wie fährst du?',vis:'<div style="font-size:70px">⛰️⬇️</div>',a:'Langsam und bremsbereit, ich bremse immer wieder ein bisschen.',w:['So schnell wie möglich.','Ohne zu bremsen.'],h:'Bergab wirst du schnell. Bremse immer wieder ein bisschen mit beiden Bremsen.'},
+   {k:'linkerweg',q:'Du fährst auf einem Radweg auf der linken Straßenseite. Was ist gefährlich?',vis:sign('radweg',90,{plate:'beide'}),a:'Autofahrer rechnen nicht mit Radfahrern von rechts.',w:['Gar nichts.','Die Fußgänger.'],h:'Autofahrer schauen oft nur nach links. Auf dem linken Radweg kommst du von rechts. Fahre langsam und nimm Blickkontakt auf.'},
+   {k:'gruppe',q:'Du fährst in einer Gruppe. Was ist richtig?',vis:'<div style="font-size:70px">🚲🚲🚲</div>',a:'Ich passe selbst auf und verlasse mich nicht auf die anderen.',w:['Ich fahre einfach den anderen hinterher.','Die anderen passen für mich auf.'],h:'Auch in der Gruppe musst du selbst auf den Verkehr achten.'}
+  ]);
+}});
+addEx({id:'ablenkung',t:'gefahr',ic:'📱',n:'Ablenkung',d:'Handy, Musik, Wut',vids:[],gen(){
+  return quizTask('ablenkung',[
+   {k:'handy',q:'Beim Radfahren klingelt dein Handy. Was machst du?',vis:'<div style="font-size:70px">📱🔔</div>',a:'Ich fahre rechts ran, steige ab und gehe dann ans Handy.',w:['Ich telefoniere beim Fahren.','Ich schreibe schnell zurück.'],h:'Beim Radfahren darfst du nicht telefonieren. Halte an, steig ab. Dann darfst du das Handy benutzen.'},
+   {k:'musik',q:'Darfst du beim Radfahren mit Kopfhörern Musik hören?',vis:'<div style="font-size:70px">🎧🚲</div>',a:'Nein. Ich brauche meine Ohren für den Verkehr.',w:['Ja, wenn sie leise ist.','Ja, dann fährt es sich besser.'],h:'Du musst hören, ob ein Auto kommt oder jemand hupt oder klingelt. Darum keine Musik auf den Ohren.'},
+   {k:'wut',q:'Du bist sehr wütend und fährst los. Was kann passieren?',vis:'<div style="font-size:70px">😡🚲</div>',a:'Ich passe nicht gut auf den Verkehr auf.',w:['Ich fahre besser.','Gar nichts.'],h:'Wenn du wütend oder aufgeregt bist, denkst du an andere Dinge. Dann passt du nicht gut auf. Atme erst ruhig durch.'},
+   {k:'freund',q:'Du willst mit deinem Freund beim Fahren reden. Was ist richtig?',vis:'<div style="font-size:70px">🗣️🚲🚲</div>',a:'Ich schaue auf den Verkehr. Reden können wir, wenn wir angekommen sind.',w:['Wir fahren nebeneinander und reden.','Ich schaue meinen Freund beim Fahren an.'],h:'Beim Radfahren schaust du auf den Verkehr. Fahrt hintereinander. Reden könnt ihr später.'}
+  ]);
+}});
+addEx({id:'hilfe',t:'gefahr',ic:'🚑',n:'Erste Hilfe',d:'Notruf 112 und helfen',vids:[],gen(){
+  return quizTask('hilfe',[
+   {k:'112',q:'Welche Nummer rufst du nach einem schlimmen Unfall an?',vis:'<div style="font-size:70px">📞🚑</div>',a:'112',w:['123','999'],h:'Die Nummer für den Rettungsdienst ist 112. Merke: eins, eins, zwei.'},
+   {k:'erw',q:'Du siehst einen Unfall. Was machst du zuerst?',vis:'<div style="font-size:70px">🚲💥</div>',a:'Ich hole einen Erwachsenen zu Hilfe.',w:['Ich fahre schnell weiter.','Ich schaue nur zu.'],h:'Hol einen Erwachsenen zu Hilfe. Dann kann man den Notruf 112 anrufen.'},
+   {k:'bleib',q:'Ein Kind ist vom Fahrrad gefallen und weint. Was machst du?',vis:'<div style="font-size:70px">🧒🤕</div>',a:'Ich bleibe bei ihm und sage: Hilfe kommt.',w:['Ich lasse es allein.','Ich lache.'],h:'Bleib bei dem verletzten Kind. Sprich ruhig mit ihm. Sag ihm, dass Hilfe kommt. Halte seine Hand.'},
+   {k:'kalt',q:'Es ist kalt. Das verletzte Kind friert. Was kannst du tun?',vis:'<div style="font-size:70px">🧥</div>',a:'Ich lege meine Jacke über das Kind.',w:['Nichts.','Ich nehme ihm die Jacke weg.'],h:'Deine Jacke hält das Kind warm.'},
+   {k:'wo',q:'Was sagst du beim Notruf zuerst?',vis:'<div style="font-size:70px">📞</div>',a:'Wo ist der Unfall passiert?',w:['Wie ich heiße','Welche Farbe mein Fahrrad hat'],h:'Die 5 W beim Notruf: Wo ist es passiert? Was ist passiert? Wie viele Verletzte? Welche Verletzungen? Warten auf Fragen!'},
+   {k:'warten',q:'Du hast beim Notruf alles gesagt. Was machst du dann?',vis:'<div style="font-size:70px">📞⏳</div>',a:'Ich warte, ob der Notruf noch Fragen hat.',w:['Ich lege sofort auf.','Ich rufe nochmal an.'],h:'Das letzte W heißt: Warten auf Rückfragen. Leg nicht gleich auf.'},
+   {k:'gaffen',q:'Der Krankenwagen kommt. Viele Leute stehen im Weg. Was ist richtig?',vis:'<div style="font-size:70px">🚑👥</div>',a:'Ich gehe zur Seite und mache Platz.',w:['Ich bleibe stehen und schaue zu.','Ich mache ein Foto.'],h:'Mach Platz für die Helfer. Ärzte und Sanitäter darf man nie behindern.'}
+  ]);
+}});
+
+/* ---------- Fahrrad und Umwelt ---------- */
+addEx({id:'umwelt',t:'umwelt',ic:'🌱',n:'Das Fahrrad ist umweltfreundlich',d:'Warum Radfahren gut ist',vids:[],gen(){
+  return quizTask('umwelt',[
+   yn('abgas','Fahrräder pusten keine Abgase in die Luft.',true,'Richtig! Das Fahrrad fährt mit deiner Muskelkraft. Es macht keine Abgase.','<div style="font-size:70px">🚲🌿</div>'),
+   yn('laerm','Radfahren macht viel Lärm.',false,'Nein. Fahrräder sind leise.','<div style="font-size:70px">🚲🤫</div>'),
+   yn('gesund','Radfahren ist gesund und macht fit.',true,'Ja! Beim Radfahren bewegst du dich. Du bekommst Kraft und Ausdauer.','<div style="font-size:70px">💪</div>'),
+   yn('billig','Radfahren kostet weniger als Autofahren.',true,'Ja. Du brauchst keinen Sprit und keine Fahrkarte.','<div style="font-size:70px">💶</div>'),
+   yn('stau','Mit dem Fahrrad stehst du oft im Stau.',false,'Nein. Mit dem Fahrrad kommst du oft an den Autos vorbei.','<div style="font-size:70px">🚗🚗🚗</div>'),
+   yn('kurz','Auf kurzen Wegen in der Stadt bist du mit dem Rad oft schneller als mit dem Auto.',true,'Ja. Auf kurzen Wegen bis 5 Kilometer ist das Fahrrad oft am schnellsten.','<div style="font-size:70px">🏙️🚲</div>'),
+   {k:'co2',q:'Welches Verkehrsmittel ist am besten für die Umwelt?',vis:'<div style="font-size:70px">🚲 🚗 ✈️</div>',a:'🚲 Das Fahrrad',w:['🚗 Das Auto','✈️ Das Flugzeug'],h:'Das Fahrrad macht keine Abgase. Auto und Flugzeug verbrauchen viel Sprit und machen Abgase.'}
+  ]);
+}});
+const EX_BY={};EX.forEach(e=>EX_BY[e.id]=e);
+
+/* =========================================================
+   Erklär-Seiten („So geht's“)
+   ========================================================= */
+function xRow(left,text){return `<div class="xrow"><div class="xl">${left}</div><div class="xt say">${text}</div></div>`;}
+function xText(t){return `<p class="xp say">${t}</p>`;}
+function xMerk(t){return `<div class="merk say">💡 ${t}</div>`;}
+function seqRows(sk){return SEQ[sk].steps.map((s,i)=>xRow(`<span style="font-size:34px">${i+1}. ${s[0]}</span>`,s[1])).join('');}
+const EXPLAIN={
+ teile:()=>`<div class="pic">${bikeSide({w:600})}</div>`+xText('Damit du sicher fährst, braucht dein Fahrrad bestimmte Teile. Schau sie dir genau an:')+
+   Object.keys(PARTS).map(k=>xRow(`<span style="font-size:20px;font-weight:bold">${PARTS[k].n.replace(/^(der|die|das) /,'')}</span>`,PARTS[k].h)).join(''),
+ pflicht:()=>xText('Ein Fahrrad ist <b>verkehrssicher</b>, wenn alle wichtigen Teile dran sind und funktionieren.')+
+   xMerk('<b>Muss dran sein:</b> 2 Bremsen, Vorderlicht, Rücklicht, Reflektoren (vorne weiß, hinten rot, an Pedalen und Rädern) und die Klingel.')+
+   xText('<b>Nützlich, aber nicht Pflicht:</b> Gepäckträger, Fahrradständer, Schutzblech, Kettenschutz, Luftpumpe, Flickzeug.'),
+ bremsen:()=>xText('<b>Bremsen</b> sind besonders wichtig. Dein Fahrrad braucht mindestens <b>2 Bremsen</b>: eine für vorne und eine für hinten.')+
+   xText('Wenn du fest bremst, darf der Bremshebel den Lenkergriff <b>nicht</b> berühren.')+
+   xText('Bei einer Notbremsung bremst du mit <b>beiden Bremsen gleichzeitig</b>.')+
+   xText('<b>Sattel und Lenker</b> haben die richtige Höhe, wenn du mit beiden Fußspitzen den Boden erreichst.')+
+   xMerk('Dein Fahrrad ist kein Packesel. Nimm keine schweren Sachen auf dem Gepäckträger mit.'),
+ licht:()=>`<div class="pic">${nachtPic(380)}</div>`+xText('Im Dunkeln und bei Regen musst du <b>gut sehen</b> und <b>gut gesehen werden</b>.')+
+   xText('Kind A trägt dunkle Kleidung. Ein Autofahrer sieht es erst ganz spät, nur 25 bis 30 Meter vorher. Das ist oft zu spät zum Bremsen.')+
+   xText('Kind B trägt helle Kleidung mit Reflektoren. Man sieht es schon 130 bis 160 Meter vorher.')+
+   xMerk('Vorne leuchtet das Licht <b>weiß</b>, hinten <b>rot</b>. Alle Lampen müssen funktionieren.'),
+ helm:()=>`<div class="pic">${helmHead('ok',200)}</div>`+xText('Sei schlau, trag einen <b>Helm</b>! Er schützt deinen Kopf, wenn du hinfällst.')+
+   xRow('<b>1.</b>','Der Helm sitzt <b>gerade</b> (waagerecht) auf dem Kopf. Er schützt die Stirn.')+
+   xRow('<b>2.</b>','Die beiden Riemen bilden ein <b>V</b> unter dem Ohr.')+
+   xRow('<b>3.</b>','Der Kinnriemen ist <b>stramm</b>. Es passt nur ein Finger dazwischen.')+
+   xRow('<b>4.</b>','Der Kopfring hinten ist richtig eingestellt. Der Helm sitzt fest, aber er drückt nicht.')+
+   `<div class="row" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><div style="text-align:center">${helmHead('hinten',140)}<br><b>❌ zu weit hinten</b></div><div style="text-align:center">${helmHead('locker',140)}<br><b>❌ Riemen zu locker</b></div></div>`+
+   xMerk('Beim Spielen nimmst du den Helm ab. Nach einem Sturz brauchst du einen neuen Helm.'),
+ schloss:()=>`<div class="pic">${lockPic('rahmen',260)}</div>`+xText('Ein Fahrrad wird leider oft gestohlen. Schließe es <b>immer</b> ab.')+
+   xText('Schließe den <b>Rahmen</b> an einen <b>festen Gegenstand</b> an: einen Fahrradständer, eine Laterne oder ein Gitter.')+
+   xMerk('Nur das Vorderrad abschließen ist nicht sicher. Das Vorderrad kann man schnell abmachen.'),
+ wege:()=>xText('Du bist schon <b>älter als 10 Jahre</b>. Darum fährst du <b>nicht mehr auf dem Gehweg</b>. Du fährst auf dem Radweg oder auf der Straße ganz rechts.')+
+   xText('Es gibt drei Arten von Wegen: Wege, auf denen du fahren <b>musst</b>. Wege, auf denen du fahren <b>darfst</b>. Und Wege, auf denen du <b>nicht</b> fahren darfst.')+
+   WEG_SIGNS.map(k=>xRow(sign(k,80),`<b>${WEG_A[SIGNS[k].art]}</b><br>${SIGNS[k].h}`)).join(''),
+ rechts:()=>xText('Auf Straßen und Radwegen fahren alle <b>rechts</b>.')+
+   xText('Fahre mit etwa <b>50 bis 100 cm</b> Abstand zum Bordstein. Das ist ungefähr ein großer Schritt.')+
+   xText('Zu zweit fahrt ihr <b>hintereinander</b>. Nur in der Spielstraße und in der Fahrradstraße dürft ihr nebeneinander fahren.')+
+   xMerk('Halte <b>3 Fahrradlängen</b> Abstand zum Fahrrad vor dir. Dann kannst du gut bremsen.'),
+ ruecksicht:()=>xText('Fußgänger sind langsamer als du. Nimm <b>Rücksicht</b> auf sie!')+
+   xRow(sign('zebra',80),'Am <b>Zebrastreifen</b> haben Fußgänger Vorrang. Willst du selbst darüber, steigst du ab und schiebst.')+
+   xRow('<span style="font-size:50px">🚋</span>','An der <b>Haltestelle</b> hältst du an, bis alle ein- oder ausgestiegen sind und die Türen zu sind.')+
+   xRow(sign('spielstr',90),'In der <b>Spielstraße</b> fahren alle ganz langsam, im Schritt-Tempo. Kinder dürfen hier spielen.')+
+   xMerk('Kinder, Hunde und ältere Menschen machen nicht immer, was du denkst. Fahr langsam und sei bremsbereit.'),
+ hand:()=>`<div class="row" style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center"><div style="text-align:center">${rider('links',150)}<br><b>links</b></div><div style="text-align:center">${rider('rechts',150)}<br><b>rechts</b></div></div>`+
+   xText('Mit dem <b>Handzeichen</b> zeigst du allen hinter dir, wohin du fahren willst. Wie der Blinker beim Auto.')+
+   xText('Willst du nach <b>links</b>, streckst du den <b>linken Arm</b> weit aus. Willst du nach <b>rechts</b>, streckst du den <b>rechten Arm</b> aus.')+
+   xMerk('Das Handzeichen gibst du <b>rechtzeitig vorher</b>. In der Kurve sind <b>beide Hände am Lenker</b>.'),
+ anfahren:()=>xText('Das Losfahren vom Straßenrand kann gefährlich sein. Mach es immer in dieser Reihenfolge:')+seqRows('anfahren')+
+   xMerk('Willst du nach links? Dann schiebst du dein Fahrrad erst über die Straße auf die andere Seite. Dort fährst du los.'),
+ hindernis:()=>xText('Manchmal parkt ein Auto auf deiner Seite oder da ist eine Baustelle. Dann musst du daran vorbeifahren. So geht es:')+seqRows('hindernis')+
+   xMerk('Kommt Gegenverkehr, wartest du hinter dem Hindernis. Erst wenn niemand mehr kommt, fährst du.'),
+ rvl:()=>`<div class="pic">${kreuzung({car:'rechts',w:280})}</div>`+xText('An vielen Kreuzungen gibt es keine Ampel und kein Schild. Dann gilt: <b>Rechts vor links</b>.')+
+   xText('Wer von <b>rechts</b> kommt, darf zuerst fahren. Schau nach rechts: Kommt da jemand? Dann wartest du.')+
+   xText('Kommt das Auto von <b>links</b>, darfst du zuerst fahren. Aber pass trotzdem auf, ob es wirklich wartet!')+
+   xMerk('Rechts vor links gilt <b>nicht</b>, wenn du aus einer Einfahrt, von einem Parkplatz, aus einem Feldweg oder über einen abgesenkten Bordstein kommst. Dann musst du immer warten.'),
+ zeichen:()=>xText('An vielen Kreuzungen regeln <b>Schilder</b>, wer zuerst fahren darf. Hier sind die wichtigsten:')+
+   VF_SIGNS.map(k=>xRow(sign(k,80),`<b>${SIGNS[k].n}</b><br>${SIGNS[k].h}`)).join(''),
+ werzuerst:()=>xText('Steht an der Kreuzung ein Schild, dann gilt das <b>Schild</b>. Rechts vor links gilt dann nicht mehr.')+
+   xRow(sign('vfstr',80),'<b>Gelbes Viereck</b>: Ich bin auf der Vorfahrtstraße. Ich darf zuerst fahren.')+
+   xRow(sign('gewaehren',80),'<b>Dreieck auf der Spitze</b>: Ich muss warten und alle anderen zuerst fahren lassen.')+
+   xRow(sign('stop',80),'<b>Stoppschild</b>: Ich halte ganz an, ein Fuß auf den Boden. Dann lasse ich alle anderen fahren.')+
+   xMerk('Auch wenn du Vorfahrt hast: Bleib bremsbereit und such Blickkontakt mit dem Autofahrer.'),
+ ampel:()=>`<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${Object.keys(AMP).map(k=>`<div style="text-align:center">${ampel(k,54)}</div>`).join('')}</div>`+
+   Object.keys(AMP).map(k=>xRow(`<b>${AMP[k][0]}</b>`,AMP[k][1])).join('')+
+   xText('Manchmal regelt ein <b>Polizist</b> den Verkehr. Was er zeigt, gilt mehr als die Ampel.')+
+   Object.keys(POL).map(k=>xRow(polizist(POL[k][0],POL[k][1],110),`<b>${POL[k][2]}</b><br>${POL[k][3]}`)).join('')+
+   xMerk('Siehst du <b>Brust oder Rücken</b>, musst du auf die <b>Bremse drücken</b>!'),
+ rechtsab:()=>xText('Rechts abbiegen ist leichter als links abbiegen. Trotzdem musst du aufpassen. So geht es:')+seqRows('rechtsab')+
+   xMerk('Fußgänger und alle auf dem Gehweg haben Vorrang. Beim Abbiegen sind beide Hände am Lenker.'),
+ linksab:()=>xText('Links abbiegen ist eine der <b>schwersten Aufgaben</b> im Straßenverkehr. Es gibt zwei Wege:')+
+   xText('<b>1. Indirekt links abbiegen (der sichere Umweg):</b> Du fährst erst geradeaus über die Kreuzung bis zur anderen Seite. Dort hältst du an, drehst dich und fährst geradeaus weiter, wenn frei ist. Du kannst auch absteigen und schieben. So bist du immer auf der sicheren Seite.')+
+   xText('<b>2. Direkt links abbiegen</b> – nur in ruhigen Straßen. Dabei musst du an 8 Dinge denken:')+seqRows('linksab')+
+   xMerk('Wenn du dich unsicher fühlst: Biege <b>indirekt</b> ab oder steig ab und schiebe. Geh immer auf Nummer sicher!'),
+ kreisel:()=>`<div class="pic">${kreisPic({car:true,w:260})}</div>`+xText('Einen <b>Kreisverkehr</b> erkennst du am blauen Schild mit drei Pfeilen.')+
+   xRow(sign('kreisel',70),'Wer schon <b>im Kreis</b> fährt, hat Vorfahrt. Du wartest, bis frei ist.')+
+   xRow('<span style="font-size:40px">⬆️</span>','Beim <b>Hineinfahren</b> gibst du <b>kein</b> Handzeichen.')+
+   xRow('<span style="font-size:40px">➡️</span>','Beim <b>Hinausfahren</b> gibst du ein Handzeichen nach <b>rechts</b>.')+
+   xMerk('Autofahrer übersehen Radfahrer im Kreisverkehr oft. Bleib bremsbereit und such Blickkontakt.'),
+ einbahn:()=>`<div class="pic">${sign('einbahn',220)}</div>`+xText('In einer <b>Einbahnstraße</b> fahren alle nur in eine Richtung. Der weiße Pfeil zeigt die Richtung.')+
+   xRow(sign('einbahn',120,{plate:'beide'}),'Mit diesem Zusatzschild dürfen Radfahrer in <b>beide Richtungen</b> fahren.')+
+   xRow(sign('einfahrt',70,{plate:'frei'}),'„Einfahrt verboten“ mit „Fahrrad frei“: Radfahrer dürfen trotzdem hineinfahren.')+
+   xMerk('Fährst du gegen die Einbahnstraße, fahr ganz rechts. Viele Autofahrer rechnen nicht mit dir.'),
+ winkel:()=>`<div class="pic">${lkwPic({w:260})}</div>`+xText('Der Fahrer von einem Lastwagen oder Bus kann viele Stellen neben und vor seinem Fahrzeug <b>nicht sehen</b>, auch nicht im Spiegel. Das ist der <b>tote Winkel</b> (rot).')+
+   xText('Wenn der Lastwagen rechts abbiegt, macht er sich breit. Ein Fahrrad neben ihm sieht der Fahrer nicht.')+
+   xMerk('Stell dich <b>nie neben</b> einen Lastwagen. Bleib immer mit Abstand <b>hinter</b> ihm.'),
+ gefahren:()=>xRow('<span style="font-size:44px">🏠🚗</span>','<b>Ausfahrten und Tankstellen:</b> Autos kommen heraus. Sie haben keine Vorfahrt, aber sie übersehen dich oft. Fahre bremsbereit und such Blickkontakt.')+
+   xRow('<span style="font-size:44px">🛑</span>','<b>Radwegende:</b> Umschauen, Handzeichen, auf den Verkehr achten. Ist es eng, halte an und warte.')+
+   xRow('<span style="font-size:44px">🍂🌧️</span>','<b>Laub, Regen, Kopfsteinpflaster:</b> Es ist rutschig. Fahre langsam und bremse sanft mit beiden Bremsen.')+
+   xRow('<span style="font-size:44px">⛰️</span>','<b>Bergab:</b> Fahre nicht zu schnell. Bremse immer wieder ein bisschen.')+
+   xRow(sign('radweg',70,{plate:'beide'}),'<b>Linker Radweg:</b> Autofahrer rechnen nicht mit dir von rechts. Fahre langsam und nimm Blickkontakt auf.'),
+ ablenkung:()=>xText('Im Straßenverkehr brauchst du deine <b>ganze Aufmerksamkeit</b>: Augen und Ohren.')+
+   xRow('<span style="font-size:44px">📱</span>','Beim Radfahren darfst du <b>nicht telefonieren</b>. Klingelt das Handy, fährst du rechts ran und steigst ab.')+
+   xRow('<span style="font-size:44px">🎧</span>','<b>Keine Musik</b> auf den Ohren. Du musst hören, ob ein Auto kommt.')+
+   xRow('<span style="font-size:44px">😡</span>','Bist du wütend oder aufgeregt, passt du schlechter auf. Atme erst ruhig durch.'),
+ hilfe:()=>`<div style="font-size:60px;font-weight:bold;color:#c62828">📞 112</div>`+xText('Bei einem Unfall muss schnell geholfen werden. Hol einen <b>Erwachsenen</b>. Nach einem schweren Unfall ruft man den Rettungsdienst: <b>112</b>.')+
+   xText('<b>Die 5 W beim Notruf:</b>')+
+   [['Wo','ist der Unfall passiert?'],['Was','ist passiert?'],['Wie viele','Verletzte gibt es?'],['Welche','Verletzungen haben sie?'],['Warten','auf Rückfragen!']].map(w=>xRow(`<b style="color:#c62828;font-size:24px">${w[0]}</b>`,w[1])).join('')+
+   xMerk('Bleib beim Verletzten. Sprich ruhig mit ihm. Sag ihm, dass Hilfe kommt. Halte seine Hand. Mach Platz für die Helfer.'),
+ umwelt:()=>xText('Das Fahrrad ist <b>umweltfreundlich</b>: Es ist leise und pustet keine Abgase in die Luft. Es fährt mit deiner Muskelkraft.')+
+   xText('Radfahren ist <b>gesund</b>, macht Spaß und kostet kein Geld für Sprit oder Fahrkarten.')+
+   xMerk('Auf kurzen Wegen bis 5 Kilometer ist das Fahrrad in der Stadt oft am schnellsten.')
+};
+function showExplain(back){
+  const ex=EX_BY[CUR.id];
+  $('#app').innerHTML=`<div class="exhead"><button class="hbtn" id="homeB">🏠 Übersicht</button><span class="extitle">${ex.ic} ${ex.n}</span></div>
+   <div class="qbar"><div class="q">📖 So geht's: ${ex.n}</div><button class="spk" id="spX">🔊</button></div>
+   <div class="xbox">${ex.vids&&ex.vids.length?vidBtns(ex.vids):''}${EXPLAIN[CUR.id]()}</div>
+   <div style="text-align:center"><button class="bigbtn" id="goB">${back?'⬅ Zurück zur Aufgabe':'✏️ Jetzt üben'}</button></div>`;
+  $('#homeB').onclick=()=>showHome();
+  $('#spX').onclick=()=>speak([...document.querySelectorAll('.xbox .say')].map(e=>e.textContent).join(' '));
+  $('#goB').onclick=()=>{try{speechSynthesis.cancel();}catch(e){}back?render():nextTask();};
+  window.scrollTo(0,0);
+}
+
+/* =========================================================
+   Ablauf Üben
+   ========================================================= */
+const ROUND=10;
+let CUR=null;
+function exStat(id){return S.ex[id]||(S.ex[id]={rounds:0,tasks:0,first:0,wrong:0,last:null});}
+function itemStat(k){return S.items[k]||(S.items[k]={s:0,w:0,r:0});}
+function roundLen(id){return EX_BY[id].round||ROUND;}
+
+function showHome(msg){
+  if(CUR&&LL)LL.abbruch();
+  CUR=null;CK=null;try{speechSynthesis.cancel();}catch(e){}
+  let h=msg?`<div class="msg">${msg}</div>`:'';
+  h+=`<div class="qbar"><div class="q" style="font-size:24px">Bald machst du die Radfahrprüfung. Hier lernst du alles, was du dafür wissen musst. 🚲💪</div><button class="spk" id="spHome">🔊</button></div>`;
+  TOPICS.forEach(t=>{
+    const list=EX.filter(e=>e.t===t.id&&!S.off[e.id]);if(!list.length)return;
+    h+=`<section><h2>${t.ic} ${t.n}</h2><div class="tiles">`;
+    list.forEach(e=>{const st=S.ex[e.id];const stars=st?Math.min(5,st.rounds):0;
+      h+=`<button class="tile" data-ex="${e.id}"><span class="ic">${e.ic}</span><span><b>${e.n}</b><small>${e.d}</small><small>${'⭐'.repeat(stars)||'&nbsp;'}</small></span></button>`;});
+    h+='</div></section>';
+  });
+  const lastCk=S.checks.length?S.checks[S.checks.length-1]:null;
+  h+=`<section class="sec-check"><h2>🏁 Bin ich fit?</h2><div class="tiles">
+    <button class="tile" id="ckBtn"><span class="ic">🏁</span><span><b>Radfahr-Check</b><small>Fragen aus allen Themen</small><small>${lastCk?'Zuletzt: '+lastCk.ok+' von '+lastCk.n+' gewusst':'&nbsp;'}</small></span></button></div></section>
+   <section class="sec-extra"><h2>📚 Zum Nachschauen</h2><div class="tiles">
+    <button class="tile" id="regelBtn"><span class="ic">📋</span><span><b>10 Regeln</b><small>für sicheres Radfahren</small></span></button>
+    <button class="tile" id="filmBtn"><span class="ic">🎬</span><span><b>Filme der Polizei</b><small>Alle Erklär-Filme</small></span></button></div></section>`;
+  $('#app').innerHTML=h;
+  document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>startEx(b.dataset.ex));
+  $('#spHome').onclick=()=>speak('Bald machst du die Radfahrprüfung. Hier lernst du alles, was du dafür wissen musst. Tippe auf ein Thema.');
+  $('#ckBtn').onclick=startCheck;$('#regelBtn').onclick=showRegeln;$('#filmBtn').onclick=showFilme;
+  window.scrollTo(0,0);
+}
+function startEx(id){
+  CUR={id,n:0,first:0,wrong:0,t0:Date.now(),lastKey:null};
+  if(EXPLAIN[id]&&(S.explainAlways||!S.seen[id])){S.seen[id]=1;saveS();showExplain(false);}else nextTask();
+}
+function corr(){const t=CUR.task;return t.order?t.order[CUR.pos]:t.correct;}
+function nextTask(){
+  const ex=EX_BY[CUR.id];let t;let guard=0;
+  do{t=ex.gen();guard++;}while(t.key===CUR.lastKey&&guard<6);
+  CUR.task=t;CUR.tries=0;CUR.lastKey=t.key;CUR.locked=false;CUR.pos=0;
+  if(LL)LL.start(ex.n,plain(t.q)+' – Lösung: '+(t.order?'Reihenfolge':plain(t.label||t.correct)));
+  render();
+}
+function render(){
+  const t=CUR.task,ex=EX_BY[CUR.id],R=roundLen(CUR.id);
+  let dots='';for(let i=0;i<R;i++)dots+=`<span class="dot ${i<CUR.n?'on':''}"></span>`;
+  $('#app').innerHTML=`<div class="exhead"><button class="hbtn" id="homeB">🏠 Übersicht</button><div class="dots">${dots}</div><span class="extitle">${ex.ic} ${ex.n}</span>${EXPLAIN[CUR.id]?'<button class="hbtn" id="exB">📖 Erklärung</button>':''}</div>
+   <div class="qbar"><div class="q">${t.q}</div><button class="spk" id="spQ">🔊</button></div>
+   <div id="task">${t.html}<div id="hint"></div></div>`;
+  $('#homeB').onclick=()=>showHome();
+  if($('#exB'))$('#exB').onclick=()=>{if(LL)LL.hilfe();showExplain(true);};
+  $('#spQ').onclick=()=>{
+    const ans=[...document.querySelectorAll('#task button[data-ans]')].map(b=>plain(b.textContent)).filter(x=>x&&x.length>2);
+    speak(plain(t.q)+(ans.length&&!t.order?' . '+ans.join(' . Oder: '):''));
+  };
+  // gefüllte Reihenfolge wiederherstellen (nach Erklärung)
+  if(t.order)for(let i=0;i<CUR.pos;i++)fillSlot(i);
+  $('#task').addEventListener('click',onAnswer);
+  window.scrollTo(0,0);
+}
+function fillSlot(i){
+  const sq=SEQ[CUR.task.seq],s=sq.steps[i];
+  const sl=$('#sl'+i);if(sl){sl.className='slot full';sl.innerHTML=`<span class="nr">${i+1}</span><span class="e">${s[0]}</span><span>${s[1]}</span>`;}
+  const c=document.querySelector(`.card[data-ans="s${i}"]`);if(c)c.classList.add('gone');
+  const nx=$('#sl'+(i+1));if(nx){nx.classList.remove('hide');nx.classList.add('next');nx.innerHTML=`<span class="nr">${i+2}</span><span style="color:#8a97ab">?</span>`;}
+}
+function onAnswer(ev){
+  const el=ev.target.closest('[data-ans]');if(!el||CUR.locked)return;
+  const id=el.getAttribute('data-ans'),t=CUR.task;
+  if(id===corr()){
+    const st=itemStat(CUR.id+'|'+t.key);
+    if(t.order){
+      fillSlot(CUR.pos);CUR.pos++;
+      if(CUR.pos<t.order.length){sndPop();return;}
+    }
+    CUR.locked=true;sndRight();
+    if(!t.order)document.querySelectorAll(`[data-ans="${CSS.escape(id)}"]`).forEach(e=>e.classList.add('right'));
+    if(CUR.tries===0){st.s++;st.r++;CUR.first++;}
+    CUR.n++;if(LL)LL.fertig(true);
+    setTimeout(()=>{CUR.n>=roundLen(CUR.id)?finishRound():nextTask();},CUR.tries===0?(t.order?1400:900):1500);
+  }else{
+    sndWrong();CUR.tries++;CUR.wrong++;
+    const lab=el.classList.contains('card')||el.classList.contains('ch')?plain(el.textContent):(PARTS[id]?PARTS[id].n:id);
+    if(LL)LL.fehler(lab,plain(t.hint));
+    const st=itemStat(CUR.id+'|'+t.key);st.s=0;st.w++;
+    el.classList.add('wrong');setTimeout(()=>el.classList.remove('wrong'),900);
+    if(CUR.tries>=2)showMe();
+    lockWithHint();
+  }
+}
+function showMe(){const c=corr();document.querySelectorAll(`[data-ans="${CSS.escape(c)}"]`).forEach(e=>e.classList.add('show-me'));}
+function lockWithHint(){
+  CUR.locked=true;const task=$('#task');task.classList.add('locked');
+  let sec=(S.wait||4)+(CUR.tries>=2?2:0);
+  const hint=CUR.task.order?`Schritt ${CUR.pos+1}: ${SEQ[CUR.task.seq].steps[CUR.pos][1]}`:CUR.task.hint;
+  if(!CUR.task.order||CUR.tries>=2)$('#hint').innerHTML=`<div class="hint"><span style="font-size:36px">💡</span><span class="ht">${hint}</span><button class="spk" id="spH">🔊</button>${EXPLAIN[CUR.id]?'<button class="spk" id="exH" title="Erklärung">📖</button>':''}<span class="wait" id="wt">⏳ ${sec}</span></div>`;
+  else $('#hint').innerHTML=`<div class="hint"><span style="font-size:36px">💡</span><span class="ht">${CUR.task.hint}</span><button class="spk" id="spH">🔊</button>${EXPLAIN[CUR.id]?'<button class="spk" id="exH" title="Erklärung">📖</button>':''}<span class="wait" id="wt">⏳ ${sec}</span></div>`;
+  const ht=$('#hint .ht').textContent;$('#spH').onclick=()=>speak(ht);
+  if($('#exH'))$('#exH').onclick=()=>{if(LL)LL.hilfe();showExplain(true);};
+  const myTask=CUR.task;
+  const iv=setInterval(()=>{
+    if(!CUR||CUR.task!==myTask){clearInterval(iv);return;}
+    sec--;const w=$('#wt');if(w)w.textContent=sec>0?'⏳ '+sec:'👉 Jetzt du!';
+    if(sec<=0){clearInterval(iv);CUR.locked=false;const tk=$('#task');if(tk)tk.classList.remove('locked');}
+  },1000);
+}
+function finishRound(){
+  const R=roundLen(CUR.id);const st=exStat(CUR.id);
+  st.rounds++;st.tasks+=R;st.first+=CUR.first;st.wrong+=CUR.wrong;st.last=new Date().toISOString();
+  S.log.push({d:new Date().toISOString(),ex:CUR.id,ok:CUR.first,n:R,err:CUR.wrong,sec:Math.round((Date.now()-CUR.t0)/1000)});
+  if(S.log.length>400)S.log=S.log.slice(-400);
+  saveS();
+  const done=CUR.id;
+  reward(()=>{
+    $('#app').innerHTML=`<div class="done"><div class="big">🏆</div><h2>Toll gemacht!</h2>
+      <button class="bigbtn" id="again">🔁 Noch eine Runde</button><button class="bigbtn alt" id="home2">🏠 Übersicht</button></div>`;
+    $('#again').onclick=()=>startEx(done);$('#home2').onclick=()=>showHome();
+  });
+}
+/* Belohnung: Jakob wählt Gummi-Schleuder (hier in der App) oder Feuerwehr (belohnung.js).
+   Fehlt belohnung.js (z. B. ohne Internet), startet direkt die Gummi-Schleuder. */
+function reward(onDone){
+  CUR=null;try{speechSynthesis.cancel();}catch(e){}
+  if(window.Belohnung&&Belohnung.waehle&&Belohnung.feuerwehr){try{Belohnung.waehle(()=>startRewardSling(onDone),()=>Belohnung.feuerwehr(onDone));return;}catch(e){}}
+  startRewardSling(onDone);
+}
+function startRewardSling(onDone){
+  CUR=null;
+  $('#app').innerHTML=`<h2 style="text-align:center">🎯 Gummi-Schleuder</h2><div class="rwinfo" id="rwInfo"></div>
+    <canvas id="cv" width="900" height="520"></canvas><div class="rwinfo">Ziehe die Kugel nach hinten und lass los!</div>
+    <div style="text-align:center"><button class="bigbtn" id="rwDone" hidden>Weiter ➜</button></div>`;
+  const cv=$('#cv'),ctx=cv.getContext('2d');const W=900,H=520,GY=470,G=1100,BS=46;
+  const anchor={x:170,y:340};let round=0,shots=3,ball,boxes=[],hits=0,dragging=false,flying=false,flyT=0,running=true,waiting=false,last=performance.now();
+  const COLS=['#f6c95a','#9fd27a','#7fb2e5','#e7a6d6','#f3a05a','#c9b4f0'];
+  function col(x,n,arr){for(let i=0;i<n;i++)arr.push({x,y:GY-BS*(i+1),f:false,vx:0,vy:0,a:0,av:0,c:rnd(COLS)});}
+  const layouts=[
+    ()=>{const a=[];col(600,1,a);col(646,2,a);col(692,3,a);col(738,2,a);col(784,1,a);return a;},
+    ()=>{const a=[];col(580,4,a);col(626,2,a);col(760,4,a);col(806,2,a);return a;},
+    ()=>{const a=[];col(620,3,a);col(666,5,a);col(712,3,a);col(800,2,a);return a;}
+  ];
+  function info(){$('#rwInfo').textContent=`Durchgang ${round+1} von 3   •   Kugeln: ${'🔴'.repeat(shots)}   •   Treffer: ${hits}`;}
+  function resetBall(){ball={x:anchor.x,y:anchor.y,vx:0,vy:0,r:17};flying=false;flyT=0;}
+  function newRound(){boxes=layouts[round]();shots=3;resetBall();info();waiting=false;}
+  function pos(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+  cv.addEventListener('pointerdown',e=>{if(flying||waiting||shots<=0)return;const p=pos(e);if(Math.hypot(p.x-ball.x,p.y-ball.y)<80){dragging=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}}});
+  cv.addEventListener('pointermove',e=>{if(!dragging)return;const p=pos(e);let dx=p.x-anchor.x,dy=p.y-anchor.y;const L=Math.hypot(dx,dy),M=140;if(L>M){dx*=M/L;dy*=M/L;}ball.x=anchor.x+dx;ball.y=anchor.y+dy;});
+  const up=()=>{if(!dragging)return;dragging=false;const dx=anchor.x-ball.x,dy=anchor.y-ball.y;if(Math.hypot(dx,dy)<15){resetBall();return;}
+    ball.vx=dx*7.8;ball.vy=dy*7.8;flying=true;shots--;info();tone(300,0.15,'sawtooth',0.06);};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  function knock(b,vx,vy){b.f=true;b.vx=vx;b.vy=vy;b.av=(Math.random()-.5)*8;hits++;sndPop();info();
+    boxes.forEach(o=>{if(!o.f&&Math.abs(o.x-b.x)<BS*0.9&&o.y<b.y){o.f=true;o.vx=vx*0.4+(Math.random()-.5)*80;o.vy=-80;o.av=(Math.random()-.5)*6;hits++;}});}
+  function afterShot(){waiting=true;setTimeout(()=>{if(!running)return;
+    if(boxes.every(b=>b.f)||shots<=0){round++;if(round<3){$('#rwInfo').textContent=`Durchgang ${round} geschafft! 🎉`;setTimeout(()=>running&&newRound(),1100);}
+      else{$('#rwInfo').textContent=`Fertig! Du hast ${hits} Kisten getroffen! 🎉`;resetBall();$('#rwDone').hidden=false;}}
+    else{resetBall();waiting=false;}},700);}
+  function step(dt){
+    if(flying){flyT+=dt;ball.vy+=G*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+      if(ball.y+ball.r>GY){ball.y=GY-ball.r;ball.vy*=-0.35;ball.vx*=0.8;if(Math.abs(ball.vy)<60)ball.vy=0;}
+      boxes.forEach(b=>{if(b.f)return;const cx=Math.max(b.x,Math.min(ball.x,b.x+BS)),cy=Math.max(b.y,Math.min(ball.y,b.y+BS));
+        if(Math.hypot(ball.x-cx,ball.y-cy)<ball.r){knock(b,ball.vx*0.6+60,Math.min(-150,ball.vy*0.3-200));ball.vx*=0.75;ball.vy*=0.75;}});
+      if(ball.x>W+60||ball.x<-60||flyT>6||(ball.vy===0&&Math.abs(ball.vx)<25)){flying=false;afterShot();}}
+    boxes.forEach(b=>{if(!b.f)return;b.vy+=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.av*dt;});
+  }
+  function draw(){
+    const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#9fd4ff');sky.addColorStop(1,'#e6f5ff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#7cc35a';ctx.fillRect(0,GY,W,H-GY);ctx.fillStyle='#5aa23f';ctx.fillRect(0,GY,W,6);
+    ctx.strokeStyle='#6b3e1f';ctx.lineWidth=14;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(anchor.x,GY);ctx.lineTo(anchor.x,anchor.y+40);ctx.lineTo(anchor.x-26,anchor.y-6);ctx.moveTo(anchor.x,anchor.y+40);ctx.lineTo(anchor.x+26,anchor.y-6);ctx.stroke();
+    if(!flying){ctx.strokeStyle='#3b2a1a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(anchor.x-26,anchor.y-6);ctx.lineTo(ball.x,ball.y);ctx.lineTo(anchor.x+26,anchor.y-6);ctx.stroke();}
+    if(dragging){let x=ball.x,y=ball.y,vx=(anchor.x-ball.x)*7.8,vy=(anchor.y-ball.y)*7.8;ctx.fillStyle='rgba(255,255,255,.9)';
+      for(let i=0;i<26;i++){const d=0.035;vy+=G*d;x+=vx*d;y+=vy*d;if(y>GY)break;if(i%2===0){ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();}}}
+    boxes.forEach(b=>{ctx.save();ctx.translate(b.x+BS/2,b.y+BS/2);ctx.rotate(b.a);ctx.fillStyle=b.c;ctx.strokeStyle='#5a4a2a';ctx.lineWidth=3;
+      ctx.fillRect(-BS/2,-BS/2,BS,BS);ctx.strokeRect(-BS/2,-BS/2,BS,BS);ctx.fillStyle='#222';ctx.beginPath();ctx.arc(-9,-5,4,0,7);ctx.arc(9,-5,4,0,7);ctx.fill();
+      ctx.beginPath();ctx.lineWidth=3;ctx.arc(0,4,10,0.2,Math.PI-0.2);ctx.stroke();ctx.restore();});
+    if(shots>0||flying){ctx.fillStyle='#d62020';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(ball.x-5,ball.y-6,5,0,7);ctx.fill();}
+  }
+  function loop(t){if(!running)return;const dt=Math.min(0.033,(t-last)/1000);last=t;step(dt);draw();requestAnimationFrame(loop);}
+  newRound();requestAnimationFrame(loop);
+  $('#rwDone').onclick=()=>{running=false;onDone();};
+}
+
+
+
+/* =========================================================
+   Radfahr-Check (gemischte Fragen, mit „Weiß ich noch nicht“)
+   ========================================================= */
+let CK=null;
+const CK_N=15;
+function startCheck(){
+  if(CUR&&LL)LL.abbruch();
+  const exs=EX.filter(e=>!S.off[e.id]);
+  // jedes Thema einmal, Rest zufällig, nie dieselbe Übung direkt hintereinander
+  let list=shuffle(exs).slice(0,Math.min(CK_N,exs.length));
+  while(list.length<CK_N)list.push(rnd(exs));
+  list=shuffle(list);
+  CK={list,i:0,res:[],t0:Date.now()};
+  showCkIntro();
+}
+function showCkIntro(){
+  $('#app').innerHTML=`<div class="done"><div class="big">🏁</div><h2>Radfahr-Check</h2>
+   <div class="qbar" style="text-align:left"><div class="q" style="font-size:24px">Du bekommst ${CK_N} Fragen aus allen Themen. Wenn du etwas noch nicht weißt, tippe auf <b>🤔 Weiß ich noch nicht</b>. Das ist nicht schlimm. Dann üben wir das.</div><button class="spk" id="spI">🔊</button></div>
+   <button class="bigbtn" id="goCk">▶️ Los geht's</button><button class="bigbtn alt" id="bkCk">🏠 Übersicht</button></div>`;
+  $('#spI').onclick=()=>speak(`Du bekommst ${CK_N} Fragen aus allen Themen. Wenn du etwas noch nicht weißt, tippe auf: Weiß ich noch nicht. Das ist nicht schlimm. Dann üben wir das.`);
+  $('#goCk').onclick=ckNext;$('#bkCk').onclick=()=>showHome();
+}
+function ckNext(){
+  if(CK.i>=CK.list.length)return ckDone();
+  const ex=CK.list[CK.i];
+  CUR={id:ex.id,lastKey:null};
+  let t=ex.gen(true);if(t.order)t=seqTask(ex.id,t.seq,true);
+  CK.task=t;CK.ex=ex;CK.lock=false;
+  if(LL)LL.start('Radfahr-Check',ex.n+': '+plain(t.q)+' – Lösung: '+plain(t.label||t.correct));
+  let dots='';for(let i=0;i<CK.list.length;i++)dots+=`<span class="dot ${i<CK.i?'on':''}"></span>`;
+  $('#app').innerHTML=`<div class="exhead"><button class="hbtn" id="homeB">🏠 Übersicht</button><div class="dots">${dots}</div><span class="extitle">🏁 Check · ${ex.ic} ${ex.n}</span></div>
+   <div class="qbar"><div class="q">${t.q}</div><button class="spk" id="spQ">🔊</button></div>
+   <div id="task">${t.html}</div><div style="text-align:center"><button class="unk" id="unkB">🤔 Weiß ich noch nicht</button></div><div id="ckMsg"></div>`;
+  $('#homeB').onclick=()=>showHome();
+  $('#spQ').onclick=()=>{const ans=[...document.querySelectorAll('#task button[data-ans]')].map(b=>plain(b.textContent)).filter(x=>x&&x.length>2);speak(plain(t.q)+(ans.length?' . '+ans.join(' . Oder: '):''));};
+  $('#task').addEventListener('click',ev=>{
+    const el=ev.target.closest('[data-ans]');if(!el||CK.lock)return;CK.lock=true;
+    const ok=el.getAttribute('data-ans')===t.correct;
+    if(ok){sndRight();el.classList.add('right');if(LL)LL.fertig(true);}
+    else{tone(330,0.15,'sine',0.1);el.style.outline='5px solid #9fb6d8';if(LL){LL.fehler(plain(el.textContent)||el.getAttribute('data-ans'),'');LL.fertig(false);}}
+    CK.res.push({ex:ex.id,ok,unk:false});
+    $('#ckMsg').innerHTML=`<div class="msg" style="background:#eef3fb;border-color:#9fb6d8">${ok?'✅ Richtig!':'👍 Gespeichert.'}</div>`;
+    CK.i++;setTimeout(ckNext,ok?900:1100);
+  });
+  $('#unkB').onclick=()=>{
+    if(CK.lock)return;CK.lock=true;
+    if(LL){LL.fehler('Weiß ich noch nicht','');LL.fertig(false);}
+    CK.res.push({ex:ex.id,ok:false,unk:true});
+    $('#ckMsg').innerHTML=`<div class="msg" style="background:#f3efff;border-color:#a78bfa">💜 Nicht schlimm! Danke, dass du ehrlich bist. Das üben wir.</div>`;
+    CK.i++;setTimeout(ckNext,1500);
+  };
+  window.scrollTo(0,0);
+}
+function ckDone(){
+  CUR=null;
+  const ok=CK.res.filter(r=>r.ok).length,n=CK.res.length,unk=CK.res.filter(r=>r.unk).length;
+  const byEx={};CK.res.forEach(r=>{(byEx[r.ex]=byEx[r.ex]||{ok:0,n:0}).n++;if(r.ok)byEx[r.ex].ok++;});
+  const good=Object.keys(byEx).filter(k=>byEx[k].ok===byEx[k].n),train=Object.keys(byEx).filter(k=>byEx[k].ok<byEx[k].n);
+  S.checks.push({d:new Date().toISOString(),ok,n,unk,train,sec:Math.round((Date.now()-CK.t0)/1000)});if(S.checks.length>60)S.checks=S.checks.slice(-60);saveS();
+  const lob=ok>=n*0.8?'Super! Du weißt schon ganz viel! 🌟':ok>=n*0.5?'Gut gemacht! Du hast schon viel gelernt. 💪':'Gut, dass du es versucht hast! Jetzt wissen wir, was wir üben. 💪';
+  const html=`<div class="done"><div class="big">🏁</div><h2>${lob}</h2><div class="msg">Du hast <b>${ok} von ${n}</b> Fragen gewusst.${unk?` Bei ${unk===1?'einer Frage':unk+' Fragen'} hast du ehrlich gesagt: „Weiß ich noch nicht.“`:''}</div>
+   <div class="ckres"><div class="col ok"><h3>💪 Das kannst du schon</h3>${good.map(k=>`<div class="li">${EX_BY[k].ic} ${EX_BY[k].n}</div>`).join('')||'<div class="li">Das kommt bald!</div>'}</div>
+   <div class="col uebe"><h3>🔧 Das üben wir noch</h3>${train.map(k=>`<button data-tr="${k}">${EX_BY[k].ic} ${EX_BY[k].n} ▶️</button>`).join('')||'<div class="li">Nichts! Alles gewusst! 🎉</div>'}</div></div>
+   <button class="bigbtn alt" id="home2">🏠 Übersicht</button></div>`;
+  reward(()=>{
+    $('#app').innerHTML=html;
+    document.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>startEx(b.dataset.tr));
+    $('#home2').onclick=()=>showHome();
+  });
+}
+
+/* =========================================================
+   10 Regeln und Filme
+   ========================================================= */
+const REGELN=[
+ ['🚲','Mein Fahrrad hat die richtige Größe und ist verkehrssicher: Bremsen, Licht, Klingel und Reflektoren. Den Helm trage ich immer.'],
+ ['🚶','Ich nehme Rücksicht auf Fußgänger und alle, die schwächer sind als ich.'],
+ ['👀','Beim Losfahren, am Radwegende und beim Linksabbiegen schaue ich mich immer gut um. E-Autos und E-Scooter höre ich nicht!'],
+ ['🤝','An Einfahrten, Ausfahrten und im Kreisverkehr nehme ich Blickkontakt mit dem Autofahrer auf.'],
+ ['⚠️','Linke Radwege sind gefährlich. Autofahrer rechnen nicht mit mir. Blickkontakt!'],
+ ['✋','Ich fahre gerade und berechenbar. Ich zeige mit Handzeichen, wohin ich will.'],
+ ['🚲🚲','Auch in der Gruppe passe ich selbst auf. Ich verlasse mich nicht auf die anderen.'],
+ ['🚚','Ich fahre nie in den toten Winkel von einem Lastwagen. Ich bleibe mit Abstand dahinter.'],
+ ['↰','Direkt links abbiegen kann gefährlich sein. Im Zweifel gehe ich auf Nummer sicher.'],
+ ['🔮','Ich achte darauf, was die anderen machen. Ich halte genug Abstand nach vorne und zur Seite.']
+];
+function showRegeln(){
+  if(CUR&&LL)LL.abbruch();CUR=null;
+  $('#app').innerHTML=`<div class="exhead"><button class="hbtn" id="homeB">🏠 Übersicht</button><span class="extitle">📋 10 Regeln</span></div>
+   <div class="qbar"><div class="q">📋 10 Regeln für sicheres Radfahren</div><button class="spk" id="spX">🔊</button></div>
+   <div class="xbox">${REGELN.map((r,i)=>xRow(`<span style="font-size:30px"><b>${i+1}.</b> ${r[0]}</span>`,r[1])).join('')}</div>
+   <div style="text-align:center"><button class="bigbtn alt" id="home2">🏠 Übersicht</button></div>`;
+  $('#homeB').onclick=$('#home2').onclick=()=>showHome();
+  $('#spX').onclick=()=>speak([...document.querySelectorAll('.xbox .say')].map(e=>e.textContent).join(' . '));
+  window.scrollTo(0,0);
+}
+function showFilme(){
+  if(CUR&&LL)LL.abbruch();CUR=null;
+  const groups=[['🚲 Fahrrad und Helm',['fahrrad','start']],['🏁 Losfahren und Hindernisse',['aufsteigen','grundlagen','hindernis2','hindernis']],['↱ Abbiegen',['rechts2','rechts','links2','links','abbiegen']],['🚦 Vorfahrt',['rvl','zeichen','ampel','kreisel']],['⚠️ Gefahren',['winkel']]];
+  $('#app').innerHTML=`<div class="exhead"><button class="hbtn" id="homeB">🏠 Übersicht</button><span class="extitle">🎬 Filme der Polizei</span></div>
+   <div class="xbox">${groups.map(g=>`<h2 style="width:100%;max-width:820px;margin:8px 0 0">${g[0]}</h2><div class="vids">${g[1].map(k=>`<button class="vidbtn" data-vid="${k}">▶️ ${VIDS[k].t}${S.vids[k]?' ✔️':''}</button>`).join('')}</div>`).join('')}</div>
+   <div style="text-align:center"><button class="bigbtn alt" id="home2">🏠 Übersicht</button></div>`;
+  $('#homeB').onclick=$('#home2').onclick=()=>showHome();
+  window.scrollTo(0,0);
+}
+
+/* =========================================================
+   Erwachsenen-Bereich
+   ========================================================= */
+$('#admBtn').onclick=()=>{
+  const a=3+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*5);
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="box"><h3>⚙️ Nur für Erwachsene</h3><p>Wie viel ist ${a} · ${b}?</p><input type="number" id="gate"> <button class="bigbtn" id="gok">OK</button> <button class="bigbtn alt" id="gx">Abbrechen</button></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#gx').onclick=()=>m.remove();
+  m.querySelector('#gok').onclick=()=>{if(+m.querySelector('#gate').value===a*b){m.remove();adminPanel();}else m.querySelector('#gate').value='';};
+};
+function fmtD(iso){if(!iso)return '–';const d=new Date(iso);return d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});}
+function adminPanel(){
+  const m=document.createElement('div');m.className='modal';
+  const build=()=>{
+    let h=`<div class="box adm"><h3>⚙️ Einstellungen für Erwachsene</h3>
+    <label><input type="checkbox" id="tm" ${TEST?'checked':''}> 🧪 Testmodus (Eingaben werden nicht gespeichert und nicht in den Lernstand übernommen; endet nach 4 Stunden von selbst)</label>
+    <label><input type="checkbox" id="exAlways" ${S.explainAlways?'checked':''}> 📖 Erklärung vor jeder Übung zeigen (sonst nur beim ersten Mal)</label>
+    <h3>Wartezeit nach einem Fehler</h3><div class="seg">${[3,4,6,8].map(s=>`<button data-w="${s}" class="${(S.wait||4)===s?'on':''}">${s} s</button>`).join('')}</div>
+    <h3>Übungen ein- und ausschalten</h3><p style="font-size:16px;color:#555">Ausgeschaltete Übungen kommen auch im Radfahr-Check nicht vor. „Fahrrad und Umwelt“ ist anfangs aus (für die Prüfung nicht nötig).</p>`;
+    TOPICS.forEach(t=>{h+=`<b>${t.ic} ${t.n}</b>`;EX.filter(e=>e.t===t.id).forEach(e=>{h+=`<label><input type="checkbox" data-on="${e.id}" ${S.off[e.id]?'':'checked'}> ${e.ic} ${e.n}</label>`;});});
+    h+=`<h3>📊 Auswertung</h3><table><tr><th>Übung</th><th>Runden</th><th>1. Versuch richtig</th><th>Zuletzt</th><th>Noch unsicher</th></tr>`;
+    EX.forEach(e=>{const st=S.ex[e.id];if(!st)return;
+      const pct=st.tasks?Math.round(100*st.first/st.tasks):0;
+      const weak=Object.entries(S.items).filter(([k,v])=>k.startsWith(e.id+'|')&&v.w>0&&v.s<2).sort((a,b)=>b[1].w-a[1].w).slice(0,5).map(([k])=>prettyKey(k.split('|')[1]));
+      h+=`<tr><td>${e.ic} ${e.n}</td><td>${st.rounds}</td><td>${pct} %</td><td>${fmtD(st.last)}</td><td>${weak.join(', ')||'–'}</td></tr>`;});
+    h+=`</table><h3>🏁 Radfahr-Checks</h3><table><tr><th>Datum</th><th>Gewusst</th><th>„Weiß ich nicht“</th><th>Noch üben</th></tr>`;
+    S.checks.slice(-10).reverse().forEach(c=>{h+=`<tr><td>${fmtD(c.d)}</td><td>${c.ok} von ${c.n}</td><td>${c.unk}</td><td>${(c.train||[]).map(k=>EX_BY[k]?EX_BY[k].n:k).join(', ')||'–'}</td></tr>`;});
+    h+=`</table><h3>Letzte Runden</h3><table><tr><th>Datum</th><th>Übung</th><th>1. Versuch richtig</th><th>Fehler</th><th>Zeit</th></tr>`;
+    S.log.slice(-12).reverse().forEach(l=>{h+=`<tr><td>${fmtD(l.d)}</td><td>${EX_BY[l.ex]?EX_BY[l.ex].n:l.ex}</td><td>${l.ok} von ${l.n||10}</td><td>${l.err}</td><td>${Math.floor(l.sec/60)} min ${l.sec%60} s</td></tr>`;});
+    h+=`</table><p style="font-size:16px;color:#555">Alle Aufgaben landen außerdem im Lernstand (🔒 Lernstand auf der Startseite) unter „Rad-Profi“.<br>Filme: YouTube-Videos verschiedener Polizeidienststellen. Bitte einmal vorher selbst anschauen.</p>
+    <p><button class="bigbtn alt" id="rst">🗑️ Fortschritt löschen</button> <button class="bigbtn" id="cls">Fertig</button></p></div>`;
+    m.innerHTML=h;
+    m.querySelector('#tm').onchange=e=>{TEST=e.target.checked;try{if(TEST)localStorage.setItem('lernlog.test',String(Date.now()+4*3600*1000));else localStorage.removeItem('lernlog.test');}catch(_){}
+      $('#testbar').hidden=!TEST;if(!TEST)loadS();};
+    m.querySelector('#exAlways').onchange=e=>{S.explainAlways=e.target.checked;saveS();};
+    m.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.wait=+b.dataset.w;saveS();build();});
+    m.querySelectorAll('[data-on]').forEach(c=>c.onchange=()=>{if(c.checked)delete S.off[c.dataset.on];else S.off[c.dataset.on]=true;saveS();});
+    let armed=false;m.querySelector('#rst').onclick=e=>{if(!armed){armed=true;e.target.textContent='⚠️ Wirklich löschen? Nochmal tippen';return;}
+      S={ex:{},items:{},off:S.off,wait:S.wait,log:[],checks:[],seen:{},vids:{}};saveS();build();};
+    m.querySelector('#cls').onclick=()=>{m.remove();if(!CUR&&!CK)showHome();};
+  };
+  build();document.body.appendChild(m);
+}
+function prettyKey(k){
+  const b=k.replace(/^[nt]/,'');
+  if(PARTS[k])return PARTS[k].n;if(PARTS[b])return PARTS[b].n;
+  if(SIGNS[k])return SIGNS[k].n;if(SIGNS[b])return SIGNS[b].n;
+  if(/^n\d+$/.test(k))return 'Schritt '+(+k.slice(1)+2);
+  if(k==='ganz')return 'ganze Reihenfolge';
+  return k.length>40?k.slice(0,40)+'…':k;
+}
+
+showHome();
+</script>
+<script src="https://bellie161.github.io/Leseapp/belohnung.js?v=20261213"></script>
+</body>
+</html>
