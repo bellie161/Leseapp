@@ -209,6 +209,8 @@ let S={goal:10,done:0,stars:0,shots:10,voice:true,nAns:3,colors:true,ring:true,r
 try{Object.assign(S,JSON.parse(localStorage.getItem('uhrenprofi')||'{}'));}catch(e){}
 /* 13.12.2026: neue Reihenfolge – Stufe 2 ist jetzt „Viertel nach“, Stufe 3 „Halb und Viertel vor“. Erklärfilme dazu neu zeigen. */
 if(!S.v1213){S.v1213=1;S.intro[2]=false;S.intro[3]=false;try{localStorage.setItem('uhrenprofi',JSON.stringify(S))}catch(e){}}
+/* 21.12.2026: Stufe 2 mit Regel „Erst der kleine Zeiger“ – Erklärfilm noch einmal zeigen */
+if(!S.v1221){S.v1221=1;S.intro[2]=false;try{localStorage.setItem('uhrenprofi',JSON.stringify(S))}catch(e){}}
 function save(){try{localStorage.setItem('uhrenprofi',JSON.stringify(S));}catch(e){}}
 const NW=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn'];
 function numWord(n){if(n<20)return NW[n];const z=['','','zwanzig','dreißig','vierzig','fünfzig','sechzig'][Math.floor(n/10)],e=n%10;return e?(e===1?'ein':NW[e])+'und'+z:z;}
@@ -325,7 +327,9 @@ const INTRO={
   {a:240,x:'Es ist 4 Uhr. Der große Zeiger steht oben auf der 12. Der kleine Zeiger zeigt auf die 4.'},
   {a:240,b:255,dur:3500,o:{hl:[[3,'#2A9D4B']]},x:'Jetzt läuft der große Zeiger ein kleines Stück, nur bis zur 3. Das grüne Stück ist eine Viertelstunde. Das sind 15 Minuten.'},
   {a:255,o:{hl:[[4,'#1D7FD8']]},x:'Der kleine Zeiger ist gerade erst an der 4 vorbei. Es ist also immer noch die 4. Wir sagen: Viertel nach 4. Wir schreiben: 4.15 Uhr.'},
-  {a:255,b:315,q:60,dur:4500,o:{hl:[[3,'#2A9D4B']]},x:'Immer wenn der große Zeiger auf der 3 steht, ist es Viertel nach. Viertel nach 5 ist 5.15 Uhr. Viertel nach 6 ist 6.15 Uhr. Die Stunde ist die Zahl, an der der kleine Zeiger gerade vorbei ist.'}]},
+  {a:255,b:315,q:60,dur:4500,o:{hl:[[3,'#2A9D4B']]},x:'Immer wenn der große Zeiger auf der 3 steht, ist es Viertel nach. Viertel nach 5 ist 5.15 Uhr. Viertel nach 6 ist 6.15 Uhr. Die Stunde ist die Zahl, an der der kleine Zeiger gerade vorbei ist.'},
+  {a:495,o:{hl:[[8,'#1D7FD8']]},x:'Merke: Erst der kleine Zeiger! Er ist gerade an der 8 vorbei. Das ist die Stunde: 8.'},
+  {a:495,o:{hl:[[3,'#2A9D4B']]},x:'Dann der große Zeiger. Er steht auf der 3. Die 3 heißt hier nur: Viertel. Es ist nicht 3 Uhr! Viertel nach 8 = 8.15 Uhr.'}]},
  3:{t:'Stufe 3: Halb und Viertel vor',st:[
   {a:240,x:'Es ist 4 Uhr. Eine Stunde hat 4 Viertel – wie 4 Stücke einer Pizza.'},
   {a:240,b:255,dur:2500,o:{hl:[[3,'#2A9D4B']]},x:'Ein Viertel bis zur 3: Viertel nach 4. Das kennst du schon: 4.15 Uhr.'},
@@ -397,7 +401,7 @@ function buildMerk(){const L=$('#merkList');L.innerHTML='';const mx=S.maxStage;
     const x=document.createElement('div');x.innerHTML=html+(extra||'');d.appendChild(x);d.onclick=()=>say(t);L.appendChild(d);};
   add1(180,{},'<b>Die Zeiger</b><br>Der <b style="color:#1D7FD8">kleine Zeiger</b> zeigt die Stunde.<br>Der <b style="color:#E63946">große Zeiger</b> zeigt die Minuten.','Der kleine Zeiger zeigt die Stunde. Der große Zeiger zeigt die Minuten.');
   add1(240,{},'<b>volle Stunde</b><br>Der große Zeiger steht oben auf der 12.<br>4 Uhr = 4.00 Uhr','Volle Stunde: Der große Zeiger steht oben auf der 12. 4 Uhr.');
-  if(mx>=2)add1(255,{wedge:S.colors,vor:true},'<b>Viertel nach</b><br>Der große Zeiger steht auf der 3.<br>Viertel nach 4 = 4.15 Uhr','Viertel nach 4: Der große Zeiger steht auf der 3. Wir schreiben 4.15 Uhr.');
+  if(mx>=2)add1(255,{wedge:S.colors,vor:true},'<b>Viertel nach</b><br>1. Erst der <b style="color:#1D7FD8">kleine Zeiger</b>: an der 4 vorbei → 4.<br>2. Der <b style="color:#E63946">große Zeiger</b> auf der 3 heißt nur: Viertel.<br>Viertel nach 4 = 4.15 Uhr','Viertel nach: Erst der kleine Zeiger. Er ist an der 4 vorbei, also 4. Dann der große Zeiger. Er steht auf der 3. Das heißt nur Viertel. Viertel nach 4. Wir schreiben 4.15 Uhr.');
   if(mx>=3){add1(270,{wedge:S.colors,hl:[[4,'#1D7FD8'],[5,'#1D7FD8']]},'<b>halbe Stunde</b><br>Der große Zeiger steht unten auf der 6.<br>Der kleine Zeiger ist zwischen 4 und 5.<br>halb 5 = 4.30 Uhr','Halbe Stunde: Der große Zeiger steht unten auf der 6. Der kleine Zeiger ist zwischen 4 und 5. Halb 5. Wir schreiben 4.30 Uhr.');
     add1(285,{wedge:S.colors,vor:true},'<b>Viertel vor</b><br>Der große Zeiger steht auf der 9. Bis 5 Uhr fehlt eine Viertelstunde.<br>Viertel vor 5 = 4.45 Uhr','Viertel vor 5: Der große Zeiger steht auf der 9. Bis 5 Uhr fehlt eine Viertelstunde. Wir schreiben 4.45 Uhr.');
     add1(null,{},'<b>⏱️ So lang ist …</b><br>1 Stunde = 60 Minuten<br>eine halbe Stunde = 30 Minuten<br>eine Viertelstunde = 15 Minuten','Eine Stunde sind 60 Minuten. Eine halbe Stunde sind 30 Minuten. Eine Viertelstunde sind 15 Minuten.');}
@@ -485,7 +489,7 @@ function whyWrong(T,P,s){const hT=Math.floor(T/60),hP=Math.floor(P/60),mT=Mi(T),
   if(P===195&&mT===15&&hT!==3)return`Achtung! Die 3 gehört zum großen Zeiger. Sie heißt nur: Viertel. Für die Stunde schaust du auf den kleinen Zeiger: Er ist an der ${H(T)} vorbei. Also Viertel nach ${H(T)} = ${dig(T)}. Bei 3.15 Uhr wäre auch der kleine Zeiger an der 3 – schau oben links.`;
   if(mT===mP)return'Den großen Zeiger hast du richtig gelesen. Schau jetzt auf den kleinen Zeiger. '+hourWhy(T,s);
   if(hT===hP)return'Den kleinen Zeiger hast du richtig gelesen. Schau jetzt auf den großen Zeiger. '+minWhy(T);
-  return minWhy(T)+' '+hourWhy(T,s);}
+  return s===2?'Erst der kleine Zeiger: '+hourWhy(T,s)+' Dann der große Zeiger: '+minWhy(T):minWhy(T)+' '+hourWhy(T,s);}
 function minSet(T){const m=Mi(T);
   if(m===0)return'Der große Zeiger muss oben auf der 12 stehen.';if(m===30)return'Der große Zeiger muss unten auf der 6 stehen.';
   if(m===15)return'Der große Zeiger muss auf der 3 stehen.';if(m===45)return'Der große Zeiger muss auf der 9 stehen.';
@@ -504,7 +508,7 @@ function countHelp(cx,cy,r,T,s){markL.innerHTML='';const o=clockO(s),R=faceR(r,o
 /* ================= Modus 1: Wie spät ist es? ================= */
 const C1={cx:305,cy:318,r:285};
 function newTask1(){const s=taskStage(),T=newT(s);M={s,T,opts:shuffle([T].concat(distract(T,s,S.nAns-1))),st:{},tries:0};
-  render1();setInstr('Wie spät ist es? Tippe die richtige Uhrzeit an.');stageStrip(s);
+  render1();setInstr(s===2?'Wie spät ist es? Erst der kleine Zeiger! Tippe die richtige Uhrzeit an.':'Wie spät ist es? Tippe die richtige Uhrzeit an.');stageStrip(s);
   setCtrl([{t:'💡 Hilfe',fn:help1},{t:'📖 Merken',fn:openMerk}]);}
 function render1(){taskL.innerHTML='';drawClock(taskL,C1.cx,C1.cy,C1.r,M.T,clockO(M.s,{id:'ck'}));drawCards(M.opts,M.st,T=>[mainTxt(T,M.s),subTxt(T,M.s)],answer1);}
 function drawCards(opts,st,fmt,fn,area){area=area||{x:625,w:350,top:0,bot:620};btnL.innerHTML='';const n=opts.length,side=area.side;
@@ -521,7 +525,7 @@ function answer1(P){if(locked)return;const T=M.T;
   nope(whyWrong(T,P,M.s),()=>{if(P===195&&Mi(T)===15&&H(T)!==3)show315();blinkEl($(Mi(P)!==Mi(T)?'#ckM':'#ckH'));if(M.tries>=2){countHelp(C1.cx,C1.cy,C1.r,T,M.s);blinkEl($('#card'+M.opts.indexOf(T)));}});}
 function show315(){markL.innerHTML='';const x=92,y=96,r=78;el('circle',{cx:x,cy:y,r:r+8,fill:'#fff',stroke:'#8E44AD','stroke-width':4},markL);
   drawClock(markL,x,y,r,195,clockO(M.s));const b=el('g',{},markL);el('rect',{x:x-78,y:y+r+14,width:156,height:40,rx:12,fill:'#8E44AD'},b);txt(b,x,y+r+35,'So ist 3.15 Uhr',{'font-size':20,fill:'#fff'});}
-function help1(){if(locked)return;countHelp(C1.cx,C1.cy,C1.r,M.T,M.s);const t=minWhy(M.T)+' '+hourWhy(M.T,M.s).replace(/ Darum sagen wir:.*$/,'').replace(/ Also .*$/,'');feedback(t,'sol');say(t);}
+function help1(){if(locked)return;countHelp(C1.cx,C1.cy,C1.r,M.T,M.s);const hw=hourWhy(M.T,M.s).replace(/ Darum sagen wir:.*$/,'').replace(/ Also .*$/,'');const t=M.s===2?'Erst der kleine Zeiger: '+hw+' Dann der große Zeiger: '+minWhy(M.T):minWhy(M.T)+' '+hw;feedback(t,'sol');say(t);}
 
 /* ================= Modus 2: Stell die Uhr ================= */
 const C2={cx:315,cy:318,r:290};
